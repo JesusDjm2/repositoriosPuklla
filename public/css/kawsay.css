@@ -34,7 +34,6 @@ body.is-kawsay .h5,
 body.is-kawsay .h6,
 body.is-kawsay .kawsay-section-h2,
 body.is-kawsay .kawsay-card-back-title,
-body.is-kawsay .ktema-stage__title,
 body.is-kawsay .karea-hero__titulo,
 body.is-kawsay .karea-seccion,
 body.is-kawsay .kport-head__title,
@@ -42,7 +41,6 @@ body.is-kawsay .kcar__title,
 body.is-kawsay .kexp__title,
 body.is-kawsay .kdest__title,
 body.is-kawsay .kcom__title,
-body.is-kawsay .ktema-stage__ph-title,
 body.is-kawsay .kawsay-hero-eyebrow,
 body.is-kawsay .kawsay-area-header__title {
     font-family: 'Montserrat', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
@@ -50,7 +48,6 @@ body.is-kawsay .kawsay-area-header__title {
 }
 
 body.is-kawsay p,
-body.is-kawsay .ktema-stage__desc,
 body.is-kawsay .karea-hero__desc,
 body.is-kawsay .kcar__sub,
 body.is-kawsay .kport-head__sub,
@@ -342,6 +339,38 @@ body.kawsay-snap-page .puklla-footer {
     transform: none;
 }
 
+/* ─── Título con ramas a los costados (reutilizable) ──────────────────────
+   Agrega la clase .k-titulo-ramas a cualquier h2 de Kawsay y las ramas salen
+   solas por CSS, sin <img> en el HTML. Las ramas escalan con la letra (em) y
+   la de la izquierda es la misma imagen en espejo. Ej.:
+   <h2 class="karea-seccion k-titulo-ramas">Temas de esta área</h2> */
+.k-titulo-ramas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.6rem, 1.6vw, 1.25rem);
+    text-align: center;
+    text-wrap: balance;
+}
+
+.k-titulo-ramas::before,
+.k-titulo-ramas::after {
+    content: "";
+    flex: 0 0 auto;
+    width: 1.75em;               /* proporción de la imagen: 149 × 97 */
+    height: 1.14em;
+    background: url('../img/kawsay/rama-costados.png') center / contain no-repeat;
+    opacity: 0.88;
+    pointer-events: none;
+}
+
+.k-titulo-ramas::before { transform: scaleX(-1); }
+
+@media (max-width: 575.98px) {
+    .k-titulo-ramas::before,
+    .k-titulo-ramas::after { width: 1.4em; height: 0.92em; }
+}
+
 .kawsay-section-h2 {
     font-family: 'Montserrat', sans-serif;
     font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem);
@@ -594,6 +623,74 @@ body.kawsay-snap-page .puklla-footer {
     transform: translateX(4px);
 }
 
+/* ─── PORTADA: tarjetas de área "sin caja" ────────────────────────────────
+   Las imágenes de las áreas serán PNG sin fondo: en el frente no hay fondo,
+   borde ni sombra, la ilustración "flota" sobre la sección y el título va
+   debajo sin franja de color (sin contador de temas). Todas las imágenes llenan
+   el mismo recuadro (cover). El reverso: título, descripción y botón
+   "Ir a Temas". Solo afecta a .kawsay-flip-grid (portada); las
+   tarjetas de tema de la página de área no cambian. */
+.kawsay-flip-grid .kawsay-flip-card {
+    height: clamp(270px, 36vh, 340px);
+}
+
+.kawsay-flip-grid .kawsay-flip-card-inner {
+    box-shadow: none;
+}
+
+.kawsay-flip-grid .kawsay-flip-card-front {
+    background: transparent;
+    border: 0;
+    overflow: visible;
+}
+
+.kawsay-flip-grid .kawsay-flip-card-media {
+    background: transparent;
+    overflow: visible;
+}
+
+/* Todas las imágenes llenan el mismo recuadro (cover), sin importar su tamaño
+   original: las 4 tarjetas quedan parejas. El radio va en la propia imagen
+   para que el drop-shadow no se recorte. */
+.kawsay-flip-grid .kawsay-flip-card-media img {
+    object-fit: cover;
+    border-radius: 16px;
+    filter: drop-shadow(0 12px 16px rgba(36, 40, 28, 0.16));
+}
+
+.kawsay-flip-grid .kawsay-flip-card-fallback {
+    inset: 12% 18%;
+    border-radius: 50%;
+}
+
+/* Pie de alto fijo (2 líneas de título): así la imagen mide lo
+   mismo en todas las tarjetas aunque un título ocupe una línea y otro dos. */
+.kawsay-flip-grid .kawsay-flip-card-foot {
+    flex: 0 0 4.6rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0.75rem 0.5rem 0.25rem;
+    background: none;
+}
+
+.kawsay-flip-grid .kawsay-card-title {
+    color: color-mix(in srgb, var(--area-color) 75%, black);
+    font-size: clamp(1.02rem, 0.9rem + 0.35vw, 1.22rem);
+}
+
+.kawsay-flip-grid .kawsay-flip-card-back-body {
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.kawsay-flip-grid .kawsay-card-back-desc {
+    flex: 0 1 auto;
+    max-height: none;
+    margin: 0 0 0.75rem;
+}
+
 /* ─── RESPONSIVE PARA SECCIÓN ÁREAS ───────────────────────────────────────── */
 @media (max-width: 1199.98px) {
     .kawsay-flip-grid {
@@ -713,7 +810,22 @@ body.kawsay-snap-page .puklla-footer {
 .kawsay-share button.is-copiado { background: rgba(255, 255, 255, .92); color: #2a2f36; }
 
 /* ── Comentarios del tema ─────────────────────────────────────────── */
-.kcom { margin-top: 3.5rem; max-width: 780px; scroll-margin-top: 6rem; }
+.kcom { margin-top: 3.5rem; scroll-margin-top: 6rem; }
+.kcom:first-child { margin-top: 0; } /* sin catálogo arriba: no dejar un hueco */
+
+/* Dos columnas en PC: formulario fijo a la izquierda y comentarios a la derecha,
+   compartiendo el ancho. En celular y tablet, uno debajo del otro. */
+.kcom__layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+.kcom__lado-form, .kcom__lado-lista { min-width: 0; }
+
+@media (min-width: 992px) {
+    .kcom__layout { grid-template-columns: minmax(300px, 0.85fr) minmax(0, 1.15fr); gap: 2rem; align-items: start; }
+    .kcom__lado-form { position: sticky; top: calc(var(--puklla-nav-h, 5rem) + 1rem); }
+    .kcom__lado-form .kcom__form { margin-bottom: 0; }
+    .kcom__lado-form .kcom__foot { flex-direction: column; align-items: stretch; gap: 0.75rem; }
+    .kcom__lado-form .kcom__nota { flex: none; }
+    .kcom__lado-form .kcom__btn { width: 100%; }
+}
 .kcom__head {
     display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
     padding-bottom: 1rem; margin-bottom: 1.25rem;
@@ -749,7 +861,7 @@ body.kawsay-snap-page .puklla-footer {
     padding: .65rem .85rem; font-size: .95rem; color: #2a2f26; font-family: inherit;
     transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
 }
-.kcom__field textarea { min-height: 7.5rem; resize: vertical; line-height: 1.5; }
+.kcom__field textarea { min-height: 6rem; resize: vertical; line-height: 1.5; }
 .kcom__field input:focus, .kcom__field textarea:focus {
     outline: none; background: #fff; border-color: var(--project-accent);
     box-shadow: 0 0 0 4px color-mix(in srgb, var(--project-accent) 18%, transparent);
@@ -775,23 +887,23 @@ body.kawsay-snap-page .puklla-footer {
 .kcom__btn:hover { background: color-mix(in srgb, var(--project-accent) 82%, black); transform: translateY(-1px); }
 .kcom__btn:disabled { opacity: .65; cursor: wait; transform: none; }
 
-.kcom__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .9rem; }
+.kcom__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .6rem; }
 .kcom__item {
-    display: flex; gap: .9rem; align-items: flex-start;
-    background: #fff; border: 1px solid #eceee6; border-radius: 14px; padding: 1rem 1.1rem;
+    display: flex; gap: .75rem; align-items: flex-start;
+    background: #fff; border: 1px solid #eceee6; border-radius: 12px; padding: .75rem .9rem;
     animation: kcomEntrada .35s ease both;
 }
 .kcom__item.is-oculto { display: none; }
 .kcom__avatar {
-    width: 2.6rem; height: 2.6rem; flex-shrink: 0; border-radius: 50%;
+    width: 2.2rem; height: 2.2rem; flex-shrink: 0; border-radius: 50%;
     display: inline-flex; align-items: center; justify-content: center;
-    color: #fff; font-weight: 800; font-size: 1.05rem;
+    color: #fff; font-weight: 800; font-size: .92rem;
 }
 .kcom__cuerpo { min-width: 0; flex: 1; }
-.kcom__meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .25rem .65rem; margin-bottom: .25rem; }
-.kcom__autor { color: #2a2f26; font-size: .95rem; }
-.kcom__meta time { color: #8b9282; font-size: .78rem; }
-.kcom__texto { margin: 0; color: #3d4437; font-size: .95rem; line-height: 1.6; overflow-wrap: anywhere; }
+.kcom__meta { display: flex; align-items: baseline; flex-wrap: wrap; gap: .15rem .6rem; margin-bottom: .15rem; }
+.kcom__autor { color: #2a2f26; font-size: .9rem; }
+.kcom__meta time { color: #8b9282; font-size: .75rem; }
+.kcom__texto { margin: 0; color: #3d4437; font-size: .9rem; line-height: 1.55; overflow-wrap: anywhere; }
 
 .kcom__mas {
     display: flex; align-items: center; justify-content: center; gap: .4rem;
@@ -818,459 +930,56 @@ body.kawsay-snap-page .puklla-footer {
     .kcom__avatar { width: 2.2rem; height: 2.2rem; font-size: .95rem; }
 }
 
-/* ── Vista Detalle de Tema (Kawsay) — Layout a 100vh ─────────────────
-   - Fondo limpio y luminoso (sin hero oscuro ni foto de fondo).
-   - En PC: Todo el escenario (Volver, Foto a la izq, Contenido a la der
-     y barra de formatos en una sola línea) entra dentro de 100vh.
-   - En Tablet y Móvil: Flujo adaptativo natural, sin apretar elementos.
+/* ── Vista Detalle de Tema (kawsay/temas/show) ─────────────────────────
+   Cabecera: reutiliza .karea-hero (página de área) con el modificador
+   .karea-hero--izq (foto a la izquierda). Ver sección 3.
+   Debajo: .ktema-formatos, una ficha por formato con ícono grande y un color
+   propio por tipo (--fmt), para reconocer "videos", "audios"… por color e
+   ícono, no solo leyendo.
 ───────────────────────────────────────────────────────────────────── */
+/* Primera pantalla del tema: cabecera + formatos ocupan justo el alto visible
+   (100vh menos el menú). La cabecera crece y los formatos quedan abajo. Solo en
+   PC con alto suficiente; en celular o pantallas bajas fluye normal. */
+@media (min-width: 992px) and (min-height: 650px) {
+    .ktema-pantalla {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - var(--puklla-nav-h, 5rem) - 1px); /* 1px: borde inferior del menú */
+        min-height: calc(100dvh - var(--puklla-nav-h, 5rem) - 1px);
+    }
 
-.ktema-stage {
-    position: relative;
-    background-color: #faf9f6;
-    background-image:
-        radial-gradient(at 0% 0%, color-mix(in srgb, var(--area-color, #6e7d1e) 8%, transparent) 0px, transparent 55%),
-        radial-gradient(at 100% 100%, color-mix(in srgb, var(--area-color, #6e7d1e) 5%, transparent) 0px, transparent 50%),
-        #ffffff;
+    .ktema-pantalla > .karea-hero { flex: 1 1 auto; }
+
+    .ktema-pantalla > .ktema-formatos { flex: 0 0 auto; }
+}
+
+.ktema-formatos {
+    padding: clamp(1.75rem, 3.5vw, 2.75rem) 0 clamp(1.5rem, 3vw, 2.25rem);
+    background: #faf9f6;
     border-bottom: 1px solid #e2e8f0;
-    color: #1e293b;
 }
 
-@media (min-width: 992px) {
-    .ktema-stage {
-        height: calc(100vh - var(--puklla-nav-h, 4.5rem));
-        min-height: calc(100vh - var(--puklla-nav-h, 4.5rem));
-        max-height: calc(100vh - var(--puklla-nav-h, 4.5rem));
-        overflow: hidden;
-        display: flex;
-        flex-direction: column;
-    }
-
-    .ktema-stage > .container {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-        justify-content: space-between;
-        padding-top: 1.1rem;
-        padding-bottom: 0.9rem;
-    }
-
-    .ktema-stage__body {
-        flex: 1 1 auto;
-        min-height: 0;
-        display: flex;
-        align-items: center;
-        margin-top: auto;
-        margin-bottom: auto;
-    }
-}
-
-/* En monitores de escritorio con poca altura vertical, permitir scroll seguro sin mutilar */
-@media (min-width: 992px) and (max-height: 650px) {
-    .ktema-stage {
-        height: auto;
-        min-height: calc(100vh - var(--puklla-nav-h, 4.5rem));
-        max-height: none;
-        overflow: visible;
-    }
-}
-
-/* ── Navegación superior (Botón Volver) ── */
-.ktema-stage__top {
-    flex-shrink: 0;
-    margin-bottom: 0.5rem;
-}
-
-.ktema-back-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-    padding: 0.35rem 0.9rem;
-    border-radius: 999px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    color: #475569;
-    font-size: 0.83rem;
-    font-weight: 600;
-    text-decoration: none;
-    transition: all .2s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-}
-
-.ktema-back-btn:hover {
-    color: var(--area-color, #6e7d1e);
-    border-color: var(--area-color, #6e7d1e);
-    background: color-mix(in srgb, var(--area-color, #6e7d1e) 8%, #ffffff);
-    transform: translateX(-3px);
-    text-decoration: none;
-}
-
-.ktema-back-btn i {
-    font-size: 0.8rem;
-    transition: transform .2s ease;
-}
-
-.ktema-back-btn:hover i {
-    transform: translateX(-2px);
-}
-
-/* ── Columna izquierda: Imagen destacada del tema ── */
-.ktema-stage__media-wrap {
+.ktema-formatos__head {
     position: relative;
-    width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    margin-bottom: clamp(1.25rem, 2.5vw, 1.75rem);
 }
 
-.ktema-stage__figure {
-    width: 100%;
-    margin: 0;
-    aspect-ratio: 4 / 3;
-    max-height: clamp(240px, 42vh, 400px);
-    border-radius: 20px;
-    overflow: hidden;
-    box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.04);
-    background: #e2e8f0;
-    position: relative;
-}
-
-.ktema-stage__img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-    transition: transform .45s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.ktema-stage__figure:hover .ktema-stage__img {
-    transform: scale(1.035);
-}
-
-/* Placeholder artístico cuando el tema no tiene imagen */
-.ktema-stage__figure--placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    background: linear-gradient(135deg, color-mix(in srgb, var(--area-color, #6e7d1e) 16%, #ffffff), color-mix(in srgb, var(--area-color, #6e7d1e) 6%, #f8fafc));
-    border: 2px dashed color-mix(in srgb, var(--area-color, #6e7d1e) 30%, transparent);
-    padding: 2rem 1.5rem;
-    text-align: center;
-}
-
-.ktema-stage__ph-icon {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--area-color, #6e7d1e) 18%, transparent);
-    color: var(--area-color, #6e7d1e);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.7rem;
-    margin-bottom: 0.85rem;
-}
-
-.ktema-stage__ph-area {
-    font-size: 0.72rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    font-weight: 700;
-    color: var(--area-color, #6e7d1e);
-    margin-bottom: 0.25rem;
-}
-
-.ktema-stage__ph-title {
-    font-weight: 700;
-    font-size: 1.1rem;
-    color: #1e293b;
-    line-height: 1.3;
-    max-width: 280px;
-}
-
-/* ── Columna derecha: Título, descripción y acciones ── */
-.ktema-stage__content {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-.ktema-stage__badge-row {
-    margin-bottom: 0.35rem;
-}
-
-.ktema-stage__area-badge {
-    display: inline-flex;
+.ktema-formatos__cue {
+    position: absolute;
+    right: 0;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.73rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    padding: 0.22rem 0.65rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--area-color, #6e7d1e) 12%, transparent);
-    color: var(--area-color, #6e7d1e);
-}
-
-.ktema-stage__title {
-    font-family: 'Montserrat', sans-serif;
-    font-size: clamp(1.6rem, 2.3vw, 2.35rem);
-    font-weight: 700;
-    color: #0f172a;
-    line-height: 1.18;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.75rem;
-}
-
-.ktema-stage__desc-scroll {
-    max-height: clamp(100px, 18vh, 180px);
-    overflow-y: auto;
-    padding-right: 0.6rem;
-    scrollbar-width: thin;
-    scrollbar-color: color-mix(in srgb, var(--area-color, #6e7d1e) 35%, transparent) transparent;
-}
-
-.ktema-stage__desc-scroll::-webkit-scrollbar {
-    width: 5px;
-}
-
-.ktema-stage__desc-scroll::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--area-color, #6e7d1e) 35%, transparent);
-    border-radius: 999px;
-}
-
-.ktema-stage__desc {
-    color: #475569;
-    font-family: 'Inter', sans-serif;
-    font-size: clamp(0.9rem, 1vw, 1.02rem);
-    font-weight: 400;
-    line-height: 1.62;
-    margin-bottom: 0;
-}
-
-.ktema-stage__share-row {
-    display: flex;
-    align-items: center;
-    gap: 0.85rem;
-    margin-top: 0.85rem;
-    padding-top: 0.4rem;
-}
-
-.ktema-stage__share-label {
-    font-size: 0.78rem;
-    font-weight: 700;
     color: #64748b;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.ktema-stage .kawsay-share {
-    margin-top: 0;
-    gap: 0.45rem;
-}
-
-.ktema-stage .kawsay-share a,
-.ktema-stage .kawsay-share button {
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #475569;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    transition: all .2s ease;
-}
-
-.ktema-stage .kawsay-share a:hover,
-.ktema-stage .kawsay-share button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-}
-
-.ktema-stage .kawsay-share a[aria-label*="WhatsApp"]:hover {
-    background: #25d366;
-    border-color: #25d366;
-    color: #ffffff;
-}
-
-.ktema-stage .kawsay-share a[aria-label*="Facebook"]:hover {
-    background: #1877f2;
-    border-color: #1877f2;
-    color: #ffffff;
-}
-
-.ktema-stage .kawsay-share .kawsay-share__copy:hover {
-    background: var(--area-color, #6e7d1e);
-    border-color: var(--area-color, #6e7d1e);
-    color: #ffffff;
-}
-
-.ktema-stage .kawsay-share .kawsay-share__copy.is-copiado {
-    background: #10b981 !important;
-    border-color: #10b981 !important;
-    color: #ffffff !important;
-}
-
-/* ── Franja inferior de formatos (Dock en una sola línea en PC) ── */
-.ktema-stage__dock-section {
-    flex-shrink: 0;
-    padding-top: 0.75rem;
-    padding-bottom: 0.25rem;
-    border-top: 1px solid color-mix(in srgb, var(--area-color, #6e7d1e) 15%, #e2e8f0);
-}
-
-.ktema-dock-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.45rem;
-}
-
-.ktema-dock-header__eyebrow {
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: #64748b;
-}
-
-.ktema-dock-scroll {
-    width: 100%;
-    overflow-x: auto;
-    scrollbar-width: thin;
-    padding-bottom: 0.25rem;
-    -webkit-overflow-scrolling: touch;
-}
-
-.ktema-dock-scroll::-webkit-scrollbar {
-    height: 4px;
-}
-
-.ktema-dock-scroll::-webkit-scrollbar-thumb {
-    background: color-mix(in srgb, var(--area-color, #6e7d1e) 30%, transparent);
-    border-radius: 999px;
-}
-
-.ktema-dock-track {
-    display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 0.5rem;
-    flex-wrap: nowrap;
-    min-width: min-content;
-}
-
-.ktema-dock-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.38rem 0.7rem;
-    border-radius: 999px;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    color: #1e293b;
-    text-decoration: none;
     font-size: 0.82rem;
     font-weight: 600;
-    white-space: nowrap;
-    flex-shrink: 0;
-    transition: all .2s cubic-bezier(0.16, 1, 0.3, 1);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.03);
-    cursor: pointer;
-}
-
-button.ktema-dock-pill {
-    font: inherit;
-    appearance: none;
-}
-
-.ktema-dock-pill:hover {
-    color: var(--area-color, #6e7d1e);
-    border-color: var(--area-color, #6e7d1e);
-    background: #ffffff;
-    box-shadow: 0 6px 16px -4px rgba(0, 0, 0, 0.12), 0 2px 6px -1px color-mix(in srgb, var(--area-color, #6e7d1e) 25%, transparent);
-    transform: translateY(-2px);
     text-decoration: none;
 }
 
-.ktema-dock-pill__icon {
-    width: 26px;
-    height: 26px;
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--area-color, #6e7d1e) 12%, transparent);
-    color: var(--area-color, #6e7d1e);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.8rem;
-    flex-shrink: 0;
-    transition: background .2s ease, color .2s ease;
-}
-
-.ktema-dock-pill:hover .ktema-dock-pill__icon {
-    background: var(--area-color, #6e7d1e);
-    color: #ffffff;
-}
-
-.ktema-dock-pill__name {
-    line-height: 1;
-}
-
-.ktema-dock-pill__count {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.2rem;
-    height: 1.2rem;
-    padding: 0 0.35rem;
-    border-radius: 999px;
-    background: var(--area-color, #6e7d1e);
-    color: #ffffff;
-    font-size: 0.68rem;
-    font-weight: 700;
-    margin-left: 0.15rem;
-}
-
-.ktema-dock-pill--empty {
-    opacity: 0.42;
-    background: #f8fafc;
-    border-color: #e2e8f0;
-    cursor: default;
-    pointer-events: none;
-}
-
-.ktema-dock-pill--empty .ktema-dock-pill__icon {
-    background: #e2e8f0;
-    color: #94a3b8;
-}
-
-.ktema-dock-pill--empty .ktema-dock-pill__count {
-    background: #cbd5e1;
-    color: #64748b;
-}
-
-/* Indicador sutil para explorar catálogo y comentarios abajo */
-.ktema-scroll-cue {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    font-size: 0.74rem;
-    font-weight: 600;
-    color: #64748b;
-    text-decoration: none;
-    transition: color .2s ease;
-}
-
-.ktema-scroll-cue:hover {
-    color: var(--area-color, #6e7d1e);
-    text-decoration: none;
-}
-
-.ktema-scroll-cue i {
-    animation: ktemaBounce 2s infinite ease-in-out;
-}
+.ktema-formatos__cue:hover { color: var(--kp-accent); }
+.ktema-formatos__cue i { animation: ktemaBounce 2s infinite ease-in-out; }
 
 @keyframes ktemaBounce {
     0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
@@ -1278,75 +987,170 @@ button.ktema-dock-pill {
     60% { transform: translateY(1.5px); }
 }
 
-/* ── Adaptación responsive: Tablets y Mobile ── */
-@media (max-width: 991.98px) {
-    .ktema-stage {
-        height: auto;
-        min-height: auto;
-        max-height: none;
-        overflow: visible;
-        padding-top: 1.5rem;
-        padding-bottom: 1.5rem;
-    }
-
-    .ktema-stage__figure {
-        aspect-ratio: 16 / 10;
-        max-height: 340px;
-    }
-
-    .ktema-stage__desc-scroll {
-        max-height: none;
-        overflow-y: visible;
-        padding-right: 0;
-    }
-
-    .ktema-stage__dock-section {
-        margin-top: 1.5rem;
-        padding-top: 1rem;
-    }
-
-    .ktema-dock-scroll {
-        scroll-snap-type: x mandatory;
-    }
-
-    .ktema-dock-pill {
-        scroll-snap-align: start;
-    }
+/* PC grande: los 9 formatos en una sola fila */
+.ktema-fmts {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 0.85rem;
 }
 
-@media (max-width: 767.98px) {
-    .ktema-stage {
-        padding-top: 1.15rem;
-        padding-bottom: 1.15rem;
+.ktema-fmt {
+    --fmt: var(--kp-accent);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    padding: 1.1rem 0.5rem 0.95rem;
+    border: 1px solid #e2e8f0;
+    border-top: 3px solid var(--fmt);
+    border-radius: 16px;
+    background: #ffffff;
+    color: #1e293b;
+    text-align: center;
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.25s var(--kp-ease), box-shadow 0.25s var(--kp-ease), border-color 0.25s var(--kp-ease);
+}
+
+/* Colores por formato (ícono blanco sobre estos fondos: contraste ≥ 3:1) */
+.ktema-fmt[data-tipo="ficha"]        { --fmt: #c2410c; }
+.ktema-fmt[data-tipo="teoria"]       { --fmt: #6d28d9; }
+.ktema-fmt[data-tipo="video"]        { --fmt: #dc2626; }
+.ktema-fmt[data-tipo="presentacion"] { --fmt: #b45309; }
+.ktema-fmt[data-tipo="bibliografia"] { --fmt: #0f766e; }
+.ktema-fmt[data-tipo="galeria"]      { --fmt: #db2777; }
+.ktema-fmt[data-tipo="audio"]        { --fmt: #2563eb; }
+.ktema-fmt[data-tipo="experiencia"]  { --fmt: #15803d; }
+.ktema-fmt[data-tipo="mapa"]         { --fmt: #0e7490; }
+
+button.ktema-fmt {
+    font: inherit;
+    appearance: none;
+    cursor: pointer;
+}
+
+.ktema-fmt__icono {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.6rem;
+    height: 3.6rem;
+    margin-bottom: 0.35rem;
+    border-radius: 50%;
+    background: var(--fmt);
+    color: #ffffff;
+    font-size: 1.55rem;
+    box-shadow: 0 8px 18px -8px var(--fmt);
+    transition: transform 0.25s var(--kp-ease);
+}
+
+.ktema-fmt__nombre {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.92rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ktema-fmt__detalle {
+    color: color-mix(in srgb, var(--fmt) 82%, black);
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+a.ktema-fmt:hover,
+button.ktema-fmt:hover {
+    color: #1e293b;
+    border-color: color-mix(in srgb, var(--fmt) 40%, #e2e8f0);
+    border-top-color: var(--fmt);
+    box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--fmt) 55%, transparent);
+    transform: translateY(-4px);
+}
+
+a.ktema-fmt:hover .ktema-fmt__icono,
+button.ktema-fmt:hover .ktema-fmt__icono {
+    transform: scale(1.08);
+}
+
+a.ktema-fmt:focus-visible,
+button.ktema-fmt:focus-visible {
+    outline: 3px solid var(--fmt);
+    outline-offset: 3px;
+}
+
+/* Formato sin archivos todavía: en gris, sin interacción */
+.ktema-fmt--vacio {
+    border-top-color: #e2e8f0;
+    background: #f8fafc;
+    color: #94a3b8;
+    box-shadow: none;
+}
+
+.ktema-fmt--vacio .ktema-fmt__icono {
+    background: #e2e8f0;
+    color: #94a3b8;
+    box-shadow: none;
+}
+
+.ktema-fmt--vacio .ktema-fmt__detalle { color: #94a3b8; font-weight: 500; }
+
+/* Ícono ilustrado (PNG sin fondo, public/img/kawsay/formatos): sin círculo de color */
+.ktema-fmt__icono--img {
+    width: 4.4rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.ktema-fmt__icono--img img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    filter: drop-shadow(0 4px 6px rgba(60, 50, 20, 0.12));
+}
+
+.ktema-fmt--vacio .ktema-fmt__icono--img { background: none; }
+.ktema-fmt--vacio .ktema-fmt__icono--img img { filter: grayscale(1); opacity: 0.4; }
+
+/* Laptop chico / tablet: 5 por fila */
+@media (max-width: 1199.98px) {
+    .ktema-fmts { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
+
+/* Celular: 3 por fila, todo a la vista sin scroll lateral */
+@media (max-width: 575.98px) {
+    .ktema-fmts {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.6rem;
     }
 
-    .ktema-stage__figure {
-        aspect-ratio: 16 / 9;
-        border-radius: 16px;
-        max-height: 230px;
+    .ktema-fmt {
+        padding: 0.9rem 0.35rem 0.8rem;
+        border-radius: 14px;
     }
 
-    .ktema-stage__title {
-        font-size: 1.45rem;
-        margin-top: 0.2rem;
-        margin-bottom: 0.55rem;
+    .ktema-fmt__icono {
+        width: 3rem;
+        height: 3rem;
+        font-size: 1.3rem;
     }
 
-    .ktema-stage__desc {
-        font-size: 0.92rem;
-        line-height: 1.55;
-    }
+    .ktema-fmt__icono--img { width: 3.7rem; }
 
-    .ktema-dock-pill {
-        padding: 0.35rem 0.65rem;
-        font-size: 0.78rem;
-    }
+    .ktema-fmt__nombre { font-size: 0.82rem; }
+    .ktema-fmt__detalle { font-size: 0.72rem; }
+}
 
-    .ktema-dock-pill__icon {
-        width: 24px;
-        height: 24px;
-        font-size: 0.75rem;
-    }
+@media (prefers-reduced-motion: reduce) {
+    .ktema-fmt,
+    .ktema-fmt__icono { transition: none; }
+    a.ktema-fmt:hover,
+    button.ktema-fmt:hover { transform: none; }
+    .ktema-formatos__cue i { animation: none; }
 }
 
 .kawsay-back-link { color: rgba(255, 255, 255, .85); text-decoration: none; font-size: .85rem; font-weight: 600; }
@@ -2350,42 +2154,79 @@ body {
 .kcar-card__date .fa-eye { margin-right: 0.15rem; }
 
 /* ═══ 3. PÁGINA DE ÁREA (kawsay/areas/show) ════════════════════════════════ */
+/* Cabecera en blanco: el texto ocupa la mitad izquierda y la foto del área la
+   mitad derecha, a sangre hasta el borde de la pantalla. La foto se funde hacia
+   la izquierda con una máscara (no con un degradado blanco encima), así funciona
+   sobre cualquier fondo y la foto no se "lava". En tablet vertical y celular la
+   foto pasa arriba como banner y se funde hacia abajo, hacia el texto. */
 .karea-hero {
     --area-color: var(--kp-accent);
+    /* Paleta de la cabecera en un solo lugar. Fondo: el color del proyecto
+       oscurecido un poco para que el texto claro pase el contraste AA (≥ 4.5:1)
+       aunque el acento sea claro. Para volver al fondo blanco basta con cambiar
+       estas variables (bg #fff, text var(--kp-ink), muted var(--kp-muted)…). */
+    --kh-bg: color-mix(in srgb, var(--kp-accent) 78%, black);
+    --kh-text: #ffffff;
+    --kh-muted: rgba(255, 255, 255, 0.84);
+    --kh-accent: color-mix(in srgb, var(--kp-accent) 30%, white);
+    --kh-chip-bg: rgba(255, 255, 255, 0.12);
+    --kh-chip-border: rgba(255, 255, 255, 0.24);
 
     position: relative;
+    isolation: isolate;
     overflow: hidden;
-    /* Sube detrás del menú del sitio, igual que los demás heros */
-    margin-top: calc(var(--nav-height) * -1);
-    padding: calc(var(--nav-height) + 1.75rem) 0 2.25rem;
-    background: color-mix(in srgb, var(--area-color) 82%, black);
-    color: #fff;
+    display: flex;
+    align-items: center;
+    min-height: clamp(20rem, 46vh, 28rem);
+    padding: clamp(2rem, 4vw, 3.25rem) 0;
+    background: var(--kh-bg);
+    color: var(--kh-text);
 }
 
-/* Foto del área como fondo, teñida con su color para que el texto siempre se lea */
-.karea-hero__fondo {
+.karea-hero__media {
     position: absolute;
-    inset: 0;
+    z-index: -1;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 50%;
+    margin: 0;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 18%, #000 42%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, 0.55) 18%, #000 42%);
+}
+
+.karea-hero__media img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: blur(2px) saturate(1.1);
-    transform: scale(1.06);
-    opacity: 0.45;
+    object-position: center;
+    animation: kareaHeroFoto 0.9s var(--kp-ease) both;
 }
 
-.karea-hero::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: 0;
-    background:
-        linear-gradient(100deg, color-mix(in srgb, var(--area-color) 88%, black) 15%, color-mix(in srgb, var(--area-color) 55%, transparent) 100%);
+/* Área sin foto: un panel suave con su color e ícono, con la misma máscara */
+.karea-hero--sin-foto .karea-hero__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at 70% 40%, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.04) 70%);
+    color: rgba(255, 255, 255, 0.4);
+    font-size: clamp(4rem, 10vw, 7rem);
+}
+
+@keyframes kareaHeroFoto {
+    from { opacity: 0; transform: scale(1.04); }
+    to { opacity: 1; transform: none; }
 }
 
 .karea-hero__contenido {
     position: relative;
-    z-index: 1;
+    width: 100%;
+}
+
+.karea-hero__texto {
+    max-width: min(46%, 34rem);
+    min-width: 0;
 }
 
 .karea-hero__volver {
@@ -2393,72 +2234,64 @@ body {
     align-items: center;
     gap: 0.45rem;
     min-height: 44px;
-    color: rgba(255, 255, 255, 0.85);
+    margin: -0.5rem 0 0.75rem;
+    color: var(--kh-muted);
     font-size: 0.9rem;
-    font-weight: 600;
+    font-weight: 500;
     text-decoration: none;
+    transition: color 0.2s var(--kp-ease);
 }
 
-.karea-hero__volver:hover { color: #fff; }
+.karea-hero__volver i { transition: transform 0.2s var(--kp-ease); }
+.karea-hero__volver:hover { color: var(--kh-text); }
+.karea-hero__volver:hover i { transform: translateX(-3px); }
 
-.karea-hero__fila {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1.25rem 1.75rem;
-    margin: 0.75rem 0 1.5rem;
-}
-
-.karea-hero__avatar {
-    display: flex;
-    flex-shrink: 0;
-    align-items: center;
-    justify-content: center;
-    width: clamp(96px, 16vw, 148px);
-    height: clamp(96px, 16vw, 148px);
-    overflow: hidden;
-    border: 4px solid rgba(255, 255, 255, 0.9);
-    border-radius: 50%;
-    background: color-mix(in srgb, var(--area-color) 30%, white);
-    color: var(--area-color);
-    font-size: 2.5rem;
-    box-shadow: 0 1rem 2.5rem rgba(0, 0, 0, 0.35);
-}
-
-.karea-hero__avatar img { width: 100%; height: 100%; object-fit: cover; }
-
-.karea-hero__texto {
-    flex: 1 1 18rem;
-    min-width: 0;
+.karea-hero__volver:focus-visible {
+    outline: 2px solid var(--kh-accent);
+    outline-offset: 3px;
+    border-radius: 6px;
 }
 
 .karea-hero__eyebrow {
-    margin: 0 0 0.2rem;
-    color: rgba(255, 255, 255, 0.78);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.6rem;
+    color: var(--kh-accent);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
 }
 
+.karea-hero__eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--kh-accent);
+}
+
 .karea-hero__titulo {
-    margin: 0 0 0.5rem;
-    color: #fff;
+    margin: 0 0 0.75rem;
+    color: var(--kh-text);
     font-family: 'Montserrat', sans-serif;
-    font-size: clamp(1.8rem, 1.3rem + 2vw, 2.6rem);
+    font-size: clamp(2rem, 1.4rem + 2.4vw, 3.1rem);
     font-weight: 700;
-    line-height: 1.12;
-    text-shadow: 0 2px 14px rgba(0, 0, 0, 0.25);
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
 }
 
 .karea-hero__desc {
-    max-width: 60ch;
-    margin: 0 0 0.75rem;
-    color: rgba(255, 255, 255, 0.9);
+    max-width: 52ch;
+    margin: 0 0 1.25rem;
+    color: var(--kh-muted);
     font-family: 'Inter', sans-serif;
-    font-size: 1rem;
+    font-size: clamp(0.98rem, 0.94rem + 0.2vw, 1.08rem);
     font-weight: 400;
-    line-height: 1.55;
+    line-height: 1.6;
+    text-wrap: pretty;
 }
 
 .karea-hero__datos {
@@ -2469,57 +2302,119 @@ body {
 }
 
 .karea-hero__datos span {
-    padding: 0.3rem 0.8rem;
-    border: 1px solid rgba(255, 255, 255, 0.25);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.4rem 0.85rem;
+    border: 1px solid var(--kh-chip-border);
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
+    background: var(--kh-chip-bg);
+    color: var(--kh-text);
     font-size: 0.85rem;
 }
 
-.karea-hero__buscar {
+.karea-hero__datos i { color: var(--kh-accent); font-size: 0.8rem; }
+.karea-hero__datos strong { font-weight: 700; }
+
+/* Tablet horizontal / laptop chico: el texto gana algo de ancho */
+@media (max-width: 1199.98px) {
+    .karea-hero__texto { max-width: 50%; }
+}
+
+/* Tablet vertical y celular: foto arriba (banner) fundida hacia abajo, texto debajo */
+@media (max-width: 991.98px) {
+    .karea-hero {
+        display: block;
+        min-height: 0;
+        padding: 0 0 1.75rem;
+    }
+
+    .karea-hero__media {
+        position: relative;
+        z-index: 0;
+        width: 100%;
+        height: clamp(11rem, 42vw, 18rem);
+        -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
+    }
+
+    .karea-hero__contenido { margin-top: -2.25rem; }
+
+    .karea-hero__texto { max-width: 40rem; }
+
+    .karea-hero__volver { margin: 0 0 0.25rem; }
+}
+
+/* Celular: cabecera compacta. La foto gana alto y el texto sube sobre su borde
+   difuminado; letras más chicas, descripción en 3 líneas y chips y botones
+   de compartir más pequeños, para ver más contenido sin bajar. */
+@media (max-width: 575.98px) {
+    .karea-hero { padding-bottom: 1.1rem; }
+    .karea-hero__media {
+        height: clamp(14rem, 62vw, 17rem);
+        -webkit-mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 62%, transparent 100%);
+    }
+    .karea-hero__contenido { margin-top: -3.4rem; }
+    .karea-hero__volver { min-height: 36px; margin: 0; font-size: 0.8rem; }
+    .karea-hero__eyebrow { margin-bottom: 0.3rem; font-size: 0.66rem; }
+    .karea-hero__titulo { margin-bottom: 0.4rem; font-size: clamp(1.4rem, 1.05rem + 2.6vw, 1.7rem); }
+    .karea-hero__desc {
+        display: -webkit-box;
+        margin-bottom: 0.7rem;
+        overflow: hidden;
+        font-size: 0.86rem;
+        line-height: 1.5;
+        -webkit-line-clamp: 3;
+        -webkit-box-orient: vertical;
+    }
+    .karea-hero__datos { gap: 0.35rem; }
+    .karea-hero__datos span { padding: 0.25rem 0.6rem; font-size: 0.74rem; }
+    .karea-hero__compartir { gap: 0.5rem; margin-top: 0.65rem; }
+    .karea-hero__compartir-label { font-size: 0.66rem; }
+    .karea-hero .kawsay-share a, .karea-hero .kawsay-share button { width: 30px; height: 30px; font-size: 0.82rem; }
+}
+
+/* Variante con la foto a la IZQUIERDA (página de tema). Solo en PC: en tablet
+   vertical y celular la foto ya va arriba como banner, igual que en el área. */
+@media (min-width: 992px) {
+    .karea-hero--izq .karea-hero__media {
+        right: auto;
+        left: 0;
+        -webkit-mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.55) 18%, #000 42%);
+        mask-image: linear-gradient(to left, transparent 0%, rgba(0, 0, 0, 0.55) 18%, #000 42%);
+    }
+
+    .karea-hero--izq .karea-hero__texto { margin-left: auto; }
+}
+
+.karea-hero__compartir {
     display: flex;
-    max-width: 34rem;
-    overflow: hidden;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
-}
-
-.karea-hero__buscar input {
-    flex: 1 1 auto;
-    min-width: 0;
-    min-height: 48px;
-    padding: 0 1.1rem;
-    border: 0;
-    background: transparent;
-    color: var(--kp-ink);
-    font-size: 16px;
-}
-
-.karea-hero__buscar input:focus { outline: none; }
-.karea-hero__buscar:focus-within { outline: 3px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }
-
-.karea-hero__buscar button {
-    display: inline-flex;
-    flex-shrink: 0;
     align-items: center;
-    gap: 0.45rem;
-    padding: 0 1.25rem;
-    border: 0;
-    background: var(--area-color);
-    color: #fff;
-    font-weight: 700;
+    gap: 0.75rem;
+    margin-top: 1.1rem;
 }
 
-@media (max-width: 420px) {
-    .karea-hero__buscar button span { display: none; }
+.karea-hero__compartir-label {
+    color: var(--kh-muted);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.karea-hero .kawsay-share { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+    .karea-hero__media img { animation: none; }
+    .karea-hero__volver i { transition: none; }
 }
 
 .karea-seccion {
-    margin: 0 0 1.25rem;
+    margin: 0 0 clamp(1.25rem, 2.5vw, 1.85rem);
     color: var(--kp-ink);
     font-family: 'Montserrat', sans-serif;
-    font-size: 1.45rem;
+    font-size: clamp(1.4rem, 1.15rem + 1vw, 1.85rem);
     font-weight: 700;
 }
 
@@ -2529,148 +2424,86 @@ body {
     gap: 1.25rem;
 }
 
-.karea-tema {
-    --area-color: var(--kp-accent);
-
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    border: 1px solid var(--kp-border);
-    border-radius: var(--kp-radius);
-    background: var(--kp-surface);
-    color: var(--kp-ink);
-    text-decoration: none;
-    box-shadow: var(--kp-shadow);
-    transition: transform 0.25s var(--kp-ease), box-shadow 0.25s var(--kp-ease);
+/* Tarjetas de tema del área: reutilizan la tarjeta volteable de la portada
+   (.kawsay-flip-card*, sección 1). Aquí solo lo propio de un tema: altura en
+   la cuadrícula, foto del área atenuada cuando el tema no tiene imagen y los
+   conteos por formato en el reverso. */
+.karea-temas .kawsay-flip-card {
+    height: clamp(320px, 42vh, 380px);
 }
 
-@media (hover: hover) {
-    .karea-tema:hover {
-        color: var(--kp-ink);
-        transform: translateY(-4px);
-        box-shadow: var(--kp-shadow-hover);
-    }
-
-    .karea-tema:hover .karea-tema__media img { transform: scale(1.05); }
-    .karea-tema:hover .karea-tema__cta i { transform: translateX(4px); }
+.kawsay-flip-card-media--atenuada {
+    background: color-mix(in srgb, var(--area-color) 35%, white);
 }
 
-.karea-tema:focus-visible {
-    outline: 2px solid var(--area-color);
-    outline-offset: 3px;
-}
-
-.karea-tema__media {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    border-bottom: 4px solid var(--area-color);
-    background:
-        radial-gradient(circle at 30% 25%, color-mix(in srgb, var(--area-color) 28%, white), transparent 60%),
-        color-mix(in srgb, var(--area-color) 16%, var(--kp-surface-2));
-    color: color-mix(in srgb, var(--area-color) 70%, var(--kp-ink));
-    font-size: 2.5rem;
-}
-
-.karea-tema__media img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    transition: transform 0.45s var(--kp-ease);
-}
-
-.karea-tema__pronto {
-    position: absolute;
-    top: 0.75rem;
-    left: 0.75rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    background: rgba(20, 22, 14, 0.72);
-    color: #fff;
-    font-size: 0.72rem;
-    font-weight: 700;
-}
-
-.karea-tema__body {
-    display: flex;
-    flex: 1 1 auto;
-    flex-direction: column;
-    gap: 0.5rem;
-    padding: 1rem 1.1rem 1.1rem;
-}
-
-.karea-tema__titulo {
-    font-size: 1.08rem;
-    font-weight: 700;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-}
-
-.karea-tema__desc {
-    color: var(--kp-muted);
-    font-size: 0.88rem;
-    line-height: 1.45;
-}
-
-.karea-tema__formatos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-}
-
-.karea-tema__chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.2rem 0.55rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--area-color) 12%, transparent);
-    color: color-mix(in srgb, var(--area-color) 70%, var(--kp-ink));
-    font-size: 0.75rem;
-    font-weight: 600;
-}
-
-.karea-tema__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-top: auto;
-    padding-top: 0.25rem;
-    color: color-mix(in srgb, var(--area-color) 80%, var(--kp-ink));
-    font-size: 0.88rem;
-    font-weight: 700;
-}
-
-.karea-tema__cta i { transition: transform 0.2s var(--kp-ease); }
-
-/* ═══ 4. CATÁLOGO DENTRO DE UN TEMA (kawsay/temas/show) ═══════════════════ */
-.ktema-catalogo {
-    margin-top: 2.5rem;
-}
-
-/* Tema sin imagen propia: foto del área atenuada + ícono encima */
-.karea-tema__media img.karea-tema__media-area {
-    opacity: 0.35;
+.kawsay-flip-card-media--atenuada img {
+    opacity: 0.4;
     filter: saturate(0.8);
 }
 
-.karea-tema__icono {
-    position: relative;
+.kawsay-flip-card-media__icono {
+    position: absolute;
     z-index: 1;
+    inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     width: 64px;
     height: 64px;
+    margin: auto;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.88);
-    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+    background: rgba(255, 255, 255, 0.9);
+    color: color-mix(in srgb, var(--area-color) 80%, black);
     font-size: 1.6rem;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+}
+
+.kawsay-card-back-chips {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.35rem;
+    margin: 0 0 1rem;
+}
+
+.kawsay-card-back-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.65rem;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    color: #fff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.karea-temas .kawsay-card-back-badge { margin: 0 0 1rem; }
+
+/* Página del área sobre fondo blanco (el sitio usa gris #f2f2f2): las tarjetas
+   llevan un borde suave para no perder el contorno sobre el blanco. */
+.karea-pagina { background: #fff; }
+.karea-temas .kawsay-flip-card-front { box-shadow: 0 0 0 1px rgba(30, 40, 20, .08), 0 6px 18px rgba(30, 40, 20, .08); }
+
+/* Tarjetas de tema: título y contador más pequeños que en las tarjetas de área de la portada */
+.karea-temas .kawsay-flip-card-foot { padding: .7rem .85rem .8rem; }
+.karea-temas .kawsay-card-title { font-size: clamp(.85rem, .8rem + .2vw, .98rem); }
+.karea-temas .kawsay-card-count-badge { top: .7rem; right: .7rem; gap: .3rem; padding: .25rem .6rem; font-size: .7rem; }
+
+@media (max-width: 575.98px) {
+    .karea-temas .kawsay-flip-card { height: 330px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .kawsay-flip-card-inner,
+    .kawsay-flip-card-media img { transition: none; }
+}
+
+/* ═══ 4. CATÁLOGO DENTRO DE UN TEMA (kawsay/temas/show) ═══════════════════ */
+.ktema-catalogo {
+    margin-top: 2.5rem;
 }
 
 /* Tablet (576–991px): las 4 áreas en una sola fila, para que el contenido
@@ -2779,3 +2612,775 @@ body {
 .kawsay-img-card__title { display: block; font-weight: 700; font-size: .9rem; color: #2a2f26; line-height: 1.3; }
 .kawsay-img-card .kawsay-archivo-desc { margin-bottom: 0; }
 
+
+/* ═══ FICHAS DE UN TEMA (kawsay/temas/partials/fichas) ═════════════════════
+   Tarjeta crema con migas "Tema › Fichas", ilustración a la izquierda (solo PC,
+   PNG sin fondo) y la lista de fichas. Cada fila: ícono de documento, título,
+   formato · peso · nivel · área, y dos acciones con su contador: Ver (vista
+   previa) y Descargar. Filtro por área curricular arriba de la lista.
+──────────────────────────────────────────────────────────────────────────── */
+.kfichas {
+    --kf-bg: #f3efe4;
+    --kf-card: #fbf8f0;
+    --kf-line: #e3dac6;
+    --kf-row: #fffdf8;
+    --kf-ink: #2d3f1f;          /* verde oscuro de títulos: 10.9:1 sobre la tarjeta */
+    --kf-muted: #5c6150;        /* 6.1:1 sobre la fila */
+    --kf-btn: #f6f1e4;
+    --kf-btn-line: #d6cbb1;
+    padding: clamp(1.5rem, 3.5vw, 3rem) 0 clamp(2rem, 4vw, 3.5rem);
+    background: #ffffff;
+}
+
+/* Contenedor sin caja: solo fondo blanco */
+.kfichas__card { position: relative; }
+
+.kfichas__migas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
+    color: var(--kf-ink);
+    font-size: 1.05rem;
+    font-weight: 500;
+}
+
+.kfichas__migas a {
+    color: var(--kf-ink);
+    text-decoration: none;
+    border-radius: 6px;
+}
+
+.kfichas__migas a:focus-visible { outline: 2px solid var(--kf-ink); outline-offset: 2px; }
+.kfichas__migas i { font-size: 0.72rem; opacity: 0.7; }
+
+@media (hover: hover) {
+    .kfichas__migas a:hover { text-decoration: underline; text-underline-offset: 3px; }
+}
+
+.kfichas__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(1rem, 3vw, 2.25rem);
+}
+
+.kfichas__ilustracion { display: none; margin: 0; }
+
+@media (min-width: 992px) {
+    .kfichas__grid { grid-template-columns: clamp(180px, 20vw, 250px) minmax(0, 1fr); }
+
+    .kfichas__ilustracion {
+        display: block;
+        position: sticky;
+        top: calc(var(--puklla-nav-h, 5rem) + 1rem);
+        align-self: start;
+        margin-top: -0.5rem;
+    }
+
+    .kfichas__ilustracion img { display: block; width: 100%; height: auto; }
+}
+
+.kfichas__head { position: relative; padding-right: clamp(0px, 12vw, 130px); margin-bottom: 1.1rem; }
+
+body.is-kawsay .kfichas__titulo {
+    margin: 0 0 0.35rem;
+    color: var(--kf-ink);
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: clamp(1.75rem, 1.3rem + 1.6vw, 2.35rem);
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.kfichas__sub { margin: 0; color: #3e4535; font-size: 1rem; }
+
+/* Hoja decorativa de la cabecera (ver .k-hoja) */
+.kfichas__hoja { top: -2.4rem; --hoja-ancho: clamp(72px, 8vw, 112px); }
+.kfichas__lista, .kfichas__filtros { position: relative; z-index: 1; }
+
+@media (max-width: 575.98px) { .kfichas__hoja { --hoja-ancho: 66px; top: -0.6rem; opacity: 0.7; } }
+
+.kfichas__vacio {
+    margin: 0;
+    padding: 1.25rem 1.4rem;
+    border: 1.5px dashed var(--kf-line);
+    border-radius: 16px;
+    color: #3e4535;
+}
+
+/* Filtro por área curricular */
+.kfichas__filtros {
+    display: flex;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+}
+
+.kfichas__filtros::-webkit-scrollbar { display: none; }
+
+.kfichas__filtro {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 34px;
+    padding: 0 0.75rem;
+    border: 1.5px solid var(--kf-btn-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--kf-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s var(--kp-ease), border-color 0.15s var(--kp-ease), transform 0.15s var(--kp-ease);
+}
+
+.kfichas__filtro-n {
+    min-width: 1.35rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: rgba(45, 63, 31, 0.1);
+    font-size: 0.7rem;
+    line-height: 1.35rem;
+    text-align: center;
+}
+
+.kfichas__filtro.is-activo { background: var(--kf-ink); border-color: var(--kf-ink); color: #fff; }
+.kfichas__filtro.is-activo .kfichas__filtro-n { background: rgba(255, 255, 255, 0.22); }
+
+/* Filtro de una materia activo: su color, suave, con texto oscuro legible */
+.kfichas__filtro[style*="--materia"].is-activo {
+    background: color-mix(in srgb, var(--materia) 16%, #fff);
+    border-color: var(--materia);
+    color: var(--kf-ink);
+}
+
+.kfichas__filtro[style*="--materia"].is-activo .kfichas__filtro-n { background: color-mix(in srgb, var(--materia) 22%, #fff); }
+
+/* Punto de color de una materia (filtros y junto a cada ficha) */
+.kfichas__punto {
+    display: inline-block;
+    flex: none;
+    width: 0.62rem;
+    height: 0.62rem;
+    border-radius: 50%;
+    background: var(--materia);
+    box-shadow: 0 0 0 2px #fff, 0 0 0 3px color-mix(in srgb, var(--materia) 35%, transparent);
+}
+.kfichas__filtro:focus-visible { outline: 2px solid var(--kf-ink); outline-offset: 2px; }
+.kfichas__filtro:active { transform: scale(0.97); }
+
+@media (hover: hover) {
+    .kfichas__filtro:not(.is-activo):hover { background: var(--kf-btn); border-color: #b9ab8a; }
+}
+
+/* Lista */
+.kfichas__lista {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--kf-row);
+    border: 1.5px solid var(--kf-line);
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.kfichas__item {
+    display: grid;
+    grid-template-columns: 0.7rem auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.9rem clamp(0.85rem, 2vw, 1.4rem);
+    border-bottom: 1.5px solid var(--kf-line);
+}
+
+/* Teoría, Presentaciones y Bibliografía: sin columna de materias */
+.kfichas__lista--sin-materias .kfichas__item { grid-template-columns: auto minmax(0, 1fr) auto; }
+
+/* Columna de puntos: una materia por punto, apilados */
+.kfichas__puntos {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.kfichas__item:last-child { border-bottom: 0; }
+.kfichas__item[hidden] { display: none; }
+
+.kfichas__icono {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    color: #3b4433;
+    font-size: 1.9rem;
+}
+
+.kfichas__icono--puntos { font-size: 1.3rem; font-weight: 700; letter-spacing: 0.1em; }
+
+.kfichas__info { min-width: 0; }
+
+body.is-kawsay .kfichas__nombre {
+    margin: 0;
+    color: #23281b;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: clamp(1rem, 0.95rem + 0.25vw, 1.12rem);
+    font-weight: 500;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+}
+
+.kfichas__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.15rem 0;
+    margin: 0.25rem 0 0;
+    color: var(--kf-muted);
+    font-size: 0.86rem;
+}
+
+.kfichas__meta > span + span::before { content: '·'; margin: 0 0.5rem; font-weight: 700; }
+
+.kfichas__desc {
+    margin: 0.3rem 0 0;
+    color: var(--kf-muted);
+    font-size: 0.86rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.kfichas__acciones { display: flex; gap: 0.45rem; }
+
+.kfichas__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    min-height: 34px;
+    padding: 0 0.65rem;
+    border: 1.5px solid var(--kf-btn-line);
+    border-radius: 9px;
+    background: var(--kf-btn);
+    box-shadow: 0 1px 0 rgba(60, 50, 20, 0.08);
+    color: var(--kf-ink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.15s var(--kp-ease), border-color 0.15s var(--kp-ease), transform 0.15s var(--kp-ease), box-shadow 0.15s var(--kp-ease);
+}
+
+.kfichas__btn i { font-size: 0.85rem; }
+
+.kfichas__btn--ver { background: #e9efdc; border-color: #b9c79a; }
+
+.kfichas__contador {
+    min-width: 1.4rem;
+    padding: 0 0.35rem;
+    border-radius: 999px;
+    background: rgba(45, 63, 31, 0.1);
+    font-size: 0.7rem;
+    line-height: 1.3rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    text-align: center;
+}
+
+.kfichas__btn:focus-visible { outline: 2px solid var(--kf-ink); outline-offset: 2px; }
+.kfichas__btn:active { transform: translateY(1px); box-shadow: none; }
+
+@media (hover: hover) {
+    .kfichas__btn:hover {
+        background: #efe7d3;
+        border-color: #b9ab8a;
+        color: var(--kf-ink);
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(60, 50, 20, 0.12);
+    }
+
+    .kfichas__btn--ver:hover { background: #dde7c9; border-color: #9fb37a; }
+}
+
+/* Filas de nota ("Más fichas próximamente", sin resultados): sin columna de puntos */
+.kfichas__item--nota { grid-template-columns: 0.7rem auto minmax(0, 1fr); }
+.kfichas__item--nota::before { content: ''; }
+
+/* En pantallas táctiles los botones vuelven a 44px de alto (más fáciles de tocar) */
+@media (pointer: coarse) {
+    .kfichas__btn, .kfichas__filtro { min-height: 44px; }
+}
+
+.kfichas__nota { margin: 0; color: #3e4535; font-size: 1rem; }
+
+.kfichas__enlace {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--kf-ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+}
+
+/* Celular: acciones debajo, a todo el ancho y repartidas en dos botones grandes */
+@media (max-width: 767.98px) {
+    .kfichas__item { grid-template-columns: 0.7rem auto minmax(0, 1fr); align-items: start; gap: 0.5rem 0.75rem; }
+    .kfichas__puntos { margin-top: 0.4rem; }
+    .kfichas__icono { width: 1.8rem; font-size: 1.45rem; margin-top: 0.1rem; }
+    .kfichas__acciones { grid-column: 2 / -1; }
+    .kfichas__btn { flex: 1 1 0; }
+    .kfichas__lista--sin-materias .kfichas__item { grid-template-columns: auto minmax(0, 1fr); }
+    .kfichas__lista--sin-materias .kfichas__acciones { grid-column: 1 / -1; }
+}
+
+/* ═══ HOJA DECORATIVA (kawsay/partials/hoja) ═══════════════════════════════
+   PNG sin fondo. Se ubica en una esquina del contenedor (position:relative) y se
+   puede girar o espejar: --hoja-ancho, --hoja-giro. No recibe clics. */
+.k-hoja {
+    position: absolute;
+    top: 0;
+    z-index: 0;
+    width: var(--hoja-ancho, clamp(80px, 11vw, 150px));
+    height: auto;
+    opacity: 0.9;
+    pointer-events: none;
+    user-select: none;
+}
+
+.k-hoja--der { right: 0; transform: rotate(var(--hoja-giro, 0deg)); }
+.k-hoja--izq { left: 0; transform: scaleX(-1) rotate(var(--hoja-giro, 0deg)); }
+.k-hoja--abajo { top: auto; bottom: 0; }
+
+/* Dónde va en cada vista */
+.kcontenido { position: relative; }
+.kcontenido > *:not(.k-hoja) { position: relative; z-index: 1; }
+.kcontenido__hoja { top: -1.9rem; right: 0.75rem; --hoja-ancho: clamp(64px, 7vw, 96px); opacity: 0.75; }
+
+.kcom__head { position: relative; padding-left: clamp(3.4rem, 7vw, 4.6rem); }
+.kcom__hoja { top: -0.6rem; left: -0.4rem; --hoja-ancho: clamp(52px, 6vw, 70px); }
+
+@media (prefers-reduced-motion: reduce) {
+    .kfichas__btn, .kfichas__filtro { transition: none; }
+}
+
+/* ═══ APORTES DE LA COMUNIDAD (kawsay/temas/partials/aportes) ═══════════════
+   Como los aportes de Radio: cabecera con "Compartir un aporte", formulario en
+   dos pasos (quién eres · tu aporte y archivos) y tarjetas de aportes con sus
+   archivos (fotos y videos en miniatura, audio con reproductor, documentos con
+   Ver / Descargar). Cada rol tiene su color (--rol).
+──────────────────────────────────────────────────────────────────────────── */
+.kap {
+    --kap-ink: #2a2f26;
+    --kap-muted: #5f6655;
+    --kap-line: #e5e1d4;
+    scroll-margin-top: 6rem;
+}
+
+/* Franja de aportes al pie de cada formato; blanca bajo las listas de documentos */
+.kap-zona { padding: 0.5rem 0 clamp(2.5rem, 5vw, 4rem); }
+.kap-zona--blanca { background: #ffffff; }
+
+.kap__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 2px solid color-mix(in srgb, var(--project-accent) 22%, transparent);
+}
+
+.kap__head-texto { flex: 1 1 22rem; min-width: 0; }
+
+body.is-kawsay .kap__titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin: 0 0 0.2rem;
+    color: var(--kap-ink);
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.kap__cuenta {
+    min-width: 1.8rem;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
+    background: var(--project-accent);
+    color: #fff;
+    font-size: 0.8rem;
+    text-align: center;
+}
+
+.kap__sub { margin: 0; color: var(--kap-muted); font-size: 0.92rem; }
+
+.kap__cta,
+.kap__enviar {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 1.15rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--project-accent);
+    color: #fff;
+    font-weight: 700;
+    font-size: 0.92rem;
+    cursor: pointer;
+    box-shadow: 0 6px 16px -8px var(--project-accent);
+    transition: transform 0.15s var(--kp-ease), box-shadow 0.15s var(--kp-ease), background 0.15s var(--kp-ease);
+}
+
+.kap__cta:focus-visible, .kap__enviar:focus-visible, .kap__cancelar:focus-visible, .kap__mas:focus-visible { outline: 2px solid var(--kap-ink); outline-offset: 2px; }
+.kap__cta:active, .kap__enviar:active { transform: translateY(1px); }
+.kap__enviar:disabled { opacity: 0.7; cursor: progress; }
+
+@media (hover: hover) {
+    .kap__cta:hover, .kap__enviar:not(:disabled):hover {
+        background: color-mix(in srgb, var(--project-accent) 85%, black);
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px -10px var(--project-accent);
+    }
+}
+
+.kap__aviso {
+    display: flex;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
+    margin-bottom: 1rem;
+    border-radius: 12px;
+    font-size: 0.92rem;
+}
+
+.kap__aviso ul { margin: 0; padding-left: 1rem; }
+.kap__aviso--ok { background: #ecf7ec; color: #1f5f28; }
+.kap__aviso--error { background: #fdeceb; color: #8a1f17; }
+
+/* Formulario */
+.kap__form {
+    padding: clamp(0.9rem, 2.5vw, 1.25rem);
+    margin-bottom: 1.5rem;
+    border: 1px solid var(--kap-line);
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 6px 20px -14px rgba(30, 34, 20, 0.35);
+    scroll-margin-top: 6rem;
+}
+
+.kap__form[hidden] { display: none; }
+
+.kap__trampa { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.kap__paso { min-width: 0; margin: 0 0 0.85rem; padding: 0; border: 0; }
+
+.kap__etiqueta { margin-bottom: 0.4rem; color: var(--kap-ink); font-size: 0.85rem; font-weight: 600; }
+.kap__etiqueta b { color: #b42318; }
+
+.kap__paso-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    margin-bottom: 0.8rem;
+    color: var(--kap-ink);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.kap__paso-titulo span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.7rem;
+    height: 1.7rem;
+    border-radius: 50%;
+    background: var(--project-accent);
+    color: #fff;
+    font-size: 0.85rem;
+}
+
+.kap__roles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+@media (min-width: 768px) { .kap__roles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.kap__rol { position: relative; margin: 0; cursor: pointer; }
+.kap__rol input { position: absolute; opacity: 0; pointer-events: none; }
+
+.kap__rol-caja {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 100%;
+    min-height: 46px;
+    padding: 0.4rem 0.7rem;
+    border: 2px solid var(--kap-line);
+    border-radius: 12px;
+    background: #fff;
+    color: var(--rol-texto, var(--kap-ink));
+    font-size: 0.86rem;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: left;
+    transition: border-color 0.15s var(--kp-ease), background 0.15s var(--kp-ease), color 0.15s var(--kp-ease), opacity 0.15s var(--kp-ease);
+}
+
+.kap__rol-caja i {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--rol) 16%, #fff);
+    color: var(--rol-texto, var(--rol));
+    font-size: 0.85rem;
+}
+
+/* Rol elegido: botón pintado por completo con su color + check; los demás se atenúan */
+.kap__rol input:checked + .kap__rol-caja {
+    border-color: var(--rol);
+    background: var(--rol);
+    color: var(--rol-sobre, #fff);
+    box-shadow: 0 4px 12px color-mix(in srgb, var(--rol) 35%, transparent);
+}
+.kap__rol input:checked + .kap__rol-caja i { background: color-mix(in srgb, var(--rol-sobre, #fff) 22%, transparent); color: var(--rol-sobre, #fff); }
+.kap__rol input:checked + .kap__rol-caja::after {
+    content: "\f00c";
+    font-family: "Font Awesome 6 Free";
+    font-weight: 900;
+    font-size: 0.75rem;
+    margin-left: 0.15rem;
+}
+.kap__roles:has(input:checked) .kap__rol input:not(:checked) + .kap__rol-caja { opacity: 0.6; }
+.kap__rol input:focus-visible + .kap__rol-caja { outline: 2px solid var(--rol); outline-offset: 2px; }
+
+@media (hover: hover) { .kap__rol:hover .kap__rol-caja { border-color: color-mix(in srgb, var(--rol) 55%, var(--kap-line)); opacity: 1; } }
+
+.kap__campos {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.65rem 0.85rem;
+    margin-bottom: 0.85rem;
+}
+
+@media (min-width: 768px) {
+    .kap__campos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kap__campo--ancho { grid-column: 1 / -1; }
+    .kap__campo--doble { grid-column: span 2; }
+}
+
+.kap__campo { display: flex; flex-direction: column; gap: 0.3rem; margin: 0; }
+.kap__campo > span { color: var(--kap-ink); font-size: 0.85rem; font-weight: 600; }
+.kap__campo b { color: #b42318; }
+.kap__campo small { color: var(--kap-muted); font-size: 0.78rem; }
+
+.kap__campo input[type="text"],
+.kap__campo textarea,
+.kap__campo input[type="file"] {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid #d6d1c2;
+    border-radius: 10px;
+    background: #fdfcf8;
+    color: var(--kap-ink);
+    font-size: 16px; /* evita el zoom de iOS */
+}
+
+.kap__campo input:focus, .kap__campo textarea:focus { outline: 2px solid var(--project-accent); outline-offset: 1px; border-color: transparent; }
+
+.kap__elegidos { margin: 0.2rem 0 0; padding-left: 1.1rem; color: var(--kap-muted); font-size: 0.82rem; }
+
+.kap__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+
+.kap__cancelar, .kap__mas {
+    min-height: 44px;
+    padding: 0 1rem;
+    border: 1px solid var(--kap-line);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--kap-ink);
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.kap__nota { color: var(--kap-muted); font-size: 0.8rem; }
+
+/* Lista de aportes */
+.kap__lista {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+}
+
+@media (min-width: 992px) { .kap__lista { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+.kap-item {
+    min-width: 0;
+    padding: 1rem 1.1rem;
+    border: 1px solid var(--kap-line);
+    border-top: 3px solid var(--rol);
+    border-radius: 14px;
+    background: #fff;
+}
+
+.kap-item[hidden] { display: none; }
+
+.kap-item__head { display: flex; gap: 0.75rem; align-items: flex-start; }
+
+.kap-item__avatar {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.6rem;
+    height: 2.6rem;
+    border-radius: 50%;
+    background: var(--rol);
+    color: var(--rol-sobre, #fff);
+    font-weight: 700;
+    font-size: 0.92rem;
+}
+
+.kap-item__quien { min-width: 0; }
+
+body.is-kawsay .kap-item__nombre { margin: 0; color: var(--kap-ink); font-size: 1rem; font-weight: 700; overflow-wrap: anywhere; }
+
+.kap-item__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.8rem;
+    margin: 0.15rem 0 0;
+    color: var(--kap-muted);
+    font-size: 0.8rem;
+}
+
+.kap-item__meta i { opacity: 0.75; }
+.kap-item__rol { color: var(--rol-texto, var(--rol)); font-weight: 700; }
+
+body.is-kawsay .kap-item__titulo { margin: 0.8rem 0 0.25rem; color: var(--kap-ink); font-size: 0.98rem; font-weight: 700; }
+
+.kap-item__detalle { margin: 0.35rem 0 0; color: #3e4535; font-size: 0.92rem; overflow-wrap: anywhere; }
+
+.kap-item__archivos {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0.85rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.kap-file--audio, .kap-file--pdf, .kap-file--doc { flex: 1 1 100%; }
+
+.kap-file__mini {
+    position: relative;
+    display: block;
+    width: 6.5rem;
+    height: 5rem;
+    padding: 0;
+    overflow: hidden;
+    border: 1px solid var(--kap-line);
+    border-radius: 10px;
+    background: #f1efe6;
+    cursor: pointer;
+}
+
+.kap-file__mini img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.kap-file__mini:focus-visible { outline: 2px solid var(--project-accent); outline-offset: 2px; }
+
+.kap-file__play {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font-size: 0.8rem;
+}
+
+.kap-file__doc {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    padding: 0.45rem 0.6rem;
+    border: 1px solid var(--kap-line);
+    border-radius: 10px;
+    background: #fdfcf8;
+}
+
+.kap-file__doc > i { color: var(--kap-muted); font-size: 1.1rem; }
+.kap-file__nombre { flex: 1; min-width: 0; overflow: hidden; color: var(--kap-ink); font-size: 0.85rem; text-overflow: ellipsis; white-space: nowrap; }
+
+.kap-file__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-height: 34px;
+    padding: 0 0.65rem;
+    border: 1px solid #d6cbb1;
+    border-radius: 8px;
+    background: #f6f1e4;
+    color: #2d3f1f;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+@media (hover: hover) { .kap-file__btn:hover { background: #efe7d3; color: #2d3f1f; } }
+
+.kap-file__estado { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.45rem 0.7rem; border-radius: 8px; background: #f3f1ea; color: var(--kap-muted); font-size: 0.8rem; }
+.kap-file__estado--error { background: #fdeceb; color: #8a1f17; }
+
+.kap__mas { display: block; margin: 1rem auto 0; }
+
+.kap__vacio {
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    padding: 1.1rem 1.25rem;
+    border: 1.5px dashed var(--kap-line);
+    border-radius: 14px;
+    color: var(--kap-muted);
+}
+
+.kap__vacio i { color: var(--project-accent); font-size: 1.6rem; }
+.kap__vacio p { margin: 0; font-size: 0.92rem; }
+
+@media (pointer: coarse) { .kap-file__btn { min-height: 44px; } }
+@media (prefers-reduced-motion: reduce) { .kap__cta, .kap__enviar, .kap__rol-caja { transition: none; } }
+
+/* Encabezado de la lista de aportes (la cuenta va aquí; el título de la sección invita a aportar) */
+body.is-kawsay .kap__lista-titulo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0.5rem 0 0.85rem;
+    color: var(--kap-ink, #2a2f26);
+    font-family: 'Montserrat', system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+}
+.kap__campo input[type="file"] { padding: 0.35rem 0.5rem; font-size: 0.85rem; }

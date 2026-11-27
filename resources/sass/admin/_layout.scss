@@ -570,6 +570,9 @@ body.sidebar-open-lock {
 // ─── Contenido: relleno responsivo (reemplaza el p-5 fijo de Bootstrap) ────
 .admin-content {
     padding: clamp(1rem, 0.5rem + 2.5vw, 3rem);
+    // Arriba menos aire: la barra superior ya separa; antes eran hasta 48px
+    // vacíos entre la fecha y el primer bloque de cada página.
+    padding-top: clamp(.75rem, .5rem + 1vw, 1.5rem);
 }
 
 // Reafirma el color de marca sobre el .btn-primary de Bootstrap 4 (que por

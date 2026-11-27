@@ -9,6 +9,7 @@
 
 <section id="comentarios" class="kcom" aria-labelledby="kcom-titulo">
     <header class="kcom__head">
+        @include('kawsay.partials.hoja', ['lado' => 'izq', 'clase' => 'kcom__hoja', 'giro' => -12])
         <div>
             <h2 id="kcom-titulo" class="kcom__title">Comentarios</h2>
             <p class="kcom__sub">Comparte una experiencia, una duda o un aporte sobre este tema.</p>
@@ -16,6 +17,9 @@
         <span class="kcom__count" aria-label="{{ $total }} {{ $total === 1 ? 'comentario' : 'comentarios' }}">{{ $total }}</span>
     </header>
 
+    {{-- PC: formulario a la izquierda (fijo al bajar) y comentarios a la derecha. Celular: uno debajo del otro. --}}
+    <div class="kcom__layout">
+    <div class="kcom__lado-form">
     @if (session('comentario_ok'))
         <div class="kcom__alert kcom__alert--ok" role="status">
             <i class="fa fa-circle-check" aria-hidden="true"></i> {{ session('comentario_ok') }}
@@ -49,7 +53,7 @@
 
         <div class="kcom__field">
             <label for="kcom-texto">Tu comentario</label>
-            <textarea id="kcom-texto" name="comentario" rows="4" maxlength="1000" required
+            <textarea id="kcom-texto" name="comentario" rows="3" maxlength="1000" required
                 placeholder="Escribe aquí tu comentario…"
                 class="{{ $errores->has('comentario') ? 'is-invalid' : '' }}">{{ old('comentario') }}</textarea>
             @if ($errores->has('comentario'))<div class="kcom__error">{{ $errores->first('comentario') }}</div>@endif
@@ -66,7 +70,9 @@
             </button>
         </div>
     </form>
+    </div>
 
+    <div class="kcom__lado-lista">
     @if ($total === 0)
         <div class="kcom__vacio">
             <i class="fa fa-comments" aria-hidden="true"></i>
@@ -99,6 +105,8 @@
             </button>
         @endif
     @endif
+    </div>
+    </div>
 </section>
 
 <script>

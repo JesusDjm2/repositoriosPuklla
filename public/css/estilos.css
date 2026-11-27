@@ -22,6 +22,19 @@ h2 {
   --puklla-text: #2a2520;
   --puklla-ease: cubic-bezier(0.4, 0, 0.2, 1);
 
+  /* Base común de todos los proyectos (Radio/Sisipedia ya la usa; Kawsay y EESP
+     pueden adoptarla igual): cada proyecto define solo su acento (--project-accent)
+     y hereda formas, sombras y grises de aquí, para que no se separen con el tiempo. */
+  --puklla-text-soft: #6b635a;
+  --puklla-line: #e7e1d8;
+  --puklla-surface: #fff;
+  --puklla-surface-soft: #faf7f2;
+  --puklla-radius: 1rem;
+  --puklla-radius-sm: .7rem;
+  --puklla-shadow: 0 1px 2px rgba(42, 37, 32, .05), 0 4px 16px rgba(42, 37, 32, .06);
+  --puklla-shadow-lg: 0 14px 30px rgba(42, 37, 32, .12);
+  --puklla-tap: 2.75rem; /* 44px: objetivo táctil mínimo */
+
   /* Color "principal" del repositorio: usado en el menú y elementos de marca
      mientras no estemos dentro del sitio de un proyecto específico. */
   --project-accent: #ae0c21;
@@ -904,114 +917,7 @@ body.is-radio {
   opacity: 0.6;
 }
 
-/* ================================================
-   Sección «Comparte tu experiencia» (aporte desde inicio)
-   ================================================ */
-.sisipedia-aporte-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  color: #6a0310;
-  background: rgba(106, 3, 16, 0.08);
-  border-radius: 2rem;
-  padding: .3rem .9rem;
-  font-size: .74rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: .06em;
-  margin-bottom: .6rem;
-}
-
-.sisipedia-aporte-card {
-  position: relative;
-  border-top: none !important;
-}
-.sisipedia-aporte-card-accent {
-  height: 5px;
-  background: linear-gradient(90deg, #6a0310 0%, #c88e41 100%);
-}
-.sisipedia-aporte-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 46px;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: rgba(106, 3, 16, 0.08);
-  color: #6a0310;
-  font-size: 1.1rem;
-}
-.sisipedia-aporte-cta {
-  background: linear-gradient(135deg, #6a0310 0%, #8c0418 100%);
-  border: none;
-  transition: filter .2s ease, transform .2s ease;
-}
-.sisipedia-aporte-cta:hover,
-.sisipedia-aporte-cta:focus {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-  color: #fff;
-}
-
-/* Tarjetas de rol (Bootstrap row-cols + .col) */
-#home-aporte-standalone .home-rol-grid > .col {
-  display: flex;
-}
-#home-aporte-standalone .home-rol-card {
-  flex: 1 1 auto;
-  background: #fff;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
-  transition: transform 0.18s ease, box-shadow 0.18s ease;
-}
-#home-aporte-standalone .home-rol-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.12);
-}
-
-/* Zona de carga de archivos (dropzone) */
-.sisipedia-dropzone {
-  position: relative;
-  border: 2px dashed rgba(106, 3, 16, 0.3);
-  border-radius: 1rem;
-  padding: 1.75rem 1rem;
-  text-align: center;
-  background: rgba(106, 3, 16, 0.025);
-  transition: border-color .2s ease, background-color .2s ease;
-  cursor: pointer;
-}
-.sisipedia-dropzone:hover,
-.sisipedia-dropzone:focus-within {
-  border-color: #6a0310;
-  background: rgba(106, 3, 16, 0.06);
-}
-.sisipedia-dropzone.is-dragover {
-  border-color: #c88e41;
-  background: rgba(200, 142, 65, 0.12);
-}
-.sisipedia-dropzone.is-invalid {
-  border-color: #dc3545;
-  background: rgba(220, 53, 69, 0.04);
-}
-.sisipedia-dropzone-icon {
-  display: block;
-  font-size: 1.9rem;
-  color: #6a0310;
-  margin-bottom: .5rem;
-}
-.sisipedia-dropzone-input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-
-@media (max-width: 575.98px) {
-  .sisipedia-dropzone {
-    padding: 1.4rem .75rem;
-  }
-}
+/* Sección «Comparte tu experiencia» de la portada: ahora en public/css/sisipedia.css (.sisi-home-ap, .apf) */
 
 .contenedorContenido .titulosDos {
   font-size: 28px;
@@ -1410,7 +1316,6 @@ body.is-radio {
   text-transform: uppercase;
   color: rgba(255,255,255,.72);
   margin: 0 0 .9rem;
-  opacity: 0;
 }
 .lib-hero__title {
   font-family: "Lato", system-ui, -apple-system, sans-serif;
@@ -1418,14 +1323,13 @@ body.is-radio {
   font-weight: 500;
   margin: 0 0 .6rem;
   line-height: 1.1;
-  opacity: 0;
 }
 .lib-hero__title--cat {
   font-style: italic;
   font-size: clamp(1.4rem, 1rem + 1.8vw, 2.1rem);
 }
 .lib-hero__divider {
-  width: 0;
+  width: 56px;
   height: 2px;
   background: var(--project-accent);
   margin: 0 auto .9rem;
@@ -1436,12 +1340,56 @@ body.is-radio {
   gap: 20px;
   font-size: .82rem;
   color: rgba(255,255,255,.82);
-  opacity: 0;
   flex-wrap: wrap;
   justify-content: center;
 }
 .lib-hero__meta span { display: inline-flex; align-items: center; gap: 6px; }
 .lib-hero__meta i { color: var(--project-accent); opacity: .85; }
+/* El texto del hero es visible sin JavaScript: lib-hero.blade.php lo anima con
+   gsap.from() (desde invisible). Antes quedaba en opacity:0 esperando a GSAP y,
+   si el script fallaba o tardaba en datos móviles, la página no tenía título. */
+
+/* Hero bajo para páginas de uso (listados, un aporte): prop heroCompact */
+.lib-hero.lib-hero--compact {
+  min-height: calc(clamp(170px, 24vh, 230px) + var(--puklla-nav-h));
+  height: auto; /* doble clase: gana al height fijo del hero en celular (bloque max-width:575px) */
+}
+/* En la compacta el contenido fluye (no absoluto): si no cabe, el hero crece en vez
+   de que el título se meta debajo del menú en celulares angostos. */
+.lib-hero.lib-hero--compact { display: flex; }
+.lib-hero--compact .lib-hero__content {
+  position: relative;
+  inset: auto;
+  flex: 1 1 auto;
+  padding-bottom: clamp(1.25rem, 4vw, 2rem);
+}
+.lib-hero--compact .lib-hero__eyebrow { margin-bottom: .5rem; }
+.lib-hero--compact .lib-hero__divider { margin-bottom: .6rem; }
+
+/* Botón opcional del hero (prop heroCta) */
+.lib-hero__cta-wrap { margin-top: 1rem; }
+.lib-hero__cta {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 2.75rem;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.15);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: .85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color .2s var(--puklla-ease), transform .18s var(--puklla-ease);
+}
+.lib-hero__cta:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.lib-hero__cta:active { transform: translateY(0); }
+@media (hover: hover) {
+  .lib-hero__cta:hover { color: #fff; background: rgba(255,255,255,.28); transform: translateY(-2px); }
+}
+.lib-hero__cta-arrow { font-size: .72rem; opacity: .8; }
 
 /* ---- Sidebar ---- */
 .lib-sidebar {
@@ -3485,3 +3433,6 @@ button.lib-book-card__btn { border: 0; cursor: pointer; font-family: inherit; }
    con el footer nuevo sin cambios adicionales. */
 
 /*# sourceMappingURL=estilos.css.map */
+
+/* Buscador general: contador de la sección Kawsay (temas y materiales), verde oliva del proyecto */
+.buscador-badge--kawsay { background: #6e7d1e; color: #fff; }

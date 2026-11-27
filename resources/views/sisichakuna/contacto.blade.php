@@ -8,12 +8,15 @@
 
 @section('contenido')
     @include('partials.lib-hero', [
-        'heroBg' => asset('img/fondo/Fondo-sisipedia.png'),
+        'heroBg' => asset('img/fondo/Fondo-sisipedia.webp'),
         'heroBgAlt' => 'Fondo Sisipedia',
         'heroEyebrow' => 'Sisipedia',
         'heroTitle' => 'Contáctanos',
         'heroTitleSmall' => true,
-        'heroFormatButtons' => true,
+        'heroCompact' => true,
+        'heroSearchRoute' => route('sisipedia.buscar'),
+        'heroSearchName' => 'q',
+        'heroSearchPlaceholder' => 'Busca un tema: plantas medicinales, fiestas, tejido…',
     ])
 
     <div class="container">

@@ -2,6 +2,10 @@
 @section('titulo', '- Kawsay - ' . $tipo['label'] . ' - ' . $tema->titulo)
 
 @section('contenido')
+@if (in_array($tipoSlug, ['ficha', 'teoria', 'presentacion', 'bibliografia'], true))
+    {{-- Documentos: lista con Ver / Descargar y sus contadores (en Fichas, además, materias y filtro) --}}
+    @include('kawsay.temas.partials.documentos')
+@else
 <div class="kawsay-area-header">
     <div class="container py-4 py-md-5">
         <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
@@ -20,7 +24,8 @@
 </div>
 
 
-<div class="container py-4 py-md-5">
+<div class="container py-4 py-md-5 kcontenido">
+    @include('kawsay.partials.hoja', ['lado' => 'der', 'clase' => 'kcontenido__hoja'])
     @php
         $formatoIconos = ['pdf' => 'fa-file-pdf', 'imagen' => 'fa-file-image', 'audio' => 'fa-file-audio', 'video' => 'fa-file-video', 'doc' => 'fa-file-word'];
         $pdfs = $archivos->where('tipo', 'pdf');
@@ -230,6 +235,16 @@
         </div>
     @endif
 </div>
+@endif
+
+{{-- Aportes de la comunidad de este formato (Fichas, Teoría, Presentaciones, Bibliografía, Experiencias) --}}
+@if (($aportes ?? null) !== null)
+    <div class="kap-zona {{ in_array($tipoSlug, ['ficha', 'teoria', 'presentacion', 'bibliografia'], true) ? 'kap-zona--blanca' : '' }}">
+        <div class="container">
+            @include('kawsay.temas.partials.aportes', ['aportes' => $aportes])
+        </div>
+    </div>
+@endif
 
 {{-- partials.libro-preview-modal ya lo incluye layouts.padre una sola vez --}}
 @include('kawsay.partials.estilos')

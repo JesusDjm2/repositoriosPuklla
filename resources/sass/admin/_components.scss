@@ -834,3 +834,40 @@
         font-size: 1.4rem;
     }
 }
+
+// Variante compacta (prop "compacto"): una banda baja para paneles de trabajo
+// (ej. Panel Kawsay), donde lo importante está justo debajo. Título y subtítulo
+// a la izquierda, contadores a la derecha, en una sola fila en escritorio.
+.hero-banner--compacto {
+    padding: 0.85rem clamp(1rem, 0.8rem + 1vw, 1.5rem);
+    margin-bottom: 1rem;
+    border-radius: 1rem;
+
+    .hero-banner__content {
+        display: grid;
+        grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+        align-items: center;
+        column-gap: 1.5rem;
+    }
+    .hero-banner__title { grid-column: 1; margin: 0; font-size: 1.35rem; }
+    .hero-banner__subtitle { grid-column: 1; max-width: none; font-size: 0.8rem; }
+    .hero-banner__stats {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        justify-content: flex-end;
+        margin-top: 0;
+        mask-image: none;
+    }
+    .hero-banner__stat { padding: 0.28rem 0.7rem; font-size: 0.78rem; }
+}
+@media (max-width: 767.98px) {
+    .hero-banner--compacto .hero-banner__content { grid-template-columns: minmax(0, 1fr); }
+    .hero-banner--compacto .hero-banner__stats { grid-column: 1; grid-row: auto; justify-content: flex-start; margin-top: 0.6rem; }
+}
+// Compacto en celular: botones pequeños en una fila (no a todo el ancho),
+// para que el hero no crezca y las pestañas queden cerca.
+@media (max-width: 575.98px) {
+    .hero-banner--compacto .hero-banner__actions { width: 100%; flex-wrap: nowrap; }
+    .hero-banner--compacto .hero-banner__actions .btn { flex: 1 1 0; width: auto; justify-content: center; padding: 0.45rem 0.75rem; font-size: 0.78rem; }
+    .hero-banner--compacto .hero-banner__subtitle { display: none; }
+}

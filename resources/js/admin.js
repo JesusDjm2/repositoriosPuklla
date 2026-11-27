@@ -381,7 +381,68 @@ function toSlug(texto) {
 // [data-table-search] filtra las filas de su [data-table-body] asociado por
 // el texto que ya está en pantalla (mismo comportamiento que el filtro que
 // varias vistas venían reimplementando cada una por su cuenta).
+// Buscador en vivo para las listas .adm-rows: <input data-rows-search="id">
+// filtra las .adm-row del contenedor #id por su texto (o data-buscar),
+// esconde los encabezados de grupo que quedan vacíos y muestra el
+// .adm-rows__vacio cuando no hay coincidencias. Ignora tildes y mayúsculas.
+function initRowsSearch() {
+    const normalizar = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+
+    document.querySelectorAll('[data-rows-search]').forEach((input) => {
+        const lista = document.getElementById(input.dataset.rowsSearch);
+        if (!lista) return;
+
+        const filas = [...lista.querySelectorAll('.adm-row')];
+        filas.forEach((fila) => { fila._buscar = normalizar(fila.dataset.buscar || fila.textContent); });
+        const vacio = lista.querySelector('.adm-rows__vacio');
+
+        input.addEventListener('input', () => {
+            const texto = normalizar(input.value.trim());
+            let visibles = 0;
+            filas.forEach((fila) => {
+                const ok = fila._buscar.includes(texto);
+                fila.hidden = !ok;
+                if (ok) visibles++;
+            });
+            lista.querySelectorAll('.adm-rows__group').forEach((grupo) => {
+                let sig = grupo.nextElementSibling;
+                let alguna = false;
+                while (sig && !sig.classList.contains('adm-rows__group')) {
+                    if (sig.classList.contains('adm-row') && !sig.hidden) { alguna = true; break; }
+                    sig = sig.nextElementSibling;
+                }
+                grupo.hidden = !alguna;
+            });
+            if (vacio) vacio.hidden = visibles > 0;
+        });
+    });
+}
+
+/**
+ * Paneles que se abren y cierran con un botón (p. ej. "Editar" de un archivo):
+ * <button data-toggle-panel="id"> muestra u oculta #id (atributo hidden).
+ * Al abrir, el foco va al primer campo; el botón principal queda marcado (.active).
+ */
+function initTogglePanels() {
+    document.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-toggle-panel]');
+        if (!btn) return;
+        const panel = document.getElementById(btn.dataset.togglePanel);
+        if (!panel) return;
+
+        const abrir = panel.hidden;
+        panel.hidden = !abrir;
+        document.querySelectorAll(`[data-toggle-panel="${panel.id}"][aria-expanded]`).forEach((b) => {
+            b.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+            b.classList.toggle('active', abrir);
+        });
+        if (abrir) panel.querySelector('input:not([type="hidden"]), textarea, select')?.focus();
+    });
+}
+
 function initTableSearch() {
+    initRowsSearch();
+    initTogglePanels();
     document.querySelectorAll('[data-table-search]').forEach((input) => {
         const body = document.querySelector(`[data-table-body="${input.dataset.tableSearch}"]`);
         if (!body) return;

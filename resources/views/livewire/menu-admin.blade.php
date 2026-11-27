@@ -27,7 +27,7 @@
             } elseif ($inGroup(['adminRadio', 'adminSisicha', 'sisipedia.*', 'canciones.*', 'cancionescat.*', 'videos.*', 'videoscat.*'])) {
                 $proyectoUrl = route('index');
                 $proyectoNombre = 'Web Sisipedia / Radio';
-            } elseif ($inGroup(['adminKawsay', 'kawsayareas.*', 'kawsaytemas.*', 'kawsaycomentarios.*', 'kawsayarchivos.*', 'kawsaylibros.*', 'kawsaycategorias.*'])) {
+            } elseif ($inGroup(['adminKawsay', 'kawsayareas.*', 'kawsaytemas.*', 'kawsaymaterias.*', 'kawsayaportes.*', 'kawsaycomentarios.*', 'kawsayarchivos.*', 'kawsaylibros.*', 'kawsaycategorias.*', 'kawsaybuscar.*'])) {
                 $proyectoUrl = route('kawsay');
                 $proyectoNombre = 'Web Portal Kawsay';
             }
@@ -189,6 +189,13 @@
                                     </a>
                                 </li>
                             @endif
+                            @if ($proyecto->slug === 'kawsay' && \App\Models\KawsayAporte::disponible())
+                                <li class="{{ request()->routeIs('kawsayaportes.*') ? 'active' : '' }}">
+                                    <a href="{{ route('kawsayaportes.index') }}">
+                                        <i class="fa fa-users"></i> Aportes Kawsay
+                                    </a>
+                                </li>
+                            @endif
                         @endif
                     @endforeach
                 @endif
@@ -285,6 +292,9 @@
                 <li class="{{ request()->routeIs('sisipedia.busquedas.*') ? 'active' : '' }}">
                     <a href="{{ route('sisipedia.busquedas.sin-resultados') }}"><i class="fa fa-search"></i> Búsquedas vacías</a>
                 </li>
+                <li class="{{ request()->routeIs('sisipedia.estadisticas*') ? 'active' : '' }}">
+                    <a href="{{ route('sisipedia.estadisticas') }}"><i class="fa fa-line-chart"></i> Estadísticas</a>
+                </li>
 
                 @php $openRadioMedia = $inGroup(['canciones.*', 'cancionescat.*', 'videos.*', 'videoscat.*']); @endphp
                 <li>
@@ -309,21 +319,24 @@
             {{-- SECCIÓN PARA ROL KAWSAY --}}
             @elseif (auth()->user()->hasRole('kawsay'))
                 <li class="sidebar-menu-label">Kawsay</li>
-                <li class="{{ request()->routeIs('adminKawsay') ? 'active' : '' }}">
+                {{-- Panel = áreas en pestañas; desde ahí se gestionan temas y sus archivos.
+                     Áreas / Temas / Archivos ya no van aparte: para encontrar algo está el buscador de arriba. --}}
+                <li class="{{ request()->routeIs('adminKawsay', 'kawsayareas.*', 'kawsaytemas.*', 'kawsayarchivos.*', 'kawsaybuscar.*') ? 'active' : '' }}">
                     <a href="{{ route('adminKawsay') }}"><i class="fa fa-leaf"></i> Panel Kawsay</a>
                 </li>
-                <li class="{{ request()->routeIs('kawsayareas.*') ? 'active' : '' }}">
-                    <a href="{{ route('kawsayareas.index') }}"><i class="fa fa-sitemap"></i> Áreas</a>
-                </li>
-                <li class="{{ request()->routeIs('kawsaytemas.*') ? 'active' : '' }}">
-                    <a href="{{ route('kawsaytemas.index') }}"><i class="fa fa-book"></i> Temas</a>
-                </li>
+                @if (\App\Models\KawsayMateria::disponible())
+                    <li class="{{ request()->routeIs('kawsaymaterias.*') ? 'active' : '' }}">
+                        <a href="{{ route('kawsaymaterias.index') }}"><i class="fa fa-graduation-cap"></i> Materias</a>
+                    </li>
+                @endif
                 <li class="{{ request()->routeIs('kawsaycomentarios.*') ? 'active' : '' }}">
                     <a href="{{ route('kawsaycomentarios.index') }}"><i class="fa fa-comments"></i> Comentarios</a>
                 </li>
-                <li class="{{ request()->routeIs('kawsayarchivos.*') ? 'active' : '' }}">
-                    <a href="{{ route('kawsayarchivos.index') }}"><i class="fa fa-file-text"></i> Archivos</a>
-                </li>
+                @if (\App\Models\KawsayAporte::disponible())
+                    <li class="{{ request()->routeIs('kawsayaportes.*') ? 'active' : '' }}">
+                        <a href="{{ route('kawsayaportes.index') }}"><i class="fa fa-users"></i> Aportes</a>
+                    </li>
+                @endif
                 <li class="{{ request()->routeIs('kawsaylibros.*') ? 'active' : '' }}">
                     <a href="{{ route('kawsaylibros.index') }}"><i class="fa fa-book"></i> Libros</a>
                 </li>

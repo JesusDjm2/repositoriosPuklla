@@ -1,0 +1,98 @@
+/*
+ * Páginas de error (resources/views/errors/*). Hoja independiente y pequeña:
+ * se carga sin el resto del sitio para funcionar aunque algo grave falle.
+ * Colores de la marca Pukllasunchis (ver --puklla-* en estilos.css).
+ */
+:root {
+    color-scheme: light;
+    --err-acento: #6c3f17;
+    --err-acento-hover: #573212;
+    --err-texto: #2a2520;
+    --err-suave: #6b635a;
+    --err-linea: #e5ddd2;
+    --err-fondo: #f5f1eb;
+}
+
+* { box-sizing: border-box; }
+
+body.err {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1.5rem 1rem;
+    background: var(--err-fondo);
+    color: var(--err-texto);
+    font-family: "Lato", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+}
+
+.err__caja {
+    width: 100%;
+    max-width: 32rem;
+    padding: 2.25rem 1.5rem;
+    border-radius: 1.25rem;
+    background: #fff;
+    text-align: center;
+    box-shadow: 0 1px 2px rgba(42, 37, 32, .05), 0 12px 32px rgba(42, 37, 32, .08);
+}
+
+.err__logo { display: block; margin: 0 auto 1rem; }
+
+.err__codigo {
+    margin: 0 0 .35rem;
+    font-size: .75rem;
+    font-weight: 700;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--err-acento);
+}
+
+.err__titulo { margin: 0 0 .6rem; font-size: 1.4rem; line-height: 1.25; }
+.err__mensaje { margin: 0 0 1.5rem; color: var(--err-suave); }
+
+.err__acciones { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: center; }
+
+.err__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.75rem;
+    padding: 0 1.25rem;
+    border: 1.5px solid var(--err-linea);
+    border-radius: .75rem;
+    background: #fff;
+    color: var(--err-texto);
+    font: inherit;
+    font-weight: 700;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s ease, border-color .15s ease;
+}
+.err__btn--primario { background: var(--err-acento); border-color: var(--err-acento); color: #fff; }
+.err__btn:focus-visible, .err__input:focus-visible { outline: 2px solid var(--err-acento); outline-offset: 2px; }
+@media (hover: hover) {
+    .err__btn:hover { border-color: var(--err-acento); }
+    .err__btn--primario:hover { background: var(--err-acento-hover); }
+}
+
+.err__buscar { display: flex; gap: .5rem; width: 100%; margin-bottom: .25rem; }
+.err__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 2.75rem;
+    padding: 0 .9rem;
+    border: 1.5px solid var(--err-linea);
+    border-radius: .75rem;
+    font: inherit;
+    font-size: 1rem; /* 16px: evita el zoom automático de iOS */
+}
+.err__oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}

@@ -4,15 +4,16 @@
     reproduce inline sobre la miniatura, imagen/PDF abren una vista previa en modal) e ir al registro
     Sisipedia al que pertenece (o abrir el archivo directo si es un aporte suelto sin registro).
     Recibe: $tipo (string), $items (Collection de objetos con: tipo, drive_id, nombre, fecha, category, aportante)
+    Estilos: public/css/sisipedia.css (.sisipedia-latest-*; el color sale de data-tipo)
 --}}
 @php
     $tipoConfig = [
-        'audio' => ['icon' => 'fa-music', 'label' => 'Audios', 'color' => 'success', 'rgb' => '25,135,84', 'accion' => 'Escuchar', 'accionIcon' => 'fa-play'],
-        'video' => ['icon' => 'fa-video', 'label' => 'Videos', 'color' => 'warning', 'rgb' => '255,193,7', 'accion' => 'Reproducir', 'accionIcon' => 'fa-play'],
-        'imagen' => ['icon' => 'fa-image', 'label' => 'Imágenes', 'color' => 'info', 'rgb' => '13,202,240', 'accion' => 'Ampliar', 'accionIcon' => 'fa-expand'],
-        'pdf' => ['icon' => 'fa-file-pdf', 'label' => 'PDF', 'color' => 'danger', 'rgb' => '220,53,69', 'accion' => 'Vista previa', 'accionIcon' => 'fa-eye'],
+        'audio' => ['icon' => 'fa-music', 'label' => 'Audios', 'color' => 'success', 'accion' => 'Escuchar', 'accionIcon' => 'fa-play'],
+        'video' => ['icon' => 'fa-video', 'label' => 'Videos', 'color' => 'warning', 'accion' => 'Reproducir', 'accionIcon' => 'fa-play'],
+        'imagen' => ['icon' => 'fa-image', 'label' => 'Imágenes', 'color' => 'info', 'accion' => 'Ampliar', 'accionIcon' => 'fa-expand'],
+        'pdf' => ['icon' => 'fa-file-pdf', 'label' => 'PDF', 'color' => 'danger', 'accion' => 'Vista previa', 'accionIcon' => 'fa-eye'],
     ];
-    $tc = $tipoConfig[$tipo] ?? ['icon' => 'fa-file', 'label' => ucfirst($tipo), 'color' => 'secondary', 'rgb' => '108,117,125', 'accion' => 'Ver', 'accionIcon' => 'fa-eye'];
+    $tc = $tipoConfig[$tipo] ?? ['icon' => 'fa-file', 'label' => ucfirst($tipo), 'color' => 'secondary', 'accion' => 'Ver', 'accionIcon' => 'fa-eye'];
     $conThumbnail = in_array($tipo, ['video', 'imagen'], true);
 @endphp
 
@@ -48,12 +49,12 @@
                         : null;
                 @endphp
                 <div class="col">
-                    <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100 sisipedia-latest-card">
+                    <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100 sisipedia-latest-card" data-tipo="{{ $tipo }}">
                         @if ($thumbUrl)
                             {{-- Video / Imagen: miniatura + botón de previsualización superpuesto --}}
                             <div class="ratio {{ $tipo === 'video' ? 'ratio-16x9' : 'ratio-4x3' }} {{ $tipo === 'video' ? 'bg-dark' : 'bg-light' }} position-relative sisipedia-latest-thumb">
-                                <img src="{{ $thumbUrl }}" alt="{{ $nombreMostrar }}" class="w-100 h-100"
-                                    style="object-fit:{{ $tipo === 'video' ? 'contain' : 'cover' }};" loading="lazy" onerror="this.style.display='none'">
+                                <img src="{{ $thumbUrl }}" alt="{{ $nombreMostrar }}"
+                                    class="sisipedia-latest-img {{ $tipo === 'video' ? 'sisipedia-latest-img--contain' : '' }}" loading="lazy" onerror="this.remove()">
                                 <button type="button"
                                     class="sisipedia-latest-preview-btn position-absolute top-50 start-50 translate-middle btn btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center"
                                     data-tipo="{{ $tipo }}" data-preview="{{ $previewUrl }}" data-nombre="{{ $nombreMostrar }}"
@@ -64,32 +65,28 @@
                                 </button>
                             </div>
                         @else
-                            <div style="height:4px;background:rgba({{ $tc['rgb'] }},.8);"></div>
+                            <div class="sisipedia-latest-franja" aria-hidden="true"></div>
                         @endif
                         <div class="card-body p-3 d-flex flex-column">
                             <div class="d-flex align-items-center gap-2 mb-2">
                                 @unless ($thumbUrl)
-                                    <span class="d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                                        style="width:32px;height:32px;background:rgba({{ $tc['rgb'] }},.12);">
-                                        <i class="fa {{ $tc['icon'] }} text-{{ $tc['color'] }}" style="font-size:.8rem;"></i>
-                                    </span>
+                                    <span class="sisipedia-latest-icono" aria-hidden="true"><i class="fa {{ $tc['icon'] }}"></i></span>
                                 @endunless
-                                <h6 class="fw-semibold mb-0 text-truncate text-dark" style="font-size:.85rem;"
+                                <h6 class="sisipedia-latest-nombre"
                                     title="{{ $nombreMostrar }}">
                                     {{ $nombreMostrar }}
                                 </h6>
                             </div>
                             @if ($cat)
                                 @if ($ancestorPath)
-                                    <div class="text-muted text-truncate" style="font-size:.68rem;">{{ $ancestorPath }}</div>
+                                    <div class="sisipedia-latest-ruta">{{ $ancestorPath }}</div>
                                 @endif
                                 <a href="{{ $registroUrl }}"
-                                   class="d-block text-truncate text-decoration-none fw-semibold text-dark sisipedia-reg-link mb-2"
-                                   style="font-size:.78rem;">
+                                   class="sisipedia-latest-tema sisipedia-reg-link">
                                     <i class="fa fa-folder me-1 text-muted"></i>{{ $cat->display_name }}
                                 </a>
                             @elseif ($item->aportante)
-                                <div class="text-muted text-truncate mb-2" style="font-size:.75rem;">
+                                <div class="sisipedia-latest-aportante">
                                     <i class="fa fa-user me-1"></i>Aporte de {{ $item->aportante }}
                                 </div>
                             @endif

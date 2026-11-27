@@ -1,133 +1,89 @@
 @extends('layouts.app')
-@section('titulo', 'Libros Kawsay')
+@section('titulo', '- Libros Kawsay')
+
 @section('contenido')
-    <div class="row">
-        <div class="col-md-12">
-            <h3>Libros Kawsay
-                <a href="{{ route('kawsaylibros.create') }}" class="btn btn-info btn-sm float-right">Agregar nuevo Libro</a>
-            </h3>
+    @php $sinCategoria = $libros->filter(fn ($l) => $l->categorias->isEmpty())->count(); @endphp
 
-            <input type="text" id="search" class="form-control form-control-sm mt-3"
-                placeholder="Buscar texto/autor...">
-            <div class="table-responsive">
-                <table class="table table-hover mt-4">
-                    <thead class="thead-dark">
-                        <tr>
-                            <th>#</th>
-                            <th>Nombre de texto</th>
-                            <th>Categoría</th>
-                            <th>Acciones</th>
-                        </tr>
-                    </thead>
-                    <tbody id="librosTable">
-                        @php $counter = 1; @endphp
-                        @foreach ($libros as $libro)
-                            <tr class="libro-item">
-                                <td>{{ $counter }}</td>
-                                <td class="nombre">{{ $libro->nombre }}<br>
+    <x-hero-banner titulo="Libros Kawsay" subtitulo="Publicaciones y lecturas del catálogo. Cada libro se abre desde Google Drive."
+        icono="fa-book" color="kawsay">
+        <x-slot:stats>
+            <x-hero-stat icono="fa-book" :valor="$libros->count()" etiqueta="Libros" />
+            <x-hero-stat icono="fa-tags" :valor="$libros->flatMap->categorias->unique('id')->count()" etiqueta="Categorías en uso" />
+        </x-slot:stats>
+        <x-slot:actions>
+            <a href="{{ route('kawsaylibros.create') }}" class="btn btn-sm btn-light">
+                <i class="fa fa-plus"></i> Nuevo libro
+            </a>
+        </x-slot:actions>
+    </x-hero-banner>
 
-                                    <ul>
-                                        <li style="font-size: 14px">
-                                            <strong class="autor">{{ $libro->autor }}
-                                        </li>
-                                    </ul>
-                                </td>
-                                <td>
-                                    <ul>
-                                        @foreach ($libro->categorias as $categoria)
-                                            <li>
-                                                <a
-                                                    href="{{ route('kawsaycategorias.show', $categoria->url) }}">{{ $categoria->nombre }}</a>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                </td>
-                                <td>
-                                    <a href="https://drive.google.com/file/d/{{ $libro->identificador }}/view"
-                                        target="_blank" class="btn btn-sm btn-info"><i class="fa fa-eye"></i></a>
-                                    <a href="{{ route('kawsaylibros.edit', $libro->id) }}" class="btn btn-sm btn-warning"><i
-                                            class="fa fa-edit"></i></a>
-                                    <button type="button" class="btn btn-sm btn-danger btn-delete"
-                                        data-url="{{ route('kawsaylibros.destroy', $libro->id) }}"
-                                        data-nombre="{{ $libro->nombre }}">
-                                        <i class="fa fa-trash"></i>
-                                    </button>
-                                </td>
-                            </tr>
-                            @php $counter++; @endphp
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
+    <section class="adm-panel">
+        <div class="adm-panel__bar">
+            <label class="adm-search adm-panel__grow mb-0">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <span class="sr-only">Buscar libro</span>
+                <input type="search" class="form-control form-control-sm" placeholder="Buscar por título, autor o categoría…" data-rows-search="lista-libros" autocomplete="off">
+            </label>
+            <a href="{{ route('kawsaycategorias.index') }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-tags"></i> Categorías</a>
+            @if ($sinCategoria)
+                <span class="adm-chip adm-chip--off"><i class="fa fa-exclamation-circle"></i> {{ $sinCategoria }} sin categoría</span>
+            @endif
         </div>
-    </div>
 
-    <!-- Modal -->
-    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalLabel">Confirmar Eliminación</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+        <div class="adm-rows" id="lista-libros">
+            @forelse ($libros as $libro)
+                <article class="adm-row" data-buscar="{{ $libro->nombre }} {{ $libro->autor }} {{ $libro->categorias->pluck('nombre')->implode(' ') }}">
+                    <div class="adm-row__media adm-row__icon adm-tone--accent">
+                        <i class="fa fa-book" aria-hidden="true"></i>
+                    </div>
+
+                    <div class="adm-row__main">
+                        <h3 class="adm-row__title">
+                            <a href="{{ route('kawsaylibros.edit', $libro->id) }}">{{ $libro->nombre }}</a>
+                        </h3>
+                        <div class="adm-row__sub">
+                            @if ($libro->autor)
+                                <span><i class="fa fa-user"></i> {{ $libro->autor }}</span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="adm-row__stats">
+                        @forelse ($libro->categorias as $categoria)
+                            <a href="{{ route('kawsaycategorias.show', $categoria->url) }}" class="adm-chip adm-chip--accent">{{ $categoria->nombre }}</a>
+                        @empty
+                            <span class="adm-chip adm-chip--off">Sin categoría</span>
+                        @endforelse
+                    </div>
+
+                    <div class="adm-row__actions">
+                        @if ($libro->identificador)
+                            <a href="https://drive.google.com/file/d/{{ $libro->identificador }}/view" target="_blank" rel="noopener" class="adm-iconbtn" title="Abrir en Drive" aria-label="Abrir {{ $libro->nombre }} en Drive">
+                                <i class="fa fa-external-link"></i>
+                            </a>
+                        @endif
+                        <a href="{{ route('kawsaylibros.edit', $libro->id) }}" class="adm-iconbtn" title="Editar" aria-label="Editar {{ $libro->nombre }}">
+                            <i class="fa fa-pencil"></i>
+                        </a>
+                        <form action="{{ route('kawsaylibros.destroy', $libro->id) }}" method="POST"
+                            data-confirm-delete="¿Eliminar &quot;{{ $libro->nombre }}&quot;?"
+                            data-confirm-delete-text="Se quitará del catálogo de Kawsay. Esta acción no se puede deshacer.">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="adm-iconbtn adm-iconbtn--danger" title="Eliminar" aria-label="Eliminar {{ $libro->nombre }}">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            @empty
+                <div class="adm-empty m-3">
+                    <i class="fa fa-book"></i>
+                    <strong>Todavía no hay libros.</strong>
+                    Agrega el primero con el botón «Nuevo libro».
                 </div>
-                <div class="modal-body text-center">
-                    <p>¿Estás seguro de que deseas eliminar este Libro?
-                        <span>
-                            <p class="text-primary">'<strong id="libroNombre"></strong>'</p>
-                        </span>
-                    </p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Cancelar</button>
-                    <form id="deleteForm" method="POST" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                    </form>
-                </div>
-            </div>
+            @endforelse
+            <p class="adm-rows__vacio" hidden>Ningún libro coincide con la búsqueda.</p>
         </div>
-    </div>
-    <script>
-        function confirmDelete(url, nombreLibro) {
-            $('#deleteModal').modal('show');
-            document.getElementById('deleteForm').action = url;
-            document.getElementById('libroNombre').textContent = nombreLibro;
-        }
-    </script>
-    <script>
-        // Mostrar modal con datos correctos
-        document.addEventListener('click', function(e) {
-            if (e.target.closest('.btn-delete')) {
-                const button = e.target.closest('.btn-delete');
-                const url = button.getAttribute('data-url');
-                const nombre = button.getAttribute('data-nombre');
-                confirmDelete(url, nombre);
-            }
-        });
-
-        // Filtro en tiempo real
-        document.getElementById('search').addEventListener('keyup', function() {
-            const term = this.value.toLowerCase();
-            const rows = document.querySelectorAll('#librosTable .libro-item');
-
-            rows.forEach(row => {
-                const nombre = row.querySelector('.nombre').textContent.toLowerCase();
-                const autor = row.querySelector('.autor').textContent.toLowerCase();
-                const match = nombre.includes(term) || autor.includes(term);
-                row.style.display = match ? '' : 'none';
-            });
-        });
-
-        // Confirm Delete Function (ya existente)
-        function confirmDelete(url, nombreLibro) {
-            $('#deleteModal').modal('show');
-            document.getElementById('deleteForm').action = url;
-            document.getElementById('libroNombre').textContent = nombreLibro;
-        }
-    </script>
-
+    </section>
 @endsection

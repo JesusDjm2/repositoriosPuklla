@@ -54,6 +54,11 @@ class KawsayDemoSeeder extends Seeder
             'Silabos/silabo/Guia de investigacion 1.pdf' => 'Guía de investigación 1',
             'Silabos/silabo/Guia-de-Investigacion.pdf' => 'Guía de investigación',
             'Silabos/silabo/Guia-de-redaccion.pdf' => 'Guía de redacción académica',
+            'PDF/Guia de investigacion 2.pdf' => 'Guía de investigación 2',
+            'PDF/Guia de redaccion 1.pdf' => 'Guía de redacción 1',
+            'PDF/Guia-de-Redaccion 2.pdf' => 'Guía de redacción 2',
+            'Redes/Ficha de Consulta - Biblioteca.pdf' => 'Ficha de consulta en biblioteca',
+            'Feria de Investigaci+on/Fredy/1. Propuesta.docx' => 'Ficha de propuesta de proyecto (editable)',
         ],
         'teoria' => [
             'Archivos Drive/Curso 4 - Inicial Atencion a la diversidad/Inteligencias Múltiples.pdf' => 'Inteligencias múltiples',
@@ -142,6 +147,15 @@ class KawsayDemoSeeder extends Seeder
             'Imgs/Mapa-jornada-23-jun.jpg' => 'Mapa de la jornada del 23 de junio',
             'Archivos Drive/Curso 4 - Primaria Investigacion e Innovación Educativa/Escenarios-Primaria-mapa.pdf' => 'Mapa de escenarios de práctica – Primaria',
         ],
+        'audio' => [
+            'Carlos/Danza/Danza 20 de nov 2026.mp3' => 'Música para la danza del 20 de noviembre',
+            'Carlos/Danza/Danza-v2.mp3' => 'Danza tradicional – versión 2',
+            'Redes/Recursos/Tambores Intro.mp3' => 'Tambores: introducción rítmica',
+            'Redes/Visitas/Colombia/Entrevistas/Tambor sonido.mp3' => 'Sonido del tambor',
+            'Redes/Visitas/Colombia/Radio/PRINCESA COCORA  Limpio.mp3' => 'Relato: la princesa Cocora',
+            'Redes/Visitas/Colombia/Radio/Grabacion de grupo Bogota colombia  Limpio.mp3' => 'Grabación del grupo de Bogotá',
+            'Admisión 2026/Spot/Cacnion acompanamiento.mp3' => 'Canción de acompañamiento',
+        ],
         'video' => [
             'Redes/Recursos/Intro-animacion.mp4' => 'Animación de introducción',
             'Fredy/CAMBIO CLIMÁTICO/ANIMACION .mp4' => 'Cambio climático explicado',
@@ -172,6 +186,27 @@ class KawsayDemoSeeder extends Seeder
             'Seguridad alimentaria', 'Economía solidaria', 'Juventud y liderazgo',
         ],
     ];
+
+    /** Relleno: cuántos archivos (mín, máx) debe tener cada tema por formato. Fichas con más peso. */
+    private const POR_TEMA = [
+        'ficha' => [5, 7], 'teoria' => [2, 3], 'video' => [2, 3], 'presentacion' => [1, 2], 'bibliografia' => [2, 3],
+        'galeria' => [4, 6], 'audio' => [1, 3], 'experiencia' => [2, 3], 'mapa' => [1, 2],
+    ];
+
+    private const FICHAS = [
+        'Ficha de observación' => 'Para registrar lo que se ve, se escucha y se siente durante la actividad.',
+        'Ficha de salida de campo' => 'Guía paso a paso para recorrer la comunidad y anotar hallazgos.',
+        'Ficha de lectura' => 'Preguntas para comprender y conversar sobre el texto en clase.',
+        'Ficha de entrevista a sabias y sabios' => 'Preguntas para conversar con abuelas, abuelos y sabios de la comunidad.',
+        'Ficha de actividad' => 'Actividad lista para imprimir y trabajar en grupo.',
+        'Ficha de autoevaluación' => 'Para que cada estudiante reflexione sobre lo que aprendió.',
+        'Ficha de registro comunal' => 'Tabla para anotar datos recogidos con las familias.',
+        'Ficha para dibujar y colorear' => 'Para los más pequeños: expresar lo aprendido con dibujos.',
+        'Ficha de investigación' => 'Ruta para plantear una pregunta, buscar respuestas y compartirlas.',
+        'Ficha de trabajo con familias' => 'Tarea para hacer en casa junto a la familia.',
+    ];
+
+    private const NIVELES = ['Inicial', 'Primaria 1.º y 2.º', 'Primaria 3.º y 4.º', 'Primaria 5.º y 6.º', 'Secundaria', 'Docentes', 'Familias'];
 
     private const NOMBRES = [
         'Rosa Quispe', 'Juan Mamani', 'Prof. Lucía Huamán', 'Carlos Ccori', 'Marisol Condori',
@@ -245,12 +280,176 @@ class KawsayDemoSeeder extends Seeder
             $desfase += 4;
         }
 
+        $this->rellenar($temas);
+        $this->materiasYContadores();
+
         foreach ($temas as $tema) {
             $this->sembrarComentarios($tema);
         }
 
         $this->sembrarLibros();
         $this->sembrarVideos();
+        $this->sembrarAportes();
+    }
+
+    /** Quién aporta (por rol): nombre, institución y lugar de ejemplo. */
+    private const APORTANTES = [
+        'Autoridades' => [
+            ['Juez de paz de Ccorao', 'Juzgado de paz de Ccorao', 'San Sebastián, Cusco'],
+            ['Teniente gobernador de Taray', 'Gobernación de Taray', 'Taray, Calca'],
+            ['Presidenta de Umasbamba', 'Comunidad campesina de Umasbamba', 'Chinchero, Urubamba'],
+            ['Regidora de educación', 'Municipalidad de San Jerónimo', 'San Jerónimo, Cusco'],
+        ],
+        'Comunidades' => [
+            ['Comunidad de Tambomachay', 'Comunidad campesina de Tambomachay', 'Cusco'],
+            ['Tejedoras de Chinchero', 'Asociación de tejedoras Away Riqchariy', 'Chinchero, Urubamba'],
+            ['Ronda campesina de Pisac', null, 'Pisac, Calca'],
+            ['Familias de Huayllabamba', 'Comité de padres de familia', 'Huayllabamba, Urubamba'],
+        ],
+        'Docente' => [
+            ['Prof. Ana Huillca', 'I.E. 50001 de Ccorao', 'San Sebastián, Cusco'],
+            ['Prof. Wilber Quispe', 'I.E. 50720 de Taray', 'Taray, Calca'],
+            ['Prof. Rocío Mamani', 'I.E.I. 245 Sonqo Wasi', 'Wanchaq, Cusco'],
+            ['Prof. Edgar Condori', 'I.E. Clorinda Matto de Turner', 'Cusco'],
+        ],
+        'Niñ@s y adolescentes' => [
+            ['Grupo de 5.º B', 'I.E. 50001 de Ccorao', 'San Sebastián, Cusco'],
+            ['Brigada ecológica de 3.º', 'I.E. 50720 de Taray', 'Taray, Calca'],
+            ['Club de lectura Wawakuna', 'Colegio Pukllasunchis', 'Cusco'],
+            ['Estudiantes de 1.º de secundaria', 'I.E. Inca Garcilaso', 'Cusco'],
+        ],
+    ];
+
+    /** Qué se cuenta en cada formato: [título, detalle]. ":tema" se reemplaza por el tema. */
+    private const APORTES_TEXTOS = [
+        'ficha' => [
+            ['Aplicamos la ficha en clase', 'Usamos la ficha con los estudiantes durante dos sesiones. Funcionó muy bien en grupos pequeños; agregamos dibujos para los más pequeños.'],
+            ['Adaptamos la ficha al quechua', 'Tradujimos las preguntas al quechua para que las familias también puedan ayudar en casa. Compartimos la versión que usamos.'],
+            ['La ficha en la salida de campo', 'Llevamos la ficha impresa a la salida y cada grupo anotó lo que encontró sobre :tema. Después lo conversamos en asamblea.'],
+        ],
+        'teoria' => [
+            ['Una lectura que nos ayudó', 'Este texto nos sirvió para entender mejor :tema antes de trabajarlo con los niños. Lo leímos en el círculo de docentes.'],
+            ['Lo que dicen los abuelos', 'Grabamos lo que cuentan los abuelos sobre :tema; complementa muy bien la teoría que está aquí.'],
+        ],
+        'presentacion' => [
+            ['Nuestras diapositivas sobre :tema', 'Preparamos estas diapositivas para la reunión con padres de familia. Pueden usarlas y cambiarlas.'],
+            ['Presentación de la feria escolar', 'Con esta presentación los estudiantes explicaron :tema en la feria de ciencias de la comunidad.'],
+        ],
+        'bibliografia' => [
+            ['Libro recomendado', 'Recomendamos este libro para profundizar en :tema; tiene ejemplos de comunidades andinas.'],
+            ['Documento de la comunidad', 'La comunidad tiene este documento sobre su historia y costumbres relacionadas con :tema.'],
+        ],
+        'experiencia' => [
+            ['Así lo vivimos en la comunidad', 'Organizamos una jornada con las familias para trabajar :tema. Participaron niños, abuelos y autoridades.'],
+            ['Faena con los estudiantes', 'Los estudiantes participaron en la faena comunal y luego escribieron y dibujaron lo que aprendieron sobre :tema.'],
+            ['Visita de los sabios a la escuela', 'Dos sabias de la comunidad visitaron el aula y nos enseñaron sobre :tema con historias y canciones.'],
+        ],
+    ];
+
+    /** Qué tipos de archivo suele traer un aporte según el formato. */
+    private const APORTES_ARCHIVOS = [
+        'ficha' => ['pdf', 'imagen'],
+        'teoria' => ['pdf', 'audio'],
+        'presentacion' => ['pdf', 'imagen'],
+        'bibliografia' => ['pdf'],
+        'experiencia' => ['imagen', 'imagen', 'video', 'audio'],
+    ];
+
+    /**
+     * Aportes de la comunidad de ejemplo: de 1 a 3 por tema en cada formato que los
+     * admite, con los 4 roles. Cerca de la mitad trae archivos, que reutilizan los ya
+     * subidos a Drive (no se sube nada nuevo). Algunos quedan ocultos para ver ese
+     * estado en el panel. Se puede correr solo: (new KawsayDemoSeeder)->sembrarAportes()
+     */
+    public function sembrarAportes(): void
+    {
+        if (! \App\Models\KawsayAporte::disponible() || ! \App\Services\Contador::columnaExiste('kawsay_aportes', 'tipo_contenido')) {
+            return;
+        }
+        if (! $this->drive) {
+            $this->drive = self::leerCache();
+        }
+        self::limpiarAportes();
+        mt_srand(1117);
+
+        // Archivos ya subidos, agrupados por tipo de archivo de aporte
+        $pool = ['imagen' => [], 'pdf' => [], 'audio' => [], 'video' => []];
+        foreach (self::ARCHIVOS as $tipoContenido => $archivos) {
+            foreach (array_keys($archivos) as $ruta) {
+                if (! isset($this->drive[$ruta])) {
+                    continue;
+                }
+                $tipo = \App\Models\KawsayAporteArchivo::tipoPorExtension(pathinfo($ruta, PATHINFO_EXTENSION));
+                if (isset($pool[$tipo])) {
+                    $pool[$tipo][] = $ruta;
+                }
+            }
+        }
+
+        $roles = array_keys(self::APORTANTES);
+        $temas = KawsayTema::all();
+        foreach ($temas as $tema) {
+            foreach (\App\Models\KawsayAporte::TIPOS as $tipo) {
+                $textos = self::APORTES_TEXTOS[$tipo];
+                shuffle($textos);
+                $cantidad = mt_rand(1, min(3, count($textos))); // sin repetir el mismo texto en un formato
+
+                for ($k = 0; $k < $cantidad; $k++) {
+                    $rol = $roles[mt_rand(0, count($roles) - 1)];
+                    [$nombre, $institucion, $lugar] = self::APORTANTES[$rol][mt_rand(0, 3)];
+                    [$titulo, $detalle] = $textos[$k % count($textos)];
+
+                    $aporte = new \App\Models\KawsayAporte([
+                        'kawsay_tema_id' => $tema->id,
+                        'tipo_contenido' => $tipo,
+                        'rol_nombre' => $rol,
+                        'nombre' => $nombre,
+                        'titulo' => str_replace(':tema', $tema->titulo, $titulo),
+                        'institucion' => $institucion,
+                        'ubicacion' => $lugar,
+                        'detalle' => str_replace(':tema', mb_strtolower($tema->titulo), $detalle),
+                        'is_approved' => mt_rand(1, 12) !== 1,
+                    ]);
+                    $aporte->created_at = $aporte->updated_at = now()->subDays(mt_rand(0, 90))->subMinutes(mt_rand(0, 1440));
+                    $aporte->save();
+
+                    if (mt_rand(0, 1)) {
+                        $tiposArchivo = self::APORTES_ARCHIVOS[$tipo];
+                        $usados = [];
+                        for ($f = 0, $n = mt_rand(1, 3); $f < $n; $f++) {
+                            $tipoArchivo = $tiposArchivo[mt_rand(0, count($tiposArchivo) - 1)];
+                            if (empty($pool[$tipoArchivo])) {
+                                continue;
+                            }
+                            $ruta = $pool[$tipoArchivo][mt_rand(0, count($pool[$tipoArchivo]) - 1)];
+                            if (isset($usados[$ruta])) {
+                                continue; // el mismo archivo no se repite en un aporte
+                            }
+                            $usados[$ruta] = true;
+                            $archivo = new \App\Models\KawsayAporteArchivo([
+                                'kawsay_aporte_id' => $aporte->id,
+                                'tipo' => $tipoArchivo,
+                                'drive_id' => $this->drive[$ruta]['id'],
+                                'nombre_original' => basename($ruta),
+                                'peso_mb' => round($this->drive[$ruta]['bytes'] / (1024 * 1024), 2),
+                            ]);
+                            $archivo->descargas = mt_rand(0, 40);
+                            $archivo->save();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Quita solo los aportes de ejemplo (por los nombres de APORTANTES); sus archivos se borran en cascada. */
+    public static function limpiarAportes(): void
+    {
+        if (! \App\Models\KawsayAporte::disponible()) {
+            return;
+        }
+        $nombres = collect(self::APORTANTES)->flatten(1)->pluck(0)->all();
+        \App\Models\KawsayAporte::whereIn('nombre', $nombres)->delete();
     }
 
     private function sembrarTemas(string $origen)
@@ -293,7 +492,7 @@ class KawsayDemoSeeder extends Seeder
         return KawsayTema::orderBy('kawsay_area_id')->orderBy('orden')->get();
     }
 
-    private function sembrarArchivo(string $origen, string $ruta, string $titulo, string $tipo, KawsayTema $tema): void
+    private function sembrarArchivo(string $origen, string $ruta, string $titulo, string $tipo, KawsayTema $tema, array $extra = []): void
     {
         $nombre = basename($ruta);
 
@@ -321,9 +520,77 @@ class KawsayDemoSeeder extends Seeder
             'drive_id' => $this->drive[$ruta]['id'],
             'nombre_original' => $nombre,
             'peso_mb' => round($this->drive[$ruta]['bytes'] / (1024 * 1024), 2),
-        ]);
+        ] + $extra);
         $archivo->created_at = $archivo->updated_at = now()->subDays(mt_rand(0, 120))->subMinutes(mt_rand(0, 1440));
         $archivo->save();
+    }
+
+    /**
+     * Deja cada tema con todos los formatos: completa hasta POR_TEMA reutilizando los
+     * archivos ya subidos a Drive (no sube nada nuevo). Las fichas llevan título propio
+     * del tema, nivel y "para qué sirve".
+     */
+    private function rellenar($temas): void
+    {
+        $conteos = KawsayArchivo::selectRaw('kawsay_tema_id, tipo_contenido, count(*) as total')
+            ->groupBy('kawsay_tema_id', 'tipo_contenido')->get()
+            ->groupBy('kawsay_tema_id')
+            ->map(fn ($filas) => $filas->pluck('total', 'tipo_contenido'));
+
+        foreach ($temas as $tema) {
+            $fichas = array_keys(self::FICHAS);
+            shuffle($fichas);
+
+            foreach (self::POR_TEMA as $tipo => [$min, $max]) {
+                $pool = array_values(array_filter(array_keys(self::ARCHIVOS[$tipo] ?? []), fn ($ruta) => isset($this->drive[$ruta])));
+                if (! $pool) {
+                    continue;
+                }
+                shuffle($pool);
+                $faltan = mt_rand($min, $max) - (int) ($conteos[$tema->id][$tipo] ?? 0);
+
+                for ($k = 0; $k < $faltan; $k++) {
+                    $ruta = $pool[$k % count($pool)];
+                    if ($tipo === 'ficha') {
+                        $plantilla = $fichas[$k % count($fichas)];
+                        $this->sembrarArchivo('', $ruta, "{$plantilla}: {$tema->titulo}", $tipo, $tema, [
+                            'descripcion' => self::FICHAS[$plantilla],
+                            'nivel' => self::NIVELES[array_rand(self::NIVELES)],
+                        ]);
+                    } else {
+                        $this->sembrarArchivo('', $ruta, self::ARCHIVOS[$tipo][$ruta], $tipo, $tema);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * Fichas: materias donde se aplican (1 o 2: Matemática, CTA, Sociales, Comunicación)
+     * y vistas/descargas de ejemplo. Misma regla que database/kawsay_demo_fichas_*.sql.
+     */
+    private function materiasYContadores(): void
+    {
+        if (! \App\Models\KawsayMateria::disponible()) {
+            return;
+        }
+        $materias = \App\Models\KawsayMateria::orderBy('orden')->pluck('id')->values();
+        $ids = array_column($this->drive, 'id');
+
+        KawsayArchivo::where('tipo_contenido', 'ficha')->whereIn('drive_id', $ids)->get()
+            ->each(function (KawsayArchivo $a) use ($materias) {
+                $suyas = [$materias[$a->id % $materias->count()]];
+                if ($a->id % 3 === 0) {
+                    $suyas[] = $materias[($a->id + 1) % $materias->count()];
+                }
+                $a->materias()->sync($suyas);
+
+                $a->timestamps = false;
+                $a->forceFill([
+                    'vistas' => ($a->id * 37) % 140 + 3,
+                    'descargas' => ($a->id * 17) % 55 + 1,
+                ])->save();
+            });
     }
 
     private function sembrarComentarios(KawsayTema $tema): void
@@ -331,7 +598,7 @@ class KawsayDemoSeeder extends Seeder
         $comentarios = self::COMENTARIOS;
         shuffle($comentarios);
 
-        foreach (array_slice($comentarios, 0, mt_rand(0, 4)) as $texto) {
+        foreach (array_slice($comentarios, 0, mt_rand(1, 5)) as $texto) {
             $comentario = new KawsayTemaComentario([
                 'kawsay_tema_id' => $tema->id,
                 'nombre' => self::NOMBRES[array_rand(self::NOMBRES)],
@@ -359,6 +626,7 @@ class KawsayDemoSeeder extends Seeder
                 'nombre' => self::ARCHIVOS['bibliografia'][$ruta],
                 'autor' => $autor,
                 'identificador' => $driveId,
+                'kawsay_tema_id' => mt_rand(1, 3) === 1 ? null : KawsayTema::inRandomOrder()->value('id'),
             ])->categorias()->attach($categorias->only($cats)->values());
         }
     }
@@ -381,6 +649,7 @@ class KawsayDemoSeeder extends Seeder
                 'descripcion' => 'Video de prueba del repositorio Kawsay.',
                 'drive' => $driveId,
                 'categoria_id' => $categorias[$categoria],
+                'kawsay_tema_id' => mt_rand(1, 3) === 1 ? null : KawsayTema::inRandomOrder()->value('id'),
             ]);
         }
     }
@@ -405,6 +674,7 @@ class KawsayDemoSeeder extends Seeder
 
         KawsayArchivo::whereIn('drive_id', $ids)->delete();
         KawsayTemaComentario::whereIn('comentario', self::COMENTARIOS)->delete();
+        self::limpiarAportes();
 
         $slugs = collect(self::TEMAS)->flatten()->map(fn ($titulo) => Str::slug($titulo));
         KawsayTema::whereIn('slug', $slugs)->get()->each->delete();

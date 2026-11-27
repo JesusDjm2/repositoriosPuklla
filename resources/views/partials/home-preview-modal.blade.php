@@ -16,7 +16,7 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-0">
-                <iframe id="sisipediaHomePreviewModalIframe" src="" class="w-100 border-0" style="min-height:70vh;"
+                <iframe id="sisipediaHomePreviewModalIframe" src="" class="sisi-preview-iframe"
                     allow="autoplay" allowfullscreen loading="lazy"></iframe>
             </div>
             <div class="modal-footer border-0 pt-0 gap-2">

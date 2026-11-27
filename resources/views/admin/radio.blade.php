@@ -59,9 +59,14 @@
                         variante="aportaciones"
                         titulo="Aportaciones de la Comunidad"
                         descripcion="Contribuciones y testimonios pedagógicos enviados por docentes rurales y colaboradores.">
+                        @php $nuevosAportes = \App\Models\sisipedia\Aportacion::nuevasPara(auth()->user()); @endphp
                         <x-slot:badges>
-                            <span class="stat-badge {{ ($conteos['Aportaciones pendientes'] ?? 0) > 0 ? 'badge-atrasados' : 'badge-registros' }}">
-                                <i class="fa fa-comments"></i> {{ $conteos['Aportaciones pendientes'] ?? 0 }} pendientes
+                            <span class="stat-badge {{ $nuevosAportes > 0 ? 'badge-atrasados' : 'badge-registros' }}"
+                                  title="Aportes que llegaron desde tu última revisión">
+                                <i class="fa fa-bell"></i> {{ $nuevosAportes }} {{ $nuevosAportes === 1 ? 'nuevo' : 'nuevos' }}
+                            </span>
+                            <span class="stat-badge badge-registros">
+                                <i class="fa fa-comments"></i> {{ number_format(\App\Models\sisipedia\Aportacion::count()) }} en total
                             </span>
                         </x-slot:badges>
                     </x-dash-card>
@@ -77,6 +82,21 @@
                         <x-slot:badges>
                             <span class="stat-badge badge-info">
                                 <i class="fa fa-eye"></i> Auditoría de demanda
+                            </span>
+                        </x-slot:badges>
+                    </x-dash-card>
+                </div>
+
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <x-dash-card
+                        href="{{ route('sisipedia.estadisticas') }}"
+                        icono="fa-line-chart"
+                        variante="sisicha"
+                        titulo="Estadísticas de uso"
+                        descripcion="Visitas, descargas y reproducciones por día; lo más usado y su evolución en el tiempo.">
+                        <x-slot:badges>
+                            <span class="stat-badge badge-info">
+                                <i class="fa fa-bar-chart"></i> Ranking y CSV
                             </span>
                         </x-slot:badges>
                     </x-dash-card>

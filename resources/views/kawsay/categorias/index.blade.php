@@ -1,101 +1,81 @@
 @extends('layouts.app')
-@section('titulo', 'Categorias Kawsay')
+@section('titulo', '- Categorías Kawsay')
+
 @section('contenido')
-    <div class="row">
-        <div class="col-md-12 mt-3">
-            <h3>Categorías Kawsay
-                <a href="{{ route('kawsaycategorias.create') }}" class="btn btn-info btn-sm float-right">Crear Nueva Categoria</a>
-            </h3>
-        </div>
-        <div class="col-lg-12 mt-3 table-responsive">
-            <input type="text" id="search" class="form-control form-control-sm" placeholder="Buscar categoría...">
-        </div>
-        <div class="col-lg-12">
-            <table class="table table-hover mt-4">
-                <thead class="thead-dark">
-                    <tr>
-                        <th>#</th>
-                        <th>Nombre</th>
-                        <th>Acciones</th>
-                    </tr>
-                </thead>
-                <tbody id="categoryTable">
-                    @php $counter = 1; @endphp
-                    @foreach ($categorias as $categoria)
-                        <tr>
-                            <td>{{ $counter }}</td>
-                            <td>
-                                <a href="{{ route('kawsaycategorias.show', $categoria->url) }}">{{ $categoria->nombre }}</a>
-                                <span style="font-size: 0.8em">
-                                    → {{ $categoria->libros_count }} {{ Str::plural('libro', $categoria->libros_count) }}
-                                </span>
-                            </td>
-                            <td>
-                                <a href="{{ route('kawsaycategorias.show', $categoria->url) }}" class="btn btn-sm btn-info"><i
-                                        class="fa fa-eye"></i></a>
-                                <a href="{{ route('kawsaycategorias.edit', $categoria->id) }}" class="btn btn-sm btn-warning"><i
-                                        class="fa fa-edit"></i></a>
-                                <button type="button" class="btn btn-sm btn-danger"
-                                    onclick="confirmDelete('{{ route('kawsaycategorias.destroy', $categoria->id) }}')"><i
-                                        class="fa fa-trash"></i></button>
-                            </td>
-                        </tr>
-                        @php $counter++; @endphp
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-    </div>
+    @php $vacias = $categorias->where('libros_count', 0)->count(); @endphp
 
-    <!-- Modal -->
-    <div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel"
-        aria-hidden="true">
-        <div class="modal-dialog" role="document">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalLabel">Confirmar Eliminación</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    ¿Estás seguro de que deseas eliminar esta categoria?
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-sm btn-secondary" data-dismiss="modal">Cancelar</button>
-                    <form id="deleteForm" method="POST" style="display: inline;">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
-                    </form>
-                </div>
-            </div>
+    <x-hero-banner titulo="Categorías de libros" subtitulo="Agrupan los libros del catálogo de Kawsay por tema o línea editorial."
+        icono="fa-tags" color="kawsay">
+        <x-slot:stats>
+            <x-hero-stat icono="fa-tags" :valor="$categorias->count()" etiqueta="Categorías" />
+            <x-hero-stat icono="fa-book" :valor="$categorias->sum('libros_count')" etiqueta="Libros asignados" />
+        </x-slot:stats>
+        <x-slot:actions>
+            <a href="{{ route('kawsaycategorias.create') }}" class="btn btn-sm btn-light">
+                <i class="fa fa-plus"></i> Nueva categoría
+            </a>
+        </x-slot:actions>
+    </x-hero-banner>
+
+    <section class="adm-panel">
+        <div class="adm-panel__bar">
+            <label class="adm-search adm-panel__grow mb-0">
+                <i class="fa fa-search" aria-hidden="true"></i>
+                <span class="sr-only">Buscar categoría</span>
+                <input type="search" class="form-control form-control-sm" placeholder="Buscar categoría…" data-rows-search="lista-categorias" autocomplete="off">
+            </label>
+            <a href="{{ route('kawsaylibros.index') }}" class="btn btn-sm btn-outline-secondary"><i class="fa fa-book"></i> Libros</a>
+            @if ($vacias)
+                <span class="adm-chip"><i class="fa fa-info-circle"></i> {{ $vacias }} sin libros</span>
+            @endif
         </div>
-    </div>
-    <script>
-        function confirmDelete(url) {
-            const deleteForm = document.getElementById('deleteForm');
-            deleteForm.action = url;
-            $('#deleteModal').modal('show');
-        }
 
-        document.addEventListener('DOMContentLoaded', function() {
-            const searchInput = document.getElementById('search');
-            const categoryTable = document.getElementById('categoryTable');
-            const rows = categoryTable.getElementsByTagName('tr');
+        <div class="adm-rows" id="lista-categorias">
+            @forelse ($categorias->sortBy('nombre', SORT_NATURAL | SORT_FLAG_CASE) as $categoria)
+                <article class="adm-row">
+                    <div class="adm-row__media adm-row__icon adm-tone--accent">
+                        <i class="fa fa-tag" aria-hidden="true"></i>
+                    </div>
 
-            searchInput.addEventListener('keyup', function() {
-                const query = searchInput.value.toLowerCase();
-                Array.from(rows).forEach(row => {
-                    const columns = row.getElementsByTagName('td');
-                    const name = columns[1].textContent.toLowerCase();
-                    if (name.includes(query)) {
-                        row.style.display = '';
-                    } else {
-                        row.style.display = 'none';
-                    }
-                });
-            });
-        });
-    </script>
+                    <div class="adm-row__main">
+                        <h3 class="adm-row__title">
+                            <a href="{{ route('kawsaycategorias.show', $categoria->url) }}">{{ $categoria->nombre }}</a>
+                        </h3>
+                        <div class="adm-row__sub"><span>/{{ $categoria->url }}</span></div>
+                    </div>
+
+                    <div class="adm-row__stats">
+                        <span class="adm-chip {{ $categoria->libros_count ? 'adm-chip--accent' : '' }}">
+                            <i class="fa fa-book"></i> {{ $categoria->libros_count }} {{ $categoria->libros_count === 1 ? 'libro' : 'libros' }}
+                        </span>
+                    </div>
+
+                    <div class="adm-row__actions">
+                        <a href="{{ route('kawsaycategorias.show', $categoria->url) }}" class="adm-iconbtn" title="Ver sus libros" aria-label="Ver libros de {{ $categoria->nombre }}">
+                            <i class="fa fa-eye"></i>
+                        </a>
+                        <a href="{{ route('kawsaycategorias.edit', $categoria->id) }}" class="adm-iconbtn" title="Editar" aria-label="Editar {{ $categoria->nombre }}">
+                            <i class="fa fa-pencil"></i>
+                        </a>
+                        <form action="{{ route('kawsaycategorias.destroy', $categoria->id) }}" method="POST"
+                            data-confirm-delete="¿Eliminar la categoría &quot;{{ $categoria->nombre }}&quot;?"
+                            data-confirm-delete-text="{{ $categoria->libros_count ? 'Sus ' . $categoria->libros_count . ' libros se quedan, solo pierden esta etiqueta. ' : '' }}Esta acción no se puede deshacer.">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="adm-iconbtn adm-iconbtn--danger" title="Eliminar" aria-label="Eliminar {{ $categoria->nombre }}">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            @empty
+                <div class="adm-empty m-3">
+                    <i class="fa fa-tags"></i>
+                    <strong>Todavía no hay categorías.</strong>
+                    Crea la primera con el botón «Nueva categoría».
+                </div>
+            @endforelse
+            <p class="adm-rows__vacio" hidden>Ninguna categoría coincide con la búsqueda.</p>
+        </div>
+    </section>
 @endsection

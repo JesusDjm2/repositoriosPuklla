@@ -5,27 +5,6 @@
     sugerencia, el formulario se envía normal a la página de resultados.
 --}}
 @once
-<style>
-    .sisi-suggest-host { position: relative; }
-    .sisi-suggest {
-        position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1050;
-        background: #fff; border-radius: .85rem; overflow: hidden; text-align: left;
-        box-shadow: 0 12px 32px rgba(16,24,40,.22); max-height: min(70vh, 420px); overflow-y: auto;
-    }
-    .sisi-suggest[hidden] { display: none; }
-    .sisi-suggest__group { padding: .55rem .9rem .25rem; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #868e96; }
-    .sisi-suggest__opt {
-        display: flex; align-items: center; gap: .65rem; padding: .55rem .9rem; color: #212529; text-decoration: none; cursor: pointer;
-    }
-    .sisi-suggest__opt:hover, .sisi-suggest__opt.is-active { background: #f1f5ff; color: #212529; }
-    .sisi-suggest__opt i { flex-shrink: 0; width: 1.1rem; text-align: center; }
-    .sisi-suggest__txt { min-width: 0; display: flex; flex-direction: column; }
-    .sisi-suggest__name { font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sisi-suggest__path { font-size: .72rem; color: #868e96; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sisi-suggest__all { display: block; padding: .65rem .9rem; border-top: 1px solid #e9ecef; font-weight: 600; font-size: .85rem; color: #0d6efd; cursor: pointer; }
-    .sisi-suggest__all:hover, .sisi-suggest__all.is-active { background: #f1f5ff; }
-    .sisi-suggest mark { background: #fff3bf; color: inherit; padding: 0; }
-</style>
 <script>
     (function () {
         var URL_SUG = @json(route('sisipedia.buscar.sugerencias'));

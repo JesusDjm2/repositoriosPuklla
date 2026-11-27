@@ -1,52 +1,27 @@
 @extends('layouts.app')
-@section('titulo', 'Editar Libro Kawsay')
+@section('titulo', '- Editar libro Kawsay')
+
 @section('contenido')
-    <div class="row">
-        <div class="col-md-8 offset-md-2">
-            <h3>Editar Libro Kawsay
-                <a href="{{ route('kawsaylibros.index') }}" class="btn btn-danger btn-sm float-right">Volver</a>
-            </h3>
-            @if ($errors->any())
-                <div class="alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
+    <x-hero-banner :titulo="$libro->nombre" :subtitulo="'Editar libro · ' . $libro->autor" icono="fa-book" color="kawsay">
+        <x-slot:actions>
+            @if ($libro->identificador)
+                <a href="https://drive.google.com/file/d/{{ $libro->identificador }}/view" target="_blank" rel="noopener" class="btn btn-sm btn-light">
+                    <i class="fa fa-external-link"></i> Abrir en Drive
+                </a>
             @endif
-            <form action="{{ route('kawsaylibros.update', $libro->id) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <div class="form-group">
-                    <label for="nombre">Nombre:</label>
-                    <input type="text" name="nombre" id="nombre" class="form-control" value="{{ old('nombre', $libro->nombre) }}" required>
-                </div>
-                <div class="form-group">
-                    <label for="autor">Autor:</label>
-                    <input type="text" name="autor" id="autor" class="form-control" value="{{ old('autor', $libro->autor) }}" required>
-                </div>
-                <div class="form-group">
-                    <label for="identificador">Identificador:</label>
-                    <input type="text" name="identificador" id="identificador" class="form-control" value="{{ old('identificador', $libro->identificador) }}" required>
-                </div>
-                <div class="form-group">
-                    <label>Categorías:</label>
-                    <div class="d-flex flex-wrap">
-                        @foreach ($categorias as $categoria)
-                            <div class="form-check mr-3 mb-2">
-                                <input class="form-check-input" type="checkbox" name="categorias[]" id="categoria_{{ $categoria->id }}" value="{{ $categoria->id }}"
-                                {{ (is_array(old('categorias')) && in_array($categoria->id, old('categorias'))) || (isset($libroCategorias) && in_array($categoria->id, $libroCategorias)) ? 'checked' : '' }}>
-                                <label class="form-check-label" for="categoria_{{ $categoria->id }}">
-                                    {{ $categoria->nombre }}
-                                </label>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-                @include('kawsay.partials.selector-tema', ['temasPorArea' => $temasPorArea, 'seleccionado' => $libro->kawsay_tema_id ?? null])
-                <button type="submit" class="btn btn-sm btn-primary">Guardar</button>
-            </form>
-        </div>
+        </x-slot:actions>
+    </x-hero-banner>
+
+    <div class="bv-form-card">
+        <form action="{{ route('kawsaylibros.update', $libro->id) }}" method="POST">
+            @csrf
+            @method('PUT')
+            @include('kawsay.libros.partials.campos', ['libro' => $libro, 'marcadas' => $libroCategorias])
+
+            <div class="bv-form-actions">
+                <button type="submit" class="btn btn-sm btn-primary"><i class="fa fa-save"></i> Guardar cambios</button>
+                <a href="{{ route('kawsaylibros.index') }}" class="btn btn-sm btn-outline-secondary">Volver</a>
+            </div>
+        </form>
     </div>
 @endsection

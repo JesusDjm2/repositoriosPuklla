@@ -41,16 +41,17 @@ class ProyectoDetector
             'kawsaycategorias.show',
             'kawsayvideoscat.show',
         ],
-        'radio' => [
-            'cancionesPuklla',
-        ],
+        // Canciones es parte de Radio Pukllasunchis: mismo menú, logo y estilos que Sisipedia.
         'sisipedia' => [
             'index',
+            'cancionesPuklla',
             'public.sisi',
             'public.categoria.sisi',
             'sisipedia.search',
             'sisipedia.buscar',
             'sisipedia.categories.show',
+            'sisipedia.aportaciones.publico',
+            'sisipedia.aportaciones.show',
             'sisipedia.nosotros',
             'sisipedia.contacto',
         ],

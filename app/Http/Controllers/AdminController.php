@@ -66,10 +66,15 @@ class AdminController extends Controller
 
         return view('admin.bibliotecario', compact('admins', 'conteos', 'statsData'));
     }
-    public function kawsay(ProyectoEstadisticasService $stats)
+    /**
+     * Panel Kawsay = las áreas en pestañas (antes era una página de tarjetas con
+     * accesos; esos accesos siguen en el menú lateral). Ver KawsayAreaAdminController::panel().
+     */
+    public function kawsay()
     {
-        $conteos = $stats->paraRol('kawsay');
-        return view('admin.kawsay', compact('conteos'));
+        abort_unless(auth()->user()->hasAnyRole(['admin', 'kawsay']), 403);
+
+        return app(\App\Http\Controllers\KawsayAreaAdminController::class)->panel();
     }
     public function videos(ProyectoEstadisticasService $stats)
     {

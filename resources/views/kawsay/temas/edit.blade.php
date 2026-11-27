@@ -8,6 +8,9 @@
         // En producción las columnas nuevas llegan con el .sql 20261111: hasta entonces se ocultan sus campos.
         $conDescripcion = \App\Services\Contador::columnaExiste('kawsay_archivos', 'descripcion');
         $conYoutube = \App\Services\Contador::columnaExiste('kawsay_archivos', 'youtube_id');
+        // Área curricular de las fichas (Matemática, CTA…): llega con el .sql 20261117.
+        $conMateria = \App\Models\KawsayMateria::disponible();
+        $materias = \App\Models\KawsayMateria::lista();
         $nivelesSugeridos = ['Inicial', 'Primaria 1.º y 2.º grado', 'Primaria 3.º y 4.º grado', 'Primaria 5.º y 6.º grado', 'Secundaria', 'Formación docente', 'Todos los niveles'];
     @endphp
 
@@ -101,6 +104,17 @@
                                             @if ($archivo->esYoutube())
                                                 <span class="adm-chip adm-chip--video ml-1"><i class="fa fa-youtube-play"></i> YouTube</span>
                                             @endif
+                                            @if ($conMateria && $tipoSlug === 'ficha' && $archivo->relationLoaded('materias'))
+                                                {{-- Materias donde se aplica: visibles sin abrir "Editar" --}}
+                                                @foreach ($archivo->materias as $m)
+                                                    <span class="adm-chip kw-materia-chip ml-1" style="--materia: {{ $m->color }}" title="{{ $m->nombre }}">
+                                                        <i class="kw-materia-dot" aria-hidden="true"></i> {{ $m->etiqueta }}
+                                                    </span>
+                                                @endforeach
+                                                @if ($archivo->materias->isEmpty())
+                                                    <span class="adm-chip ml-1 text-muted" title="Asígnale materias en «Editar»">Sin materia</span>
+                                                @endif
+                                            @endif
                                             @if ($archivo->nivel)
                                                 <span class="adm-chip ml-1">{{ $archivo->nivel }}</span>
                                             @endif
@@ -129,10 +143,8 @@
                                                 @endif
 
                                                 {{-- Título, "para qué sirve" y grado: lo que ayuda al docente a decidir si le sirve --}}
-                                                <details class="kawsay-editar-archivo w-100">
-                                                    <summary class="btn btn-sm btn-link p-0">
-                                                        <i class="fa fa-pencil"></i> {{ $conDescripcion ? 'Editar título, para qué sirve y grado' : 'Editar título' }}
-                                                    </summary>
+                                                {{-- Se abre con el botón de lápiz de la columna de acciones (data-toggle-panel) --}}
+                                                <div class="kawsay-editar-archivo w-100" id="editar-archivo-{{ $archivo->id }}" hidden>
                                                     <form action="{{ route('kawsayarchivos.update', $archivo) }}" method="POST" class="form-row mt-2">
                                                         @csrf
                                                         @method('PATCH')
@@ -145,6 +157,13 @@
                                                                 <label class="small mb-1" for="nivel-{{ $archivo->id }}">Grado o nivel</label>
                                                                 <input type="text" id="nivel-{{ $archivo->id }}" name="nivel" class="form-control form-control-sm" maxlength="100" list="kawsay-niveles" value="{{ $archivo->nivel }}" placeholder="Ej.: Primaria 3.º y 4.º grado">
                                                             </div>
+                                                            @if ($conMateria && $tipoSlug === 'ficha' && $materias->isNotEmpty())
+                                                                <div class="col-12 form-group mb-2">
+                                                                    <input type="hidden" name="materias_enviadas" value="1">
+                                                                    <span class="small mb-1 d-block">Materias donde se aplica</span>
+                                                                    @include('kawsay.materias.partials.casillas', ['marcadas' => $archivo->materias->pluck('id')->all(), 'idBase' => 'mat-' . $archivo->id])
+                                                                </div>
+                                                            @endif
                                                             <div class="col-12 form-group mb-2">
                                                                 <label class="small mb-1" for="desc-{{ $archivo->id }}">Para qué sirve</label>
                                                                 <textarea id="desc-{{ $archivo->id }}" name="descripcion" rows="2" class="form-control form-control-sm" maxlength="500" placeholder="Ej.: Ficha para trabajar en parejas el ciclo del agua en la chacra.">{{ $archivo->descripcion }}</textarea>
@@ -152,9 +171,10 @@
                                                         @endif
                                                         <div class="col-12">
                                                             <button type="submit" class="btn btn-sm btn-primary"><i class="fa fa-check"></i> Guardar</button>
+                                                            <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle-panel="editar-archivo-{{ $archivo->id }}">Cancelar</button>
                                                         </div>
                                                     </form>
-                                                </details>
+                                                </div>
                                             </div>
                                         </td>
                                         {{-- En celular esta columna se oculta (no cabe): el formato no es lo que se busca en el panel --}}
@@ -167,6 +187,13 @@
                                         </td>
                                         <td class="text-right sisi-col-min">
                                             <div class="d-flex flex-column flex-md-row justify-content-end adm-gap-2">
+                                            @php
+                                                $textoEditar = $conDescripcion ? ($conMateria && $tipoSlug === 'ficha' ? 'Editar título, para qué sirve, grado y materias' : 'Editar título, para qué sirve y grado') : 'Editar título';
+                                            @endphp
+                                            <button type="button" class="btn btn-sm btn-outline-secondary" data-toggle-panel="editar-archivo-{{ $archivo->id }}"
+                                                aria-controls="editar-archivo-{{ $archivo->id }}" aria-expanded="false" title="{{ $textoEditar }}" aria-label="{{ $textoEditar }}: {{ $archivo->titulo }}">
+                                                <i class="fa fa-pencil"></i>
+                                            </button>
                                             <a href="{{ $archivo->getUrl() }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-secondary"
                                                 title="{{ $archivo->esYoutube() ? 'Ver en YouTube' : 'Ver en Drive' }}">
                                                 <i class="fa fa-external-link"></i>
@@ -205,6 +232,12 @@
                             <input type="text" name="nivel" class="form-control form-control-sm" maxlength="100" list="kawsay-niveles"
                                 placeholder="Grado o nivel (opcional)" aria-label="Grado o nivel (opcional)">
                         </div>
+                        @if ($conMateria && $tipoSlug === 'ficha' && $materias->isNotEmpty())
+                            <div class="col-12 form-group mb-2">
+                                <span class="small mb-1 d-block">Materias donde se aplica (opcional)</span>
+                                @include('kawsay.materias.partials.casillas', ['marcadas' => [], 'idBase' => 'mat-nueva'])
+                            </div>
+                        @endif
                         <div class="col-12 form-group mb-2">
                             <input type="text" name="descripcion" class="form-control form-control-sm" maxlength="500"
                                 placeholder="Para qué sirve (opcional). Ej.: Para conversar en asamblea sobre la siembra." aria-label="Para qué sirve (opcional)">
@@ -266,7 +299,7 @@
                 <div class="d-flex justify-content-between align-items-start border-bottom py-2">
                     <div>
                         <strong>{{ $c->nombre }}</strong>
-                        <span class="text-muted small">{{ $c->created_at->diffForHumans() }}</span>
+                        <span class="text-muted small">{{ $c->created_at->copy()->locale('es')->diffForHumans() }}</span>
                         <p class="mb-0">{{ $c->comentario }}</p>
                     </div>
                     <form action="{{ route('kawsaytemas.comentarios.destroy', [$tema, $c]) }}" method="POST"

@@ -58,8 +58,16 @@ class KawsayAreaController extends Controller
             ->orderBy('id')
             ->get(['id', 'titulo', 'drive_id']);
 
+        // Videos del tema (YouTube o archivo de Drive) para el visor en popup.
+        $videos = $tema->archivos()
+            ->where('tipo_contenido', 'video')
+            ->where(fn ($q) => $q->where('tipo', 'video')->orWhereNotNull('youtube_id'))
+            ->orderBy('id')
+            ->get();
+
         return view('kawsay.temas.show', [
             'fotos' => $fotos,
+            'videos' => $videos,
             // Libros y videos del catálogo asignados a este tema (desde el panel).
             'catalogo' => $portada->catalogoDeTema($tema),
             'areaSlug' => $area,
@@ -80,9 +88,22 @@ class KawsayAreaController extends Controller
         $tipoInfo = KawsayTaxonomia::tipoContenido($tipo);
         abort_if(! $tipoInfo, 404);
 
-        $archivos = $tema->archivos()->where('tipo_contenido', $tipo)->latest()->get();
+        $archivos = $tema->archivos()->where('tipo_contenido', $tipo)
+            // Fichas: con sus materias (puntos de color y filtro), si las tablas ya existen.
+            ->when($tipo === 'ficha' && \App\Models\KawsayMateria::disponible(), fn ($q) => $q->with('materias'))
+            ->latest()->get();
+
+        // Aportes de la comunidad de ESTE formato (Fichas, Teoría, Presentaciones,
+        // Bibliografía, Experiencias), si las tablas y la columna ya existen.
+        $aportes = in_array($tipo, \App\Models\KawsayAporte::TIPOS, true)
+            && \App\Models\KawsayAporte::disponible()
+            && \App\Services\Contador::columnaExiste('kawsay_aportes', 'tipo_contenido')
+            ? \App\Models\KawsayAporte::where('kawsay_tema_id', $tema->id)->where('tipo_contenido', $tipo)
+                ->where('is_approved', true)->with('archivos')->latest()->get()
+            : null;
 
         return view('kawsay.temas.contenido', [
+            'aportes' => $aportes,
             'areaSlug' => $area,
             'area' => $areaModel,
             'temaSlug' => $temaSlug,

@@ -11,11 +11,11 @@
     // Una foto de fondo distinta por sección (carpeta img/hormigas/), en vez de
     // compartir todas la misma Fondo-sisipedia.png genérica.
     $heroBgPorTipo = [
-        '' => 'Sisipedia-01.jpeg',
-        'audio' => 'Sisipedia-02.jpeg',
-        'pdf' => 'Sisipedia-03.jpeg',
-        'imagen' => 'Sisipedia-05.jpeg',
-        'video' => 'Sisipedia-06.jpeg',
+        '' => 'Sisipedia-01.webp',
+        'audio' => 'Sisipedia-02.webp',
+        'pdf' => 'Sisipedia-03.webp',
+        'imagen' => 'Sisipedia-05.webp',
+        'video' => 'Sisipedia-06.webp',
     ];
     $heroBg = asset('img/hormigas/' . ($heroBgPorTipo[$tipo ?? ''] ?? $heroBgPorTipo['']));
 @endphp
@@ -32,14 +32,16 @@
     'heroBgAlt' => 'Fondo Sisipedia',
     'heroEyebrow' => 'Sisipedia',
     'heroTitle' => $heroSubtitulo,
-    'heroFormatButtons' => true,
+    // Hero bajo y sin buscador: el árbol y cada lista por formato ya traen el suyo
+    // debajo (uno solo por página), junto a las pestañas de formato.
+    'heroCompact' => true,
 ])
 <div class="container py-2 py-md-3">
 
 {{-- ── Navegación por tipo de archivo ───────────────────────────
-     Solo en el árbol (sin ?tipo): en las galerías por tipo esto mismo ya
-     vive en el hero (heroFormatButtons), repetirlo acá era redundante. ── --}}
-@if(request()->routeIs('public.sisi') && !isset($tipo))
+     En el árbol y en cada lista por formato (marca la activa): es la forma de
+     pasar de Audios a PDF sin volver a la portada. ── --}}
+@if(request()->routeIs('public.sisi'))
 @php
     $acCounts = $archivoCounts ?? [];
 @endphp
@@ -195,7 +197,10 @@
                                                     <i class="fa {{ $rolIcono }} me-1"></i>{{ \App\Models\sisipedia\Aportacion::etiquetaRol($aportacion->rol_nombre) }}
                                                 </span>
                                             </div>
-                                            <h3 class="h6 fw-bold mb-1">{{ $aportacion->nombre_ol }}</h3>
+                                            <h3 class="h6 fw-bold mb-1">{{ $aportacion->titulo ?: $aportacion->nombre_publico }}</h3>
+                                            @if ($aportacion->titulo)
+                                                <p class="small text-muted mb-1">{{ $aportacion->nombre_publico }}</p>
+                                            @endif
                                             <div class="d-flex flex-wrap gap-1 mb-2">
                                                 @if($aportacion->institucion)
                                                     <span class="badge bg-light text-dark border" style="font-size:.65rem;">
@@ -238,9 +243,9 @@
                                             @endif
                                         </div>
                                         <div class="card-footer bg-white border-0 pt-0 px-3 pb-3">
-                                            <a href="{{ route('public.sisi') }}"
-                                               class="btn btn-sm btn-outline-primary w-100">
-                                                <i class="fa fa-eye me-1"></i>Ver todos los registros
+                                            <a href="{{ route('sisipedia.aportaciones.show', $aportacion) }}"
+                                               class="btn btn-outline-primary w-100 fw-semibold" style="min-height:2.75rem;">
+                                                <i class="fa fa-eye me-1" aria-hidden="true"></i>Ver aporte completo
                                             </a>
                                         </div>
                                     </div>
@@ -354,7 +359,7 @@
                             <div class="min-w-0 flex-grow-1">
                                 <h6 class="fw-semibold mb-0 text-truncate" style="font-size:.875rem;"
                                     title="{{ $archivo->nombre_original ?? 'Audio' }}">
-                                    {{ $archivo->nombre_original ?? 'Audio sin nombre' }}
+                                    {{ $archivo->nombre_legible }}
                                 </h6>
                             </div>
                         </div>
@@ -382,7 +387,7 @@
                         {{-- Reproductor de audio propio (streaming vía servidor, no iframe de Drive) --}}
                         @include('partials.audio-player', [
                             'src' => route('sisipedia.audio.stream', $archivo),
-                            'title' => $archivo->nombre_original ?? 'Audio sin nombre',
+                            'title' => $archivo->nombre_legible,
                             'driveUrl' => \App\Services\GoogleDriveService::getUrl($archivo->drive_id),
                             'downloadUrl' => route('sisipedia.descargar.material', $archivo),
                         ])
@@ -411,13 +416,13 @@
                 <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100 sisipedia-video-card">
                     {{-- Miniatura + play: abre popup con <video controls> real --}}
                     <div class="sisipedia-video-thumb-wrap position-relative" role="button" tabindex="0"
-                         aria-label="Reproducir {{ $archivo->nombre_original ?? 'Video' }}"
-                         onclick="abrirVistaPreviaVideo({{ \Illuminate\Support\Js::from(route('sisipedia.video.stream', $archivo)) }}, {{ \Illuminate\Support\Js::from($archivo->nombre_original ?? 'Video') }}, {{ \Illuminate\Support\Js::from(\App\Services\GoogleDriveService::getUrl($archivo->drive_id)) }})"
+                         aria-label="Reproducir {{ $archivo->nombre_legible }}"
+                         onclick="abrirVistaPreviaVideo({{ \Illuminate\Support\Js::from(route('sisipedia.video.stream', $archivo)) }}, {{ \Illuminate\Support\Js::from($archivo->nombre_legible) }}, {{ \Illuminate\Support\Js::from(\App\Services\GoogleDriveService::getUrl($archivo->drive_id)) }})"
                          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();this.click();}"
                          style="cursor:pointer;">
                         <div class="ratio ratio-16x9 bg-dark">
                             <img src="{{ $thumbUrl }}"
-                                 alt="{{ $archivo->nombre_original ?? 'Video' }}"
+                                 alt="{{ $archivo->nombre_legible }}"
                                  class="w-100 h-100"
                                  style="object-fit:contain;opacity:.88;"
                                  loading="lazy"
@@ -451,7 +456,7 @@
                         @if($archivo->nombre_original)
                             <p class="text-muted text-truncate mb-0" style="font-size:.75rem;"
                                title="{{ $archivo->nombre_original }}">
-                                <i class="fa fa-file-video me-1 opacity-75"></i>{{ $archivo->nombre_original }}
+                                <i class="fa fa-file-video me-1 opacity-75"></i>{{ $archivo->nombre_legible }}
                             </p>
                         @endif
                     </div>
@@ -483,7 +488,7 @@
                     <div class="sisipedia-image-thumb-wrap position-relative" style="background:#f8f9fa;">
                         <div class="ratio ratio-4x3 bg-light">
                             <img src="{{ $thumbUrl }}"
-                                 alt="{{ $archivo->nombre_original ?? 'Imagen' }}"
+                                 alt="{{ $archivo->nombre_legible }}"
                                  class="w-100 h-100"
                                  style="object-fit:cover;"
                                  loading="lazy"
@@ -495,7 +500,7 @@
                         {{-- Botón vista previa (popup compartido, ver partials/home-preview-modal) --}}
                         <button class="sisipedia-open-preview-modal position-absolute top-50 start-50 translate-middle btn btn-light rounded-circle shadow"
                                 data-preview="{{ $previewUrl }}"
-                                data-nombre="{{ $archivo->nombre_original ?? 'Imagen' }}"
+                                data-nombre="{{ $archivo->nombre_legible }}"
                                 data-drive="{{ $driveUrl }}"
                                 data-download="{{ $downloadUrl }}"
                                 style="width:48px;height:48px;z-index:2;opacity:.9;">
@@ -521,7 +526,7 @@
                         @if($archivo->nombre_original)
                             <p class="text-muted text-truncate mb-0" style="font-size:.75rem;"
                                title="{{ $archivo->nombre_original }}">
-                                <i class="fa fa-file-image me-1 opacity-75"></i>{{ $archivo->nombre_original }}
+                                <i class="fa fa-file-image me-1 opacity-75"></i>{{ $archivo->nombre_legible }}
                             </p>
                         @endif
                     </div>
@@ -559,7 +564,7 @@
                             <div class="min-w-0 flex-grow-1">
                                 <h6 class="fw-semibold mb-0 text-truncate" style="font-size:.875rem;"
                                     title="{{ $archivo->nombre_original ?? 'PDF' }}">
-                                    {{ $archivo->nombre_original ?? 'PDF sin nombre' }}
+                                    {{ $archivo->nombre_legible }}
                                 </h6>
                             </div>
                         </div>
@@ -583,13 +588,13 @@
                             <button type="button"
                                     class="btn btn-sm btn-outline-danger flex-grow-1 sisipedia-open-preview-modal"
                                     data-preview="{{ $previewUrl }}"
-                                    data-nombre="{{ $archivo->nombre_original ?? 'PDF' }}"
+                                    data-nombre="{{ $archivo->nombre_legible }}"
                                     data-drive="{{ $driveUrl }}"
                                     data-download="{{ $downloadUrl }}">
                                 <i class="fa fa-eye me-1"></i>Vista previa
                             </button>
                             <a href="{{ $downloadUrl }}" class="btn btn-sm btn-danger flex-shrink-0"
-                               title="Descargar" aria-label="Descargar {{ $archivo->nombre_original ?? 'PDF' }}">
+                               title="Descargar" aria-label="Descargar {{ $archivo->nombre_legible }}">
                                 <i class="fa fa-download"></i>
                             </a>
                         </div>
@@ -632,175 +637,6 @@
 {{-- ══════════════════════════════════════════════════════════
      ESTILOS
      ══════════════════════════════════════════════════════════ --}}
-<style>
-/* ── Tabs de tipo ─────────────────────────────────────────── */
-.sisipedia-tipo-nav { padding: .5rem 0 .25rem; }
-.sisipedia-tipo-pill {
-    display: inline-flex;
-    align-items: center;
-    padding: .45rem 1rem;
-    border-radius: 2rem;
-    font-size: .84rem;
-    font-weight: 500;
-    text-decoration: none !important;
-    color: #495057;
-    background: #fff;
-    border: 1.5px solid #dee2e6;
-    transition: border-color .18s, color .18s, background .18s, box-shadow .18s;
-    white-space: nowrap;
-    cursor: pointer;
-}
-.sisipedia-tipo-pill:hover {
-    color: #212529;
-    border-color: #adb5bd;
-    background: #f8f9fa;
-    text-decoration: none;
-}
-.sisipedia-tipo-pill--active              { color: #fff !important; background: #1a6e3c; border-color: #1a6e3c; box-shadow: 0 3px 10px rgba(26,110,60,.28); }
-.sisipedia-tipo-pill--imagen.sisipedia-tipo-pill--active { background: #0dcaf0; border-color: #0dcaf0; box-shadow: 0 3px 10px rgba(13,202,240,.28); }
-.sisipedia-tipo-pill--audio.sisipedia-tipo-pill--active  { background: #198754; border-color: #198754; box-shadow: 0 3px 10px rgba(25,135,84,.28);  }
-.sisipedia-tipo-pill--video.sisipedia-tipo-pill--active  { color: #212529 !important; background: #ffc107; border-color: #ffc107; box-shadow: 0 3px 10px rgba(255,193,7,.28); }
-.sisipedia-tipo-pill--pdf.sisipedia-tipo-pill--active    { background: #dc3545; border-color: #dc3545; box-shadow: 0 3px 10px rgba(220,53,69,.28);  }
-.sisipedia-tipo-badge {
-    display: inline-flex; align-items: center; justify-content: center;
-    min-width: 1.5em; height: 1.5em; padding: 0 .3em;
-    border-radius: 1em; font-size: .72em; font-weight: 700;
-    line-height: 1; margin-left: .35rem;
-    background: rgba(0,0,0,.12); color: inherit;
-}
-.sisipedia-tipo-pill--active .sisipedia-tipo-badge { background: rgba(255,255,255,.28); color: #fff; }
-.sisipedia-tipo-pill--video.sisipedia-tipo-pill--active .sisipedia-tipo-badge { background: rgba(0,0,0,.16); color: #212529; }
-.sisipedia-tipo-pill:not(.sisipedia-tipo-pill--active) .sisipedia-tipo-badge { background: #e9ecef; color: #495057; }
-
-/* ── Fix: evita que nombres largos rompan el layout de la tarjeta ──
-   (Bootstrap .card es flex-column; sin min-width:0 los hijos no se
-   encogen y el contenido fuerza el ancho de la columna). ────────── */
-.media-item,
-.sisipedia-audio-card,
-.sisipedia-video-card,
-.sisipedia-image-card,
-.sisipedia-pdf-card,
-.sisipedia-audio-card .card-body,
-.sisipedia-video-card .card-body,
-.sisipedia-image-card .card-body,
-.sisipedia-pdf-card .card-body {
-    min-width: 0;
-}
-
-/* ── Breadcrumb de jerarquía dentro de cada tarjeta ──────── */
-.sisipedia-breadcrumb {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: .2rem;
-    font-size: .68rem;
-    line-height: 1.35;
-    color: #868e96;
-    overflow: hidden;
-    max-height: 2.7em;
-}
-.sisipedia-breadcrumb-item {
-    max-width: 100%;
-    overflow-wrap: anywhere;
-}
-.sisipedia-breadcrumb-sep {
-    font-size: .55rem;
-    opacity: .55;
-    flex-shrink: 0;
-}
-.sisipedia-breadcrumb-sep:last-child { display: none; }
-
-/* ── Audio cards ─────────────────────────────────────────── */
-.sisipedia-audio-stripe {
-    height: 4px;
-    background: linear-gradient(90deg, #198754, #20c997);
-}
-
-/* ── PDF cards ────────────────────────────────────────────── */
-.sisipedia-pdf-stripe {
-    height: 4px;
-    background: linear-gradient(90deg, #dc3545, #f1707a);
-}
-
-/* ── Video cards ─────────────────────────────────────────── */
-.sisipedia-video-play-btn {
-    transition: transform .18s, box-shadow .18s;
-    border: none;
-}
-.sisipedia-video-thumb-wrap:hover .sisipedia-video-play-btn {
-    transform: translate(-50%, -50%) scale(1.12) !important;
-    box-shadow: 0 6px 20px rgba(0,0,0,.3) !important;
-}
-
-/* ── Registro section dentro de cards ────────────────────── */
-.sisipedia-reg-section { border-left: 3px solid #dee2e6; }
-.sisipedia-reg-link { transition: color .15s; }
-.sisipedia-reg-link:hover { color: #0d6efd !important; }
-
-/* ── Image cards ──────────────────────────────────────────── */
-.sisipedia-image-thumb-wrap { border-radius: .5rem .5rem 0 0; overflow: hidden; }
-.sisipedia-image-thumb-wrap .sisipedia-open-preview-modal {
-    transition: transform .18s, opacity .18s, box-shadow .18s;
-    border: none;
-    opacity: 0 !important;
-}
-.sisipedia-image-thumb-wrap:hover .sisipedia-open-preview-modal {
-    opacity: .92 !important;
-    transform: translate(-50%, -50%) scale(1.08);
-    box-shadow: 0 6px 20px rgba(0,0,0,.25) !important;
-}
-.sisipedia-image-card:hover .sisipedia-image-thumb-wrap img {
-    transform: scale(1.05);
-}
-.sisipedia-image-thumb-wrap img {
-    transition: transform .3s ease;
-}
-
-/* ── Pagination en galería (mejorada) ────────────────────── */
-.sisipedia-pagination .pagination {
-    flex-wrap: wrap;
-    gap: .2rem;
-    margin-bottom: 0;
-}
-.sisipedia-pagination .page-link {
-    border-radius: .45rem !important;
-    padding: .35rem .7rem;
-    font-size: .84rem;
-    border: 1px solid #dee2e6;
-    color: #495057;
-    transition: all .15s ease;
-}
-.sisipedia-pagination .page-link:hover {
-    background: #f0f0f0;
-    border-color: #ced4da;
-    color: #212529;
-}
-.sisipedia-pagination .page-item.active .page-link {
-    background: #1a6e3c;
-    border-color: #1a6e3c;
-    color: #fff;
-    font-weight: 600;
-    box-shadow: 0 2px 8px rgba(26,110,60,.25);
-}
-.sisipedia-pagination .page-item.disabled .page-link {
-    opacity: .5;
-    pointer-events: none;
-}
-.sisipedia-pagination .page-item:not(.active):not(.disabled) .page-link:active {
-    transform: scale(.95);
-}
-
-/* ── Responsive: paginación compacta en móvil ───────────── */
-@media (max-width: 575.98px) {
-    .sisipedia-pagination .page-link {
-        padding: .25rem .55rem;
-        font-size: .78rem;
-    }
-    .sisipedia-pagination .page-item:not(.active):not(.disabled) .page-link {
-        background: #fff;
-    }
-}
-</style>
 
 {{-- ══════════════════════════════════════════════════════════
      SCRIPTS

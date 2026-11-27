@@ -10,7 +10,7 @@
         </div>
     @endif
     <div class="fixed-image-container">
-        <img src="{{ asset('img/hormigas/Sisipedia-04.jpeg') }}" alt="Fondo Sisipedia" fetchpriority="high"
+        <img src="{{ asset('img/hormigas/Sisipedia-04.webp') }}" srcset="{{ asset('img/hormigas/Sisipedia-04-960.webp') }} 960w, {{ asset('img/hormigas/Sisipedia-04.webp') }} 1600w" sizes="100vw" alt="" fetchpriority="high"
             decoding="async" style="object-position: 50% 0%;">
         <div class="overlay"></div>
         <div class="centered-content">
@@ -93,28 +93,28 @@
         {{--  <div class="row cardIndex g-4 justify-content-center row-cols-1 row-cols-md-2 row-cols-xl-4">
             <div class="col">
                 <div class="contenedor">
-                    <img src="{{ asset('img/min/radio-Pukllasunchis.webp') }}" alt="" class="img-fluid">
+                    <img src="{{ asset('img/min/radio-Pukllasunchis.webp') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
                     <h2 class="position-absolute text-center text-white px-2">Sisichakunaq Pukllaynin</h2>
                     <a href="{{ route('public.sisi') }}">Ver registros</a>
                 </div>
             </div>
             <div class="col">
                 <div class="contenedor">
-                    <img src="{{ asset('img/min/formacion-continua-pukllasunchis-01.webp') }}" alt="" class="img-fluid">
+                    <img src="{{ asset('img/min/formacion-continua-pukllasunchis-01.webp') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
                     <h2 class="position-absolute text-center text-white">Videos</h2>
                     <a href="{{ route('videos') }}">Ver registros</a>
                 </div>
             </div>
             <div class="col">
                 <div class="contenedor">
-                    <img src="{{ asset('img/min/libros-Pukllasunchis-min.webp') }}" alt="" class="img-fluid">
+                    <img src="{{ asset('img/min/libros-Pukllasunchis-min.webp') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
                     <h2 class="position-absolute text-center text-white px-2">Textos<br><small style="font-size: 12px;">(PDF / Word)</small></h2>
                     <a href="{{ route('libros') }}">Ver registros</a>
                 </div>
             </div>
             <div class="col">
                 <div class="contenedor contenedor-placeholder opacity-75">
-                    <img src="{{ asset('img/min/libros-Pukllasunchis-min.webp') }}" alt="" class="img-fluid">
+                    <img src="{{ asset('img/min/libros-Pukllasunchis-min.webp') }}" alt="" class="img-fluid" loading="lazy" decoding="async">
                     <h2 class="position-absolute text-center text-white">Fotos</h2>
                     <span class="position-absolute bottom-0 start-50 translate-middle-x mb-3 badge bg-secondary bg-opacity-75 rounded-pill">Próximamente</span>
                 </div>

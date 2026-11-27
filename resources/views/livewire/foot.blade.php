@@ -6,7 +6,7 @@
                 {{-- Marca + contacto --}}
                 <div class="col-lg-4">
                     <a href="{{ route('hub') }}" class="puklla-footer__brand" aria-label="Ir al inicio">
-                        <img src="{{ asset('img/Asociacion-logo-blanco.png') }}" alt="Logo blanco Asociación Pukllasunchis"
+                        <img src="{{ asset('img/Asociacion-logo-blanco.webp') }}" alt="Logo blanco Asociación Pukllasunchis"
                             loading="lazy" decoding="async" width="190">
                     </a>
                     <p class="puklla-footer__tagline">

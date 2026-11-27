@@ -319,11 +319,15 @@ class BusquedaController extends Controller
             ->all();
     }
 
-    /** Cada palabra debe aparecer en al menos uno de los campos (AND entre palabras). */
+    /**
+     * Cada palabra debe aparecer en al menos uno de los campos (AND entre palabras).
+     * Se busca sin el plural: "fiestas" encuentra "fiesta" y "fiestas" (antes daba 2
+     * resultados contra 8 de "fiesta"; las docentes suelen escribir en plural).
+     */
     private function cadaPalabra(Builder $query, array $palabras, array $campos): void
     {
         foreach ($palabras as $p) {
-            $like = '%'.addcslashes($p, '%_\\').'%';
+            $like = '%'.addcslashes(self::sinPlural($p), '%_\\').'%';
             $query->where(function (Builder $w) use ($campos, $like) {
                 foreach ($campos as $campo) {
                     $w->orWhere($campo, 'like', $like);
@@ -427,6 +431,26 @@ class BusquedaController extends Controller
             ->take(6)
             ->values()
             ->all();
+    }
+
+    /**
+     * Quita el plural de una palabra para buscar por "contiene":
+     * fiestas→fiesta, plantas→planta, medicinales→medicinal, canciones→cancion, flores→flor.
+     * Palabras cortas (≤ 4 letras) o que no parecen plural quedan igual.
+     */
+    public static function sinPlural(string $p): string
+    {
+        if (mb_strlen($p) <= 4) {
+            return $p;
+        }
+        if (preg_match('/^(.{3,}[lrndj])es$/iu', $p, $m)) {
+            return $m[1];
+        }
+        if (preg_match('/^(.{3,}[aeiouáéíóú])s$/iu', $p, $m)) {
+            return $m[1];
+        }
+
+        return $p;
     }
 
     private function normalizar(string $s): string

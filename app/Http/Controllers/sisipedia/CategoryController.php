@@ -372,8 +372,9 @@ class CategoryController extends Controller
             ->limit(20)
             ->get();
 
-        $aportaciones = Aportacion::where(function ($query) use ($q) {
-            $query->where('nombre_ol', 'like', "%{$q}%")
+        $aportaciones = Aportacion::publicadas()->where(function ($query) use ($q) {
+            $query->where('titulo', 'like', "%{$q}%")
+                ->orWhere('nombre_ol', 'like', "%{$q}%")
                 ->orWhere('institucion', 'like', "%{$q}%")
                 ->orWhere('ubicacion', 'like', "%{$q}%")
                 ->orWhere('detalle', 'like', "%{$q}%");
@@ -398,7 +399,9 @@ class CategoryController extends Controller
             ]),
             'aportaciones' => $aportaciones->map(fn ($a) => [
                 'id' => $a->id,
-                'nombre_ol' => $a->nombre_ol,
+                'nombre_ol' => $a->nombre_publico,
+                'titulo' => $a->titulo,
+                'url' => route('sisipedia.aportaciones.show', $a),
                 'rol_nombre' => $a->rol_nombre,
                 'institucion' => $a->institucion,
                 'ubicacion' => $a->ubicacion,

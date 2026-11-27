@@ -81,6 +81,11 @@
             <a class="adm-seg__item {{ $filtroEstado === 'aprobada' ? 'is-active' : '' }}" href="{{ $urlCon(['estado' => 'aprobada']) }}">
                 Publicadas <span class="adm-seg__count">{{ $conteo['aprobadas'] }}</span>
             </a>
+            @if (\App\Models\sisipedia\Aportacion::admiteReportes())
+                <a class="adm-seg__item {{ $filtroEstado === 'reportado' ? 'is-active' : '' }}" href="{{ $urlCon(['estado' => 'reportado']) }}">
+                    Reportados <span class="adm-seg__count">{{ $reportados ?? 0 }}</span>
+                </a>
+            @endif
         </div>
         @if ($filtroEstado)
             <input type="hidden" name="estado" value="{{ $filtroEstado }}">
@@ -108,6 +113,18 @@
         <noscript><button type="submit" class="btn btn-sm btn-primary">Filtrar</button></noscript>
     </form>
 </section>
+
+{{-- ── Aviso: aportes reportados por visitantes (se publican al instante) ── --}}
+@if (($reportados ?? 0) > 0 && $filtroEstado !== 'reportado')
+    <div class="adm-callout" role="status">
+        <span class="adm-callout__icon" aria-hidden="true"><i class="fa fa-flag"></i></span>
+        <div class="adm-callout__body">
+            <span class="adm-callout__title">{{ $reportados }} {{ $reportados === 1 ? 'aporte fue reportado' : 'aportes fueron reportados' }}</span>
+            Algún visitante avisó que no es adecuado. Ábrelo y usa <strong>Ocultar del sitio</strong> si corresponde.
+        </div>
+        <a href="{{ $urlCon(['estado' => 'reportado']) }}" class="btn btn-sm btn-danger font-weight-bold">Revisar ahora</a>
+    </div>
+@endif
 
 {{-- ── Aviso: aportes de la portada que esperan un registro ──────────────── --}}
 @if ($pendientesGeneral > 0 && $filtroEstado !== 'pendiente')
@@ -152,6 +169,14 @@
                     <div class="adm-entry__head">
                         <h2 class="adm-entry__name" id="ap-{{ $ap->id }}">{{ $ap->nombre_ol }}</h2>
                         <span class="adm-pill"><i class="fa {{ $m['icon'] }}" aria-hidden="true"></i>{{ \App\Models\sisipedia\Aportacion::etiquetaRol($ap->rol_nombre) }}</span>
+                        @if (\App\Models\sisipedia\Aportacion::admiteReportes() && $ap->reportes > 0)
+                            <span class="adm-pill adm-tone--danger" title="Visitantes avisaron que no es adecuado">
+                                <i class="fa fa-flag" aria-hidden="true"></i>Reportado {{ $ap->reportes }} {{ $ap->reportes === 1 ? 'vez' : 'veces' }}
+                            </span>
+                        @endif
+                        @if (isset($vistoHasta) && $ap->created_at->gt($vistoHasta))
+                            <span class="adm-pill adm-tone--danger" title="Llegó desde tu última revisión"><i class="fa fa-bell" aria-hidden="true"></i>Nuevo</span>
+                        @endif
                         @if ($ap->is_approved)
                             <span class="adm-pill adm-tone--success"><i class="fa fa-check" aria-hidden="true"></i>Publicada</span>
                         @else
@@ -197,7 +222,15 @@
                                     @if ($archivo->pendiente)
                                         <span class="adm-file" title="Subiéndose a Drive…"><i class="fa fa-spinner fa-spin" aria-hidden="true"></i></span>
                                     @elseif ($archivo->fallo_en)
-                                        <span class="adm-file adm-file--error" title="No se pudo subir a Drive"><i class="fa fa-exclamation-triangle" aria-hidden="true"></i></span>
+                                        {{-- Falló la subida a Drive: un clic lo vuelve a poner en cola --}}
+                                        <form action="{{ route('sisipedia.aportaciones.archivo.reintentar', $archivo) }}" method="POST" class="d-inline">
+                                            @csrf
+                                            <button type="submit" class="adm-file adm-file--error border-0"
+                                                    title="No se pudo subir «{{ $archivo->nombre_original }}» a Drive. Clic para reintentar">
+                                                <i class="fa fa-refresh" aria-hidden="true"></i>
+                                                <span class="sr-only">Reintentar subida de {{ $archivo->nombre_original }}</span>
+                                            </button>
+                                        </form>
                                     @else
                                         <a href="{{ $archivo->getUrl() }}" target="_blank" rel="noopener"
                                            class="adm-file adm-file--{{ $archivo->tipo }}"
@@ -230,12 +263,11 @@
                             <i class="fa fa-check mr-1" aria-hidden="true"></i>Aprobar
                         </button>
                     @endunless
-                    @if ($cat)
-                        <a href="{{ route('sisipedia.categories.admin-show', $cat) }}#sisipedia-aportaciones-section"
-                           class="btn btn-sm btn-outline-secondary" title="Ver en su registro" aria-label="Ver en su registro">
-                            <i class="fa fa-eye" aria-hidden="true"></i>
-                        </a>
-                    @endif
+                    {{-- Página propia del aporte: como lo verá el público (los pendientes solo los ve el equipo) --}}
+                    <a href="{{ route('sisipedia.aportaciones.show', $ap) }}" target="_blank" rel="noopener"
+                       class="btn btn-sm btn-outline-secondary" title="Abrir el aporte como lo ve el público (nueva pestaña)">
+                        <i class="fa fa-eye mr-1" aria-hidden="true"></i>Ver
+                    </a>
                     <button type="button"
                             class="btn btn-sm btn-outline-primary sisipedia-btn-editar-ap"
                             data-toggle="modal"

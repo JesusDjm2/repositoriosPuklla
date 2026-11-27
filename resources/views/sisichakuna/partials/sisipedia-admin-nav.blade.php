@@ -1,11 +1,12 @@
 {{--
     Barra de navegación Sisipedia (panel administrativo).
-    $active: 'home' | 'categories' | 'aportaciones' | 'busquedas'
+    $active: 'panel' | 'categories' | 'aportaciones' | 'busquedas' | 'estadisticas'
     Estilos: resources/sass/admin/modules/_sisipedia.scss (.sisi-admin-nav)
 --}}
 @php
     $active = $active ?? 'categories';
-    $pendientesNav = \App\Models\sisipedia\Aportacion::where('is_approved', false)->count();
+    // Los aportes se publican al instante: lo útil es saber cuántos llegaron desde la última revisión.
+    $nuevosNav = \App\Models\sisipedia\Aportacion::nuevasPara(auth()->user());
 @endphp
 <div class="card border-0 shadow-sm mb-4 sisipedia-admin-nav">
     <div class="card-body py-2 px-3">
@@ -26,14 +27,19 @@
                     class="btn btn-sm {{ $active === 'aportaciones' ? 'btn-primary shadow-sm' : 'btn-outline-secondary' }}"
                     @if ($active === 'aportaciones') aria-current="page" @endif>
                     <i class="fa fa-comments mr-1"></i>Aportaciones
-                    @if ($pendientesNav > 0)
-                        <span class="badge badge-danger ml-1">{{ $pendientesNav }}</span>
+                    @if ($nuevosNav > 0)
+                        <span class="badge badge-danger ml-1" title="Aportes que llegaron desde tu última revisión">{{ $nuevosNav }} {{ $nuevosNav === 1 ? 'nuevo' : 'nuevos' }}</span>
                     @endif
                 </a>
                 <a href="{{ route('sisipedia.busquedas.sin-resultados') }}"
                     class="btn btn-sm {{ $active === 'busquedas' ? 'btn-primary shadow-sm' : 'btn-outline-secondary' }}"
                     @if ($active === 'busquedas') aria-current="page" @endif>
                     <i class="fa fa-search mr-1"></i>Búsquedas sin resultados
+                </a>
+                <a href="{{ route('sisipedia.estadisticas') }}"
+                    class="btn btn-sm {{ $active === 'estadisticas' ? 'btn-primary shadow-sm' : 'btn-outline-secondary' }}"
+                    @if ($active === 'estadisticas') aria-current="page" @endif>
+                    <i class="fa fa-line-chart mr-1"></i>Estadísticas
                 </a>
             </div>
         </nav>

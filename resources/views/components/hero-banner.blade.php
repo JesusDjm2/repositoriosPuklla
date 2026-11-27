@@ -1,6 +1,7 @@
-@props(['titulo', 'subtitulo' => null, 'icono' => 'fa-th-large', 'color' => null, 'eyebrow' => null])
+{{-- compacto: una sola banda baja (título + contadores + acciones en una fila) para paneles de trabajo --}}
+@props(['titulo', 'subtitulo' => null, 'icono' => 'fa-th-large', 'color' => null, 'eyebrow' => null, 'compacto' => false])
 
-<div class="hero-banner @if ($color) hero-banner--{{ $color }} @endif" data-animate-hero>
+<div class="hero-banner @if ($color) hero-banner--{{ $color }} @endif @if ($compacto) hero-banner--compacto @endif" data-animate-hero>
     <div class="hero-banner__decor" aria-hidden="true"></div>
     <div class="hero-banner__row">
         <div class="hero-banner__content">

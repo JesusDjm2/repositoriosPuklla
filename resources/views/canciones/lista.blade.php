@@ -17,6 +17,7 @@
             ['icon' => 'fa-music', 'text' => $canciones->count() . ' ' . ($canciones->count() === 1 ? 'canción' : 'canciones')],
             ['icon' => 'fa-layer-group', 'text' => $categorias->count() . ' categorías'],
         ],
+        'heroCompact' => true,
     ])
     <div class="container mt-4">
         <div class="row mt-4">

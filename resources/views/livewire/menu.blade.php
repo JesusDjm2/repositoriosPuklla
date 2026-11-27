@@ -22,13 +22,14 @@
             ['label' => 'Inicio', 'href' => route('cancionesPuklla'), 'active' => request()->routeIs('cancionesPuklla'), 'icon' => 'fa-music'],
         ];
     } elseif ($isSisipedia) {
-        // El buscador + acceso por formato vive en la cabecera de cada vista
-        // pública de Sisipedia (ver partials/lib-hero, prop heroFormatButtons),
-        // así que ya no hace falta que el menú duplique Audios/Imágenes/Videos
-        // como items sueltos — "Inicio" cubre eso, y el logo apunta al mismo
-        // lugar (usa $navItems[0]['href']).
+        // Audios/PDF/Imágenes/Videos se eligen en la portada (botones de formato);
+        // el menú lleva a las dos puertas de contenido: el árbol de Registros y los
+        // Aportes de la comunidad. El logo apunta a Inicio ($navItems[0]['href']).
         $navItems = [
             ['label' => 'Inicio', 'href' => route('index'), 'active' => request()->routeIs('index'), 'icon' => 'fa-home'],
+            ['label' => 'Registros', 'href' => route('public.sisi'), 'active' => request()->routeIs('public.sisi', 'public.categoria.sisi', 'sisipedia.categories.show', 'sisipedia.search'), 'icon' => 'fa-sitemap'],
+            ['label' => 'Aportes', 'href' => route('sisipedia.aportaciones.publico'), 'active' => request()->routeIs('sisipedia.aportaciones.publico', 'sisipedia.aportaciones.show'), 'icon' => 'fa-comments'],
+            ['label' => 'Canciones', 'href' => route('cancionesPuklla'), 'active' => request()->routeIs('cancionesPuklla'), 'icon' => 'fa-music'],
             ['label' => 'Nosotros', 'href' => route('sisipedia.nosotros'), 'active' => request()->routeIs('sisipedia.nosotros'), 'icon' => 'fa-info-circle'],
             ['label' => 'Contáctanos', 'href' => route('sisipedia.contacto'), 'active' => request()->routeIs('sisipedia.contacto'), 'icon' => 'fa-envelope'],
         ];
@@ -133,9 +134,9 @@
                              contra fondos con mucho naranja/marrón — se muestra la versión blanca
                              solo mientras no se haya scrolleado; al bajar, el menú vuelve a su
                              fondo claro y ahí sí se ve bien el logo a color de siempre. --}}
-                        <img src="{{ asset('img/logo-blanco-radio.png') }}" alt="Logo Radio Pukllasunchis"
+                        <img src="{{ asset('img/logo-blanco-radio.webp') }}" alt="Logo Radio Pukllasunchis"
                             class="logo logo--on-top" width="168" decoding="async">
-                        <img src="{{ asset('img/logo-radio.png') }}" alt="Logo Radio Pukllasunchis"
+                        <img src="{{ asset('img/logo-radio.webp') }}" alt="Logo Radio Pukllasunchis"
                             class="logo logo--on-scroll" width="168" decoding="async">
                     @else
                         <img src="{{ asset('img/Asociacion-logo-rojo.png') }}" alt="Asociación Pukllasunchis"

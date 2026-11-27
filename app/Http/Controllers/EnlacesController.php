@@ -178,7 +178,8 @@ class EnlacesController extends Controller
         // también cuentan (su tarjeta enlaza a "Aportaciones recientes" de Registros).
         $ultimosAportes = Aportacion::query()
             ->where('is_approved', true)
-            ->with(['category.parent.parent'])
+            // Archivos: para la miniatura y el resumen "2 fotos · 1 audio" de cada tarjeta.
+            ->with(['category.parent.parent', 'archivos:id,aportacion_id,tipo,drive_id'])
             ->latest()
             ->take(8)
             ->get();
@@ -208,7 +209,7 @@ class EnlacesController extends Controller
             ->map(fn (CategoryFile $f) => (object) [
                 'tipo' => $f->tipo,
                 'drive_id' => $f->drive_id,
-                'nombre' => $f->nombre_original,
+                'nombre' => $f->nombre_legible, // sin código de archivo de la Radio
                 'fecha' => $f->updated_at,
                 'category' => $f->category,
                 'aportante' => null,
@@ -236,7 +237,7 @@ class EnlacesController extends Controller
                 'nombre' => $f->nombre_original,
                 'fecha' => $f->created_at,
                 'category' => $f->aportacion?->category,
-                'aportante' => $f->aportacion?->nombre_ol,
+                'aportante' => $f->aportacion?->nombre_publico,
                 'download_url' => route('sisipedia.descargar.aporte', $f),
                 'stream_url' => match ($f->tipo) {
                     'audio' => route('sisipedia.audio.aportacion.stream', $f),
@@ -302,6 +303,15 @@ class EnlacesController extends Controller
         $kawsayVideosScored = self::scoreVideosFromCollection($kawsayVideos, $needle);
         $kawsayVideosCount = $kawsayVideos->count();
 
+        // Kawsay: áreas, temas y materiales (lo principal del proyecto), con la misma
+        // búsqueda que el buscador propio de Kawsay. Primero áreas, luego temas y materiales.
+        $kawsayEncontrado = KawsayBusquedaController::contenido($needle);
+        $kawsayContenido = $kawsayEncontrado['areas']->map(fn ($i) => $i + ['icono' => 'fa-seedling', 'tipo' => 'Área'])
+            ->concat($kawsayEncontrado['temas']->map(fn ($i) => $i + ['icono' => 'fa-map-signs', 'tipo' => 'Tema']))
+            ->concat($kawsayEncontrado['archivos']->map(fn ($i) => $i + ['tipo' => 'Material']))
+            ->values();
+        $kawsayContenidoCount = $kawsayContenido->count();
+
         $sisipediaHits = $this->buildSisipediaHits($needle);
         $sisipediaCount = $sisipediaHits->count();
 
@@ -309,7 +319,8 @@ class EnlacesController extends Controller
             ->where('is_approved', true)
             ->cursor()
             ->filter(function ($a) use ($needle) {
-                return self::fieldMatches($needle, $a->nombre_ol)
+                return self::fieldMatches($needle, $a->titulo)
+                    || self::fieldMatches($needle, $a->nombre_ol)
                     || self::fieldMatches($needle, $a->institucion)
                     || self::fieldMatches($needle, $a->ubicacion)
                     || self::fieldMatches($needle, $a->detalle);
@@ -324,6 +335,7 @@ class EnlacesController extends Controller
             || ! $libros->isEmpty()
             || ! $kawsayLibros->isEmpty()
             || ! $kawsayVideos->isEmpty()
+            || $kawsayContenidoCount > 0
             || $sisipediaCount > 0
             || ! $aportaciones->isEmpty();
 
@@ -339,6 +351,7 @@ class EnlacesController extends Controller
             'libros' => route('libros'),
             'kawsayLibros' => route('kawsaylibros.lista'),
             'kawsayVideos' => route('kawsayvideos.lista'),
+            'kawsayContenido' => route('kawsay.buscar', ['query' => $query]),
             'aportaciones' => route('public.sisi'),
             'canciones' => route('cancionesPuklla'),
         ];
@@ -351,6 +364,8 @@ class EnlacesController extends Controller
             'kawsayLibros' => $kawsayLibros,
             'kawsayVideos' => $kawsayVideos,
             'kawsayVideosScored' => $kawsayVideosScored,
+            'kawsayContenido' => $kawsayContenido,
+            'kawsayContenidoCount' => $kawsayContenidoCount,
             'sisipediaHits' => $sisipediaHits,
             'aportaciones' => $aportaciones,
             'query' => $query,

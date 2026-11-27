@@ -14,7 +14,7 @@ class KawsayTemaController extends Controller
 {
     public function index(Request $request)
     {
-        $areas = KawsayArea::orderBy('orden')->get();
+        $areas = KawsayArea::orderBy('orden')->withCount('temas')->get();
 
         $temas = KawsayTema::query()
             ->with('area')
@@ -24,7 +24,18 @@ class KawsayTemaController extends Controller
             ->orderBy('orden')
             ->get();
 
-        return view('kawsay.temas.index', compact('temas', 'areas'));
+        // Archivos por tema y formato, en una sola consulta: [tema_id => [tipo => n]]
+        $formatosPorTema = \App\Models\KawsayArchivo::query()
+            ->whereIn('kawsay_tema_id', $temas->pluck('id'))
+            ->selectRaw('kawsay_tema_id, tipo_contenido, count(*) as total')
+            ->groupBy('kawsay_tema_id', 'tipo_contenido')
+            ->get()
+            ->groupBy('kawsay_tema_id')
+            ->map(fn ($filas) => $filas->pluck('total', 'tipo_contenido'));
+
+        $tiposContenido = KawsayTaxonomia::tiposContenido();
+
+        return view('kawsay.temas.index', compact('temas', 'areas', 'formatosPorTema', 'tiposContenido'));
     }
 
     public function create()
@@ -57,7 +68,7 @@ class KawsayTemaController extends Controller
     {
         $areas = KawsayArea::orderBy('orden')->get();
         $tiposContenido = KawsayTaxonomia::tiposContenido();
-        $tema->load(['comentarios', 'archivos']);
+        $tema->load(\App\Models\KawsayMateria::disponible() ? ['comentarios', 'archivos.materias'] : ['comentarios', 'archivos']);
         $archivosPorTipo = $tema->archivos->groupBy('tipo_contenido');
 
         return view('kawsay.temas.edit', compact('tema', 'areas', 'tiposContenido', 'archivosPorTipo'));

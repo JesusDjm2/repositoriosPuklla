@@ -1,0 +1,1286 @@
+/*
+ * Sisipedia · Radio Pukllasunchis — hoja de estilos del proyecto.
+ *
+ * Se carga en layouts.padre solo en las páginas de este proyecto
+ * (App\Services\ProyectoDetector::actual() === 'sisipedia'), igual que Kawsay
+ * tiene public/css/kawsay.css. Lo común a todos los proyectos sigue en estilos.css.
+ *
+ * Regla: las vistas no llevan <style> ni colores en línea. Un color que viene de
+ * datos (el de un rol) se pasa como variable: style="--rol-color: …".
+ *
+ * Índice
+ *   1. Tokens
+ *   2. Utilidades y componentes base (botones, avisos, paneles, migas, grilla)
+ *   3. Formulario compacto de aportes (.apf)
+ *   4. Bloque de aportes de la portada (.sisi-home-ap)
+ *   5. Tarjeta de aporte (.hap-card)
+ *   6. Aporte completo (.sisi-ap) y modal de imagen
+ *   7. Página de un aporte (.sisi-apv)
+ *   8. Listado público de aportes (.sisi-apl)
+ *   9. Páginas existentes movidas desde sus vistas (tema, árbol, búsqueda)
+ */
+
+/* ═══ 1. Tokens ════════════════════════════════════════════════════════
+   En body (no en :root) para que --project-accent ya tenga el valor del
+   proyecto activo (body.is-sisipedia). */
+body {
+    --sisi-acento: var(--project-accent, #6c3f17);
+    --sisi-acento-hover: color-mix(in srgb, var(--sisi-acento) 82%, #000);
+    --sisi-acento-suave: color-mix(in srgb, var(--sisi-acento) 9%, #fff);
+    --sisi-acento-borde: color-mix(in srgb, var(--sisi-acento) 30%, #fff);
+    /* Formas, sombras y grises vienen de la base común (estilos.css, --puklla-*). */
+    --sisi-texto: var(--puklla-text, #2a2520);
+    --sisi-texto-suave: var(--puklla-text-soft, #6b635a);
+    --sisi-linea: var(--puklla-line, #e7e1d8);
+    --sisi-superficie: var(--puklla-surface, #fff);
+    --sisi-fondo-suave: var(--puklla-surface-soft, #faf7f2);
+    --sisi-ok: #067647;
+    --sisi-ok-fondo: #ecfdf3;
+    --sisi-ok-borde: #abefc6;
+    --sisi-aviso: #93370d;
+    --sisi-aviso-fondo: #fffaeb;
+    --sisi-aviso-borde: #fedf89;
+    --sisi-peligro: #b42318;
+    --sisi-peligro-fondo: #fef3f2;
+    --sisi-peligro-borde: #fecdca;
+    --sisi-radio: var(--puklla-radius, 1rem);
+    --sisi-radio-sm: var(--puklla-radius-sm, .7rem);
+    --sisi-sombra: var(--puklla-shadow);
+    --sisi-sombra-alta: var(--puklla-shadow-lg);
+    --sisi-ease: var(--puklla-ease, cubic-bezier(.4, 0, .2, 1));
+    --sisi-tactil: var(--puklla-tap, 2.75rem); /* 44px: objetivo táctil mínimo */
+}
+
+/* Color por tipo de archivo (data-tipo="imagen|pdf|doc|audio|video") */
+[data-tipo] { --tipo-color: var(--sisi-texto-suave); }
+[data-tipo="imagen"] { --tipo-color: #0e7490; }
+[data-tipo="pdf"] { --tipo-color: #b42318; }
+[data-tipo="doc"] { --tipo-color: #1d4ed8; }
+[data-tipo="audio"] { --tipo-color: #067647; }
+[data-tipo="video"] { --tipo-color: #b54708; }
+
+/* ═══ 1b. Bootstrap con el color de Radio ══════════════════════════════
+   Las vistas usan btn-primary, text-primary, enlaces… que traen el azul de
+   Bootstrap: aquí toman el acento del proyecto. Así todo Radio tiene UN color
+   de acción (antes convivían azul, guinda y marrón) sin tocar cada vista.
+   Contraste del acento #6c3f17 con texto blanco: 9.3:1 (AA y AAA). */
+body {
+    --bs-primary: var(--sisi-acento);
+    --bs-primary-rgb: 108, 63, 23;
+    --bs-link-color: var(--sisi-acento);
+    --bs-link-color-rgb: 108, 63, 23;
+    --bs-link-hover-color: var(--sisi-acento-hover);
+    --bs-link-hover-color-rgb: 88, 51, 19;
+    --bs-primary-bg-subtle: var(--sisi-acento-suave);
+    --bs-primary-border-subtle: var(--sisi-acento-borde);
+    --bs-primary-text-emphasis: var(--sisi-acento-hover);
+}
+
+.btn-primary {
+    --bs-btn-bg: var(--sisi-acento);
+    --bs-btn-border-color: var(--sisi-acento);
+    --bs-btn-hover-bg: var(--sisi-acento-hover);
+    --bs-btn-hover-border-color: var(--sisi-acento-hover);
+    --bs-btn-active-bg: var(--sisi-acento-hover);
+    --bs-btn-active-border-color: var(--sisi-acento-hover);
+    --bs-btn-disabled-bg: var(--sisi-acento);
+    --bs-btn-disabled-border-color: var(--sisi-acento);
+    --bs-btn-focus-shadow-rgb: 108, 63, 23;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: var(--sisi-acento);
+    --bs-btn-border-color: var(--sisi-acento-borde);
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--sisi-acento);
+    --bs-btn-hover-border-color: var(--sisi-acento);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--sisi-acento-hover);
+    --bs-btn-active-border-color: var(--sisi-acento-hover);
+    --bs-btn-disabled-color: var(--sisi-acento);
+    --bs-btn-disabled-border-color: var(--sisi-acento-borde);
+    --bs-btn-focus-shadow-rgb: 108, 63, 23;
+}
+
+/* Buscador del hero de la portada: mismo acento (antes guinda de la Asociación). */
+.sisipedia-hero-search .btn { background: var(--sisi-acento); }
+.sisipedia-hero-search .btn:hover,
+.sisipedia-hero-search .btn:focus-visible { background: var(--sisi-acento-hover); filter: none; }
+.sisipedia-hero-search .input-group-text { color: var(--sisi-acento); }
+
+/* Reproductor de audio (estilos.css usa --accent, el guinda de la Asociación). */
+.audio-player { --accent: var(--sisi-acento); }
+
+/* ═══ 2. Utilidades y componentes base ═════════════════════════════════ */
+
+/* Hijos flex/grid con texto largo: sin esto no se encogen y ensanchan la página */
+.sisi-min-0 { min-width: 0; }
+/* Ancla (#aporte-ID): que el menú fijo no tape el aporte al llegar */
+.sisi-ancla { scroll-margin-top: 6rem; }
+
+.sisi-eyebrow {
+    display: inline-flex; align-items: center; gap: .45rem;
+    padding: .3rem .8rem; border-radius: 999px;
+    background: var(--sisi-acento-suave); color: var(--sisi-acento);
+    font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+}
+.sisi-kicker {
+    display: flex; align-items: center; gap: .4rem; margin: 0 0 .4rem;
+    font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--sisi-texto-suave);
+}
+.sisi-ayuda { margin: .6rem 0 0; font-size: .85rem; color: var(--sisi-texto-suave); overflow-wrap: anywhere; }
+.sisi-titulo-seccion {
+    display: flex; align-items: center; gap: .5rem; margin: 0;
+    font-size: 1.1rem; font-weight: 700; color: var(--sisi-texto);
+}
+.sisi-titulo-seccion > i { color: var(--sisi-acento); }
+.sisi-cabecera-seccion {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem;
+}
+
+/* Botones */
+.sisi-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: var(--sisi-tactil); padding: 0 1.15rem;
+    border: 1.5px solid transparent; border-radius: var(--sisi-radio-sm);
+    font-size: .9rem; font-weight: 700; line-height: 1.2; text-align: center; text-decoration: none;
+    cursor: pointer; transition: background-color .18s var(--sisi-ease), border-color .18s var(--sisi-ease),
+        color .18s var(--sisi-ease), transform .18s var(--sisi-ease), box-shadow .18s var(--sisi-ease);
+}
+.sisi-btn:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 2px; }
+.sisi-btn:active { transform: translateY(1px); }
+.sisi-btn:disabled { opacity: .6; cursor: progress; }
+.sisi-btn--bloque { width: 100%; }
+.sisi-btn--primario { background: var(--sisi-acento); border-color: var(--sisi-acento); color: #fff; }
+.sisi-btn--secundario { background: var(--sisi-superficie); border-color: var(--sisi-acento-borde); color: var(--sisi-acento); }
+.sisi-btn--fantasma { background: transparent; border-color: var(--sisi-linea); color: var(--sisi-texto); }
+.sisi-btn--ok { background: var(--sisi-ok); border-color: var(--sisi-ok); color: #fff; }
+@media (hover: hover) {
+    .sisi-btn--primario:hover { background: var(--sisi-acento-hover); border-color: var(--sisi-acento-hover); color: #fff; }
+    .sisi-btn--secundario:hover, .sisi-btn--fantasma:hover { border-color: var(--sisi-acento); background: var(--sisi-acento-suave); color: var(--sisi-acento); }
+    .sisi-btn--ok:hover { filter: brightness(1.08); color: #fff; }
+}
+
+.sisi-enlace {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: var(--sisi-tactil);
+    padding: 0; border: 0; background: none;
+    color: var(--sisi-acento); font-size: .9rem; font-weight: 700; text-decoration: none; cursor: pointer;
+}
+.sisi-enlace:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 2px; border-radius: .25rem; }
+.sisi-enlace--discreto { color: var(--sisi-texto-suave); font-weight: 600; font-size: .82rem; }
+@media (hover: hover) {
+    .sisi-enlace:hover { text-decoration: underline; }
+    .sisi-enlace--discreto:hover { color: var(--sisi-peligro); }
+}
+
+/* Avisos de una línea */
+.sisi-alerta {
+    display: flex; align-items: flex-start; gap: .6rem; margin: 0 0 1rem;
+    padding: .8rem 1rem; border: 1px solid; border-radius: var(--sisi-radio-sm);
+    font-size: .9rem; overflow-wrap: anywhere;
+}
+.sisi-alerta > i { margin-top: .2rem; }
+.sisi-alerta--ok { background: var(--sisi-ok-fondo); border-color: var(--sisi-ok-borde); color: var(--sisi-ok); }
+.sisi-alerta--aviso { background: var(--sisi-aviso-fondo); border-color: var(--sisi-aviso-borde); color: var(--sisi-aviso); }
+.sisi-alerta--peligro { background: var(--sisi-peligro-fondo); border-color: var(--sisi-peligro-borde); color: var(--sisi-peligro); }
+
+/* Aviso destacado con acción (p. ej. "¡Tu aporte ya está publicado!") */
+.sisi-aviso {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .85rem; margin-bottom: 1rem;
+    padding: 1rem 1.25rem; border: 1px solid; border-radius: var(--sisi-radio);
+}
+.sisi-aviso--ok { background: var(--sisi-ok-fondo); border-color: var(--sisi-ok-borde); color: var(--sisi-ok); }
+.sisi-aviso__icono {
+    flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center; background: var(--sisi-ok); color: #fff;
+}
+.sisi-aviso__texto { flex: 1 1 14rem; min-width: 0; }
+.sisi-aviso__titulo { margin: 0 0 .15rem; font-weight: 700; }
+.sisi-aviso__detalle { margin: 0; font-size: .875rem; }
+@media (max-width: 575.98px) { .sisi-aviso .sisi-btn { width: 100%; } }
+
+/* Panel lateral */
+.sisi-panel {
+    padding: 1.15rem 1.25rem; border-radius: var(--sisi-radio);
+    background: var(--sisi-superficie); box-shadow: var(--sisi-sombra);
+}
+.sisi-panel + .sisi-panel, .sisi-panel + form { margin-top: 1rem; }
+.sisi-panel--suave { background: var(--sisi-fondo-suave); box-shadow: none; border: 1px solid var(--sisi-linea); }
+.sisi-panel--equipo { border: 1.5px dashed var(--sisi-acento-borde); box-shadow: none; }
+.sisi-panel--equipo .sisi-alerta { margin: .25rem 0 .75rem; }
+.sisi-panel--equipo .sisi-enlace { margin-top: .35rem; }
+.sisi-panel__titulo { margin: 0; font-weight: 700; color: var(--sisi-texto); }
+.sisi-panel .sisi-btn { margin-top: .85rem; }
+.sisi-panel--equipo form .sisi-btn { margin-top: .25rem; }
+
+/* Migas de pan: en celulares se desplazan en horizontal, nunca ensanchan la página */
+.sisi-crumbs {
+    margin: 1.25rem 0 1rem; padding: .55rem 1rem; border-radius: .75rem;
+    background: var(--sisi-superficie); box-shadow: 0 1px 2px rgba(42, 37, 32, .06);
+    overflow-x: auto; scrollbar-width: none;
+}
+.sisi-crumbs::-webkit-scrollbar { display: none; }
+.sisi-crumbs .breadcrumb { flex-wrap: nowrap; margin: 0; white-space: nowrap; font-size: .875rem; }
+.sisi-crumbs .breadcrumb-item { flex-shrink: 0; }
+.sisi-crumbs a { color: var(--sisi-acento); text-decoration: none; }
+.sisi-crumbs a i { margin-right: .3rem; }
+@media (min-width: 768px) { .sisi-crumbs { margin-top: 1.75rem; } }
+
+/* Grilla de tarjetas de aporte: 1 → 2 → 3 → 4 columnas */
+.sisi-grid-tarjetas { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 576px) { .sisi-grid-tarjetas { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .sisi-grid-tarjetas { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .sisi-grid-tarjetas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* Buscador simple (input + botón) */
+.sisi-buscador {
+    display: flex; align-items: center; gap: .5rem; padding: .3rem .3rem .3rem .9rem;
+    border: 1.5px solid var(--sisi-linea); border-radius: var(--sisi-radio-sm); background: var(--sisi-superficie);
+    transition: border-color .18s var(--sisi-ease), box-shadow .18s var(--sisi-ease);
+}
+.sisi-buscador:focus-within { border-color: var(--sisi-acento); box-shadow: 0 0 0 .2rem var(--sisi-acento-suave); }
+.sisi-buscador__icono { color: var(--sisi-texto-suave); }
+.sisi-buscador__input {
+    flex: 1 1 auto; min-width: 0; min-height: 2.5rem; border: 0; outline: 0; background: transparent;
+    font-size: 1rem; color: var(--sisi-texto);
+}
+.sisi-paginacion { display: flex; justify-content: center; margin-top: 1.75rem; }
+.sisi-paginacion .page-link { min-width: var(--sisi-tactil); min-height: var(--sisi-tactil); display: inline-flex; align-items: center; justify-content: center; color: var(--sisi-acento); }
+.sisi-paginacion .page-item.active .page-link { background: var(--sisi-acento); border-color: var(--sisi-acento); color: #fff; }
+
+/* Avisos simples dentro de una página (p. ej. tras eliminar un aporte) */
+.sisi-alerta + .sisi-ap-list { margin-top: .5rem; }
+
+/* ═══ 3. Formulario compacto de aportes (.apf) ═════════════════════════
+   sisichakuna.partials.aporte-form. Un <details>: cerrado ocupa una sola fila. */
+.apf {
+    border: 1px solid var(--sisi-linea); border-radius: var(--sisi-radio);
+    background: var(--sisi-superficie); box-shadow: var(--sisi-sombra);
+    overflow: hidden;
+}
+.apf[open] { border-color: var(--sisi-acento-borde); }
+
+.apf__summary {
+    display: flex; align-items: center; gap: .85rem; padding: .9rem 1rem;
+    list-style: none; cursor: pointer; user-select: none;
+}
+.apf__summary::-webkit-details-marker { display: none; }
+.apf__summary:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: -2px; }
+.apf__summary-icon {
+    flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: .75rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--sisi-acento-suave); color: var(--sisi-acento);
+    transition: transform .2s var(--sisi-ease);
+}
+.apf[open] .apf__summary-icon { transform: rotate(45deg); }
+.apf__summary-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.apf__summary-title { font-weight: 700; color: var(--sisi-texto); overflow-wrap: anywhere; }
+.apf__summary-sub { font-size: .82rem; color: var(--sisi-texto-suave); }
+.apf__summary-cta {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: .45rem;
+    min-height: var(--sisi-tactil); padding: 0 1rem; border-radius: var(--sisi-radio-sm);
+    background: var(--sisi-acento); color: #fff; font-size: .88rem; font-weight: 700;
+    transition: background-color .18s var(--sisi-ease);
+}
+.apf__summary-cta .fa-chevron-down { font-size: .7rem; transition: transform .2s var(--sisi-ease); }
+.apf__summary-cta-cerrar { display: none; }
+.apf[open] .apf__summary-cta { background: var(--sisi-fondo-suave); color: var(--sisi-texto); }
+.apf[open] .apf__summary-cta-abrir { display: none; }
+.apf[open] .apf__summary-cta-cerrar { display: inline; }
+.apf[open] .apf__summary-cta .fa-chevron-down { transform: rotate(180deg); }
+@media (hover: hover) { .apf:not([open]) .apf__summary:hover .apf__summary-cta { background: var(--sisi-acento-hover); } }
+/* Celular: el texto de ayuda y el botón no caben al lado; el botón queda solo con flecha */
+@media (max-width: 575.98px) {
+    .apf__summary-sub { display: none; }
+    .apf__summary-cta { padding: 0 .8rem; }
+    .apf__summary-cta-abrir, .apf[open] .apf__summary-cta-cerrar { font-size: .82rem; }
+}
+
+.apf__form { display: grid; gap: 1rem; padding: 0 1rem 1.1rem; border-top: 1px solid var(--sisi-linea); padding-top: 1rem; }
+@media (min-width: 768px) { .apf__form { padding: 1.15rem 1.5rem 1.4rem; } }
+
+.apf__label { display: block; margin: 0 0 .35rem; font-size: .85rem; font-weight: 700; color: var(--sisi-texto); }
+.apf__req { color: var(--sisi-peligro); }
+.apf__opcional { font-weight: 400; color: var(--sisi-texto-suave); }
+.apf__ayuda { display: block; margin-top: .3rem; font-size: .78rem; color: var(--sisi-texto-suave); }
+
+/* Roles como chips de opción (radio): se elige con un toque, sin pasos */
+.apf__roles { margin: 0; padding: 0; border: 0; min-width: 0; }
+.apf__roles-grid { display: grid; gap: .5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 768px) { .apf__roles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.apf-rol { position: relative; display: block; margin: 0; cursor: pointer; }
+.apf-rol input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.apf-rol__ui {
+    display: flex; align-items: center; gap: .55rem; min-height: var(--sisi-tactil); height: 100%;
+    padding: .45rem .75rem; border: 1.5px solid var(--sisi-linea); border-radius: var(--sisi-radio-sm);
+    background: var(--sisi-superficie); font-size: .86rem; font-weight: 600; color: var(--sisi-texto);
+    line-height: 1.2; overflow-wrap: normal; /* corta solo en el <wbr> tras la barra, no a mitad de palabra */
+    transition: border-color .15s var(--sisi-ease), background-color .15s var(--sisi-ease), color .15s var(--sisi-ease);
+}
+.apf-rol__ui i { flex-shrink: 0; width: 1.1rem; text-align: center; color: var(--rol-color); }
+.apf-rol input:checked + .apf-rol__ui { border-color: var(--rol-color); background: var(--rol-color); color: #fff; }
+.apf-rol input:checked + .apf-rol__ui i { color: #fff; }
+.apf-rol input:focus-visible + .apf-rol__ui { outline: 2px solid var(--rol-color); outline-offset: 2px; }
+@media (hover: hover) { .apf-rol:hover .apf-rol__ui { border-color: var(--rol-color); } }
+
+.apf__grid { display: grid; gap: .85rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 768px) {
+    .apf__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .apf__campo--full { grid-column: 1 / -1; }
+}
+.apf__campo { min-width: 0; }
+.apf__input {
+    display: block; width: 100%; min-height: var(--sisi-tactil); padding: .55rem .8rem;
+    border: 1.5px solid var(--sisi-linea); border-radius: var(--sisi-radio-sm); background: var(--sisi-superficie);
+    font-size: 1rem; /* 16px: evita el zoom automático de iOS */ color: var(--sisi-texto);
+    transition: border-color .15s var(--sisi-ease), box-shadow .15s var(--sisi-ease);
+}
+.apf__input::placeholder { color: #a69d92; }
+.apf__input:focus { outline: 0; border-color: var(--sisi-acento); box-shadow: 0 0 0 .2rem var(--sisi-acento-suave); }
+.apf__input.is-invalid { border-color: var(--sisi-peligro); }
+.apf__input--area { min-height: 5.5rem; resize: vertical; line-height: 1.5; }
+/* La ayuda "solo tu primer nombre" aparece únicamente si elige Estudiante */
+.apf__ayuda--menor { display: none; }
+.apf:has(input[name="rol_nombre"][value="Niño/Estudiante"]:checked) .apf__ayuda--menor { display: block; }
+
+/* Archivos: fila compacta + lista con peso */
+.apf__file { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.apf__drop {
+    display: flex; align-items: center; gap: .85rem; margin: 0; padding: .75rem .9rem;
+    border: 1.5px dashed var(--sisi-acento-borde); border-radius: var(--sisi-radio-sm);
+    background: var(--sisi-fondo-suave); cursor: pointer;
+    transition: border-color .15s var(--sisi-ease), background-color .15s var(--sisi-ease);
+}
+.apf__file:focus-visible + .apf__lista, .apf__archivos:focus-within .apf__drop { outline: 2px solid var(--sisi-acento); outline-offset: 2px; }
+.apf__drop.is-dragover { border-style: solid; border-color: var(--sisi-acento); background: var(--sisi-acento-suave); }
+.apf__drop.is-invalid { border-color: var(--sisi-peligro); }
+@media (hover: hover) { .apf__drop:hover { border-color: var(--sisi-acento); } }
+.apf__drop-icon {
+    flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: .7rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--sisi-superficie); color: var(--sisi-acento); font-size: 1.1rem;
+}
+.apf__drop-text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.apf__drop-title { font-size: .9rem; font-weight: 700; color: var(--sisi-texto); }
+.apf__drop-sub { font-size: .75rem; color: var(--sisi-texto-suave); }
+.apf__drop-btn {
+    flex-shrink: 0; display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0 .9rem;
+    border: 1.5px solid var(--sisi-acento-borde); border-radius: .6rem; background: var(--sisi-superficie);
+    color: var(--sisi-acento); font-size: .82rem; font-weight: 700;
+}
+@media (max-width: 399.98px) { .apf__drop-btn { display: none; } }
+
+.apf__lista { display: grid; gap: .35rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+.apf__item {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; padding: .45rem .7rem;
+    border: 1px solid var(--sisi-linea); border-radius: .6rem; font-size: .82rem;
+}
+.apf__item-icon { color: var(--sisi-acento); }
+.apf__item-nombre { flex: 1 1 8rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sisi-texto); }
+.apf__item-peso { color: var(--sisi-texto-suave); font-variant-numeric: tabular-nums; }
+.apf__item-aviso { flex-basis: 100%; color: var(--sisi-peligro); font-weight: 600; font-size: .78rem; }
+.apf__item.is-error { border-color: var(--sisi-peligro-borde); background: var(--sisi-peligro-fondo); }
+.apf__item.is-error .apf__item-icon { color: var(--sisi-peligro); }
+.apf__peso { margin: .5rem 0 0; font-size: .8rem; color: var(--sisi-texto-suave); }
+.apf__peso.is-error { color: var(--sisi-peligro); font-weight: 600; }
+
+/* Errores y progreso de subida */
+.apf__errores {
+    padding: .8rem 1rem; border: 1px solid var(--sisi-peligro-borde); border-radius: var(--sisi-radio-sm);
+    background: var(--sisi-peligro-fondo); color: var(--sisi-peligro); font-size: .88rem;
+}
+.apf__errores:focus { outline: 2px solid var(--sisi-peligro); outline-offset: 2px; }
+.apf__errores-titulo { display: flex; align-items: center; gap: .45rem; margin: 0 0 .3rem; font-weight: 700; }
+.apf__errores ul { margin: 0; padding-left: 1.25rem; }
+
+.apf__progreso { display: grid; gap: .4rem; }
+.apf__barra { height: .55rem; border-radius: 999px; background: var(--sisi-acento-suave); overflow: hidden; }
+.apf__barra span {
+    display: block; width: 0; height: 100%; border-radius: inherit; background: var(--sisi-acento);
+    transition: width .25s linear;
+}
+.apf__progreso-texto { margin: 0; font-size: .82rem; font-weight: 600; color: var(--sisi-texto); font-variant-numeric: tabular-nums; }
+
+.apf__acciones { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; }
+.apf__enviar {
+    display: inline-flex; align-items: center; justify-content: center; gap: .55rem;
+    min-height: 3rem; padding: 0 1.5rem; border: 0; border-radius: var(--sisi-radio-sm);
+    background: var(--sisi-acento); color: #fff; font-size: .95rem; font-weight: 700; cursor: pointer;
+    transition: background-color .18s var(--sisi-ease), transform .18s var(--sisi-ease);
+}
+.apf__enviar:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 3px; }
+.apf__enviar:active { transform: translateY(1px); }
+.apf__enviar:disabled { opacity: .7; cursor: progress; }
+@media (hover: hover) { .apf__enviar:hover:not(:disabled) { background: var(--sisi-acento-hover); } }
+@media (max-width: 575.98px) { .apf__enviar { width: 100%; } }
+.apf__nota { display: flex; align-items: center; gap: .4rem; margin: 0; font-size: .78rem; color: var(--sisi-texto-suave); }
+
+/* Campo trampa (honeypot): fuera de la pantalla, sin display:none (algunos robots lo detectan) */
+.aporte-trampa { position: absolute !important; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Casilla de permiso: toda la fila es tocable */
+.aporte-permiso {
+    display: flex; align-items: flex-start; gap: .7rem; padding: .75rem .9rem;
+    border: 1px solid var(--sisi-linea); border-radius: var(--sisi-radio-sm); background: var(--sisi-fondo-suave);
+}
+.aporte-permiso.is-invalid { border-color: var(--sisi-peligro); background: var(--sisi-peligro-fondo); }
+.aporte-permiso__check { flex-shrink: 0; width: 1.3rem; height: 1.3rem; margin: .1rem 0 0; accent-color: var(--sisi-acento); cursor: pointer; }
+.aporte-permiso__label { margin: 0; font-size: .86rem; color: var(--sisi-texto); cursor: pointer; overflow-wrap: anywhere; }
+.aporte-permiso__nota { display: block; margin-top: .2rem; font-size: .78rem; color: var(--sisi-texto-suave); }
+
+/* ═══ 4. Bloque de aportes de la portada (.sisi-home-ap) ═══════════════ */
+.sisi-home-ap { margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--sisi-linea); }
+.sisi-home-ap__head { margin-bottom: 1.25rem; }
+.sisi-home-ap__titulo { margin: .75rem 0 .4rem; }
+.sisi-home-ap__intro { max-width: 46rem; margin: 0; color: var(--sisi-texto-suave); }
+.sisi-home-ap__ultimos { margin-top: 2.25rem; }
+
+/* ═══ 5. Tarjeta de aporte (.hap-card) ═════════════════════════════════
+   partials.aporte-tarjeta. --hap-color = color del rol. */
+.hap-card {
+    position: relative; height: 100%; min-width: 0; display: flex; flex-direction: column;
+    border-radius: var(--sisi-radio); background: var(--sisi-superficie); box-shadow: var(--sisi-sombra);
+    overflow: hidden; transition: transform .18s var(--sisi-ease), box-shadow .18s var(--sisi-ease);
+}
+.hap-card:active { transform: translateY(-1px); }
+.hap-card:focus-within { outline: 2px solid var(--hap-color); outline-offset: 2px; }
+@media (hover: hover) {
+    .hap-card:hover { transform: translateY(-3px); box-shadow: var(--sisi-sombra-alta); }
+    .hap-card:hover .hap-card__foot { background: var(--hap-color); color: #fff; }
+    .hap-card:hover .hap-card__media img { transform: scale(1.04); }
+}
+.hap-card:focus-within .hap-card__foot { background: var(--hap-color); color: #fff; }
+.hap-card__media {
+    position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #1f1b17;
+    display: flex; align-items: center; justify-content: center;
+}
+.hap-card__media img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--sisi-ease); }
+/* PDF: la primera página se ve mejor desde arriba y sobre fondo claro */
+.hap-card__media--pdf { background: #f1ede7; }
+.hap-card__media--pdf img { object-position: top; }
+.hap-card__media-icon { display: none; font-size: 1.75rem; color: var(--hap-color); }
+.hap-card__media.is-sin-imagen {
+    aspect-ratio: auto; height: 4.5rem;
+    background: color-mix(in srgb, var(--hap-color) 9%, #fff);
+    border-bottom: 3px solid var(--hap-color);
+}
+.hap-card__media.is-sin-imagen .hap-card__media-icon { display: block; }
+.hap-card__media.is-sin-imagen .hap-card__sello, .hap-card__media.is-sin-imagen .hap-card__play { display: none; }
+.hap-card__play {
+    position: absolute; width: 2.5rem; height: 2.5rem; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: rgba(255, 255, 255, .92); color: #212529; font-size: .8rem;
+}
+.hap-card__play i { margin-left: 2px; }
+.hap-card__sello {
+    position: absolute; left: .6rem; bottom: .6rem; display: inline-flex; align-items: center; gap: .3rem;
+    padding: .2rem .55rem; border-radius: .4rem; background: #b42318; color: #fff; font-size: .7rem; font-weight: 700;
+}
+.hap-card__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .4rem; padding: .9rem 1rem .5rem; }
+.hap-card__tema {
+    display: flex; align-items: center; gap: .35rem; font-size: .72rem; font-weight: 700; color: var(--hap-color);
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.hap-card__title { margin: 0; font-size: 1rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.hap-card__link {
+    color: var(--sisi-texto); text-decoration: none;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+/* El enlace del título cubre toda la tarjeta: un solo toque abre el aporte */
+.hap-card__link::after { content: ''; position: absolute; inset: 0; z-index: 1; }
+.hap-card__link:focus-visible { outline: none; }
+.hap-card__resumen {
+    margin: 0; font-size: .82rem; color: var(--sisi-texto-suave); overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.hap-card__tipos { display: flex; flex-wrap: wrap; gap: .25rem .75rem; margin: .1rem 0 0; padding: 0; list-style: none; font-size: .75rem; color: #4a433c; }
+.hap-card__tipos i { margin-right: .3rem; color: var(--hap-color); }
+.hap-card__who { display: flex; align-items: center; gap: .55rem; min-width: 0; margin-top: auto; padding-top: .5rem; }
+.hap-card__avatar {
+    flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%; background: var(--hap-color);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: .72rem; font-weight: 700;
+}
+.hap-card__who-txt { min-width: 0; display: flex; flex-direction: column; }
+.hap-card__name { font-size: .8rem; font-weight: 600; color: var(--sisi-texto); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hap-card__meta { font-size: .7rem; color: var(--sisi-texto-suave); overflow-wrap: anywhere; }
+.hap-card__meta i { margin-right: .25rem; color: var(--hap-color); }
+.hap-card__foot {
+    display: flex; align-items: center; justify-content: center; gap: .45rem;
+    min-height: var(--sisi-tactil); margin: .5rem 1rem 1rem; border: 1.5px solid var(--hap-color); border-radius: var(--sisi-radio-sm);
+    color: var(--hap-color); font-size: .85rem; font-weight: 700;
+    transition: background-color .18s var(--sisi-ease), color .18s var(--sisi-ease);
+}
+.hap-card__foot i { font-size: .75rem; }
+
+/* ═══ 6. Aporte completo (.sisi-ap) ════════════════════════════════════
+   sisichakuna.partials.aportacion-card. --ap-color = color del rol. */
+.sisi-ap {
+    min-width: 0; padding: 1rem; border: 1px solid var(--sisi-linea); border-left: 4px solid var(--ap-color, #6c757d);
+    border-radius: .85rem; background: var(--sisi-superficie); transition: box-shadow .2s var(--sisi-ease);
+}
+@media (hover: hover) { .sisi-ap:hover { box-shadow: 0 10px 24px rgba(42, 37, 32, .08); } }
+@media (min-width: 768px) { .sisi-ap { padding: 1.25rem 1.5rem; } }
+.sisi-ap__head { display: flex; align-items: flex-start; gap: .75rem; }
+.sisi-ap__avatar {
+    flex-shrink: 0; width: 2.6rem; height: 2.6rem; border-radius: 50%; background: var(--ap-color, #6c757d);
+    display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: .9rem; font-weight: 700;
+}
+.sisi-ap__who { flex: 1 1 auto; min-width: 0; }
+.sisi-ap__who-line { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem .5rem; }
+.sisi-ap__name { margin: 0; font-size: 1rem; font-weight: 700; color: var(--sisi-texto); overflow-wrap: anywhere; }
+.sisi-ap__rol {
+    display: inline-flex; align-items: center; gap: .3rem; padding: .15rem .55rem; border: 1px solid var(--ap-color);
+    border-radius: 99px; background: var(--sisi-superficie); color: var(--ap-color); font-size: .72rem; font-weight: 600;
+}
+.sisi-ap__meta {
+    display: flex; flex-wrap: wrap; gap: .25rem .9rem; margin: .3rem 0 0; padding: 0; list-style: none;
+    font-size: .78rem; color: var(--sisi-texto-suave);
+}
+.sisi-ap__meta li { display: inline-flex; align-items: baseline; gap: .35rem; overflow-wrap: anywhere; }
+.sisi-ap__title { margin: .9rem 0 .35rem; font-size: 1.05rem; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
+.sisi-ap__detalle { margin-top: .5rem; font-size: .92rem; line-height: 1.6; color: #4a433c; overflow-wrap: anywhere; }
+.sisi-ap__detalle > :last-child { margin-bottom: 0; }
+/* Contenido del editor del panel: nada puede salirse del ancho */
+.sisi-ap__detalle img, .sisi-ap__detalle video, .sisi-ap__detalle iframe { max-width: 100% !important; height: auto !important; }
+.sisi-ap__detalle table { display: block; max-width: 100%; overflow-x: auto; }
+.sisi-ap__detalle pre { white-space: pre-wrap; }
+
+/* Acciones: abrir / compartir / eliminar (44px táctiles) */
+.sisi-ap__actions { flex-shrink: 0; display: flex; align-items: center; gap: .35rem; }
+.sisi-ap__actions form { margin: 0; }
+.sisi-ap__btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+    min-width: var(--sisi-tactil); min-height: var(--sisi-tactil); padding: 0 .7rem;
+    border: 1px solid var(--sisi-linea); border-radius: .6rem; background: var(--sisi-superficie);
+    color: var(--sisi-texto); font-size: .8rem; font-weight: 600; text-decoration: none; cursor: pointer;
+    transition: border-color .15s var(--sisi-ease), background-color .15s var(--sisi-ease), color .15s var(--sisi-ease);
+}
+.sisi-ap__btn:focus-visible { outline: 2px solid var(--ap-color, var(--sisi-acento)); outline-offset: 2px; }
+.sisi-ap__btn--peligro { color: var(--sisi-peligro); border-color: var(--sisi-peligro-borde); }
+@media (hover: hover) {
+    .sisi-ap__btn:hover { border-color: var(--sisi-acento); color: var(--sisi-acento); background: var(--sisi-acento-suave); }
+    .sisi-ap__btn--peligro:hover { border-color: var(--sisi-peligro); color: #fff; background: var(--sisi-peligro); }
+}
+@media (max-width: 575.98px) { .sisi-ap__actions .sisi-ap__lbl { display: none; } }
+
+/* Aporte enlazado (#aporte-ID): resalte breve para que no se pierda */
+.sisi-ap.is-destacado { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-color, #6c3f17) 35%, transparent), 0 10px 24px rgba(42, 37, 32, .08); }
+@media (prefers-reduced-motion: no-preference) { .sisi-ap.is-destacado { animation: sisiApPulso 1.6s ease-out 1; } }
+@keyframes sisiApPulso {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ap-color, #6c3f17) 55%, transparent); }
+    100% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ap-color, #6c3f17) 35%, transparent), 0 10px 24px rgba(42, 37, 32, .08); }
+}
+
+/* Archivos del aporte */
+.sisi-ap__files { display: grid; gap: .65rem; margin-top: 1rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 576px) { .sisi-ap__files { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 992px) { .sisi-ap__files { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.sisi-ap-file {
+    min-width: 0; display: flex; flex-direction: column; overflow: hidden;
+    border: 1px solid var(--sisi-linea); border-radius: .65rem; background: var(--sisi-superficie);
+}
+/* Audio y Word necesitan ancho para su reproductor / nombre */
+.sisi-ap-file--wide { grid-column: 1 / -1; }
+@media (min-width: 576px) { .sisi-ap-file--wide { grid-column: span 3; } }
+@media (min-width: 992px) { .sisi-ap-file--wide { grid-column: span 2; } }
+.sisi-ap-file__thumb {
+    position: relative; width: 100%; aspect-ratio: 4 / 3; padding: 0; border: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: #f1ede7; color: #a69d92; overflow: hidden; cursor: zoom-in;
+}
+.sisi-ap-file__thumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s var(--sisi-ease); }
+.sisi-ap-file__thumb:focus-visible { outline: 2px solid var(--tipo-color); outline-offset: -2px; }
+@media (hover: hover) { .sisi-ap-file__thumb:hover img { transform: scale(1.05); } }
+.sisi-ap-file__fallback { display: none; font-size: 1.75rem; color: var(--tipo-color); opacity: .6; }
+.sisi-ap-file__thumb.is-sin-imagen .sisi-ap-file__fallback { display: block; }
+.sisi-ap-file__thumb--video { aspect-ratio: 16 / 9; background: #1f1b17; cursor: pointer; }
+.sisi-ap-file__thumb--video img { object-fit: contain; opacity: .85; }
+.sisi-ap-file__thumb--doc { cursor: pointer; }
+.sisi-ap-file__thumb--doc img { object-position: top; }
+.sisi-ap-file__player { padding: .5rem; }
+.sisi-ap-file__state { display: flex; align-items: center; justify-content: center; gap: .4rem; padding: 1.25rem .5rem; font-size: .8rem; color: var(--sisi-texto-suave); }
+.sisi-ap-file__state--error { color: var(--sisi-peligro); }
+.sisi-ap-file__foot { display: flex; align-items: center; gap: .4rem; margin-top: auto; padding: .35rem .45rem .35rem .65rem; }
+.sisi-ap-file__icon { flex-shrink: 0; font-size: .8rem; color: var(--tipo-color); }
+.sisi-ap-file__name { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: #4a433c; }
+.sisi-ap-file__accion {
+    flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .5rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--tipo-color); font-size: .95rem; text-decoration: none;
+}
+.sisi-ap-file__accion:focus-visible { outline: 2px solid var(--tipo-color); outline-offset: 1px; }
+@media (hover: hover) { .sisi-ap-file__accion:hover { background: #f4f0ea; color: var(--tipo-color); } }
+
+/* Botón de play compartido (archivos del tema y aportes) */
+.sisipedia-load-category-video,
+.sisipedia-ap-video-play-btn {
+    position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 3rem; height: 3rem; border-radius: 50%; background: #fff; color: #212529;
+    display: inline-flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .25); transition: transform .18s var(--sisi-ease);
+}
+.sisipedia-load-category-video i, .sisipedia-ap-video-play-btn i { margin-left: 2px; }
+.sisi-ap-file__thumb--video .sisipedia-ap-video-play-btn { width: 2.25rem; height: 2.25rem; font-size: .7rem; }
+@media (hover: hover) {
+    .sisipedia-file-video-wrap:hover .sisipedia-load-category-video,
+    .sisipedia-ap-video-preview:hover .sisipedia-ap-video-play-btn { transform: translate(-50%, -50%) scale(1.1); }
+}
+
+/* Modal de imagen (partials.aportacion-assets) */
+.sisi-imgmodal { border: 0; border-radius: var(--sisi-radio); overflow: hidden; }
+.sisi-imgmodal__head { border: 0; padding-bottom: .5rem; }
+.sisi-imgmodal__title { display: flex; align-items: center; gap: .5rem; min-width: 0; margin: 0; font-size: 1rem; }
+.sisi-imgmodal__title i { color: #0e7490; }
+.sisi-imgmodal__title span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sisi-imgmodal__body { padding: 0; background: #1f1b17; text-align: center; }
+.sisi-imgmodal__img { max-width: 100%; max-height: 80vh; }
+
+/* ═══ 7. Página de un aporte (.sisi-apv) ═══════════════════════════════ */
+.sisi-apv { padding-bottom: 3rem; }
+.sisi-apv__layout { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+@media (min-width: 992px) {
+    .sisi-apv__layout { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1.5rem; }
+    .sisi-apv__aside { position: sticky; top: 5.5rem; }
+}
+.sisi-apv__main { min-width: 0; }
+/* En su propia página el aporte es el protagonista */
+.sisi-apv .sisi-ap { box-shadow: var(--sisi-sombra); }
+.sisi-apv .sisi-ap__detalle { font-size: 1rem; }
+.sisi-apv__tema {
+    display: flex; align-items: baseline; gap: .5rem; margin: 0;
+    font-size: 1.05rem; font-weight: 700; color: var(--sisi-texto); overflow-wrap: anywhere;
+}
+.sisi-apv__tema > i { color: var(--sisi-acento); }
+.sisi-apv__reportar { margin-top: .75rem; text-align: center; }
+.sisi-apv__mas { margin-top: 2.5rem; }
+.sisi-apv__mas .sisi-titulo-seccion { margin-bottom: 1rem; }
+.sisi-apv__todos { margin-top: 1rem; }
+/* "Compartir enlace" del aviso de publicado siempre con texto (en celular las demás lo ocultan) */
+.sisi-aviso .sisi-ap__lbl { display: inline; }
+
+/* ═══ 8. Listado público de aportes (.sisi-apl) ════════════════════════ */
+.sisi-apl { padding-bottom: 3rem; }
+.sisi-apl__filtros {
+    display: grid; gap: .9rem; grid-template-columns: minmax(0, 1fr); /* sin esto los chips (nowrap) ensanchan la caja */ margin-bottom: 1.25rem; padding: 1rem;
+    border-radius: var(--sisi-radio); background: var(--sisi-superficie); box-shadow: var(--sisi-sombra);
+}
+@media (min-width: 768px) { .sisi-apl__filtros { padding: 1.25rem 1.5rem; } }
+.sisi-apl__grupo { display: grid; gap: .4rem; min-width: 0; }
+.sisi-apl__grupo-label { font-size: .8rem; font-weight: 700; color: #4a433c; }
+/* Chips: en celular se desplazan en horizontal en vez de ocupar varias filas */
+.sisi-apl__chips {
+    display: flex; gap: .5rem; margin: 0 -1rem; padding: 0 1rem .15rem;
+    overflow-x: auto; scrollbar-width: none;
+}
+.sisi-apl__chips::-webkit-scrollbar { display: none; }
+@media (min-width: 768px) { .sisi-apl__chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; } }
+.sisi-apl__chip {
+    --chip-color: var(--sisi-acento);
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem;
+    min-height: var(--sisi-tactil); padding: 0 1rem; border: 1.5px solid var(--sisi-linea); border-radius: 99px;
+    background: var(--sisi-superficie); color: var(--sisi-texto); font-size: .875rem; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+    transition: background-color .15s var(--sisi-ease), border-color .15s var(--sisi-ease), color .15s var(--sisi-ease);
+}
+.sisi-apl__chip i { color: var(--chip-color); }
+.sisi-apl__chip:focus-visible { outline: 2px solid var(--chip-color); outline-offset: 2px; }
+.sisi-apl__chip.is-active { background: var(--chip-color); border-color: var(--chip-color); color: #fff; }
+.sisi-apl__chip.is-active i { color: #fff; }
+@media (hover: hover) { .sisi-apl__chip:hover { border-color: var(--chip-color); color: var(--sisi-texto); } }
+.sisi-apl__resumen { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: 1rem; }
+.sisi-apl__conteo { margin: 0; color: var(--sisi-texto-suave); }
+.sisi-apl__vacio { padding: 3rem 1rem; border-radius: var(--sisi-radio); background: var(--sisi-superficie); text-align: center; color: var(--sisi-texto-suave); }
+.sisi-apl__vacio > i { display: block; margin-bottom: .75rem; font-size: 2rem; opacity: .4; }
+.sisi-apl__vacio-titulo { margin: 0; font-weight: 700; color: var(--sisi-texto); }
+.sisi-apl__vacio .sisi-btn { margin-top: 1rem; }
+
+/* ═══ 9. Páginas existentes ═════════════════════════════════════════════
+   Movido tal cual desde los <style> de cada vista (2026-11-18). */
+
+/* ════════════════════════════════════════════════════════════════════
+   Página de un tema (sisichakuna.detalle)
+   ════════════════════════════════════════════════════════════════════ */
+/* ── Base ─────────────────────────────────────────────── */
+.sisi-reg { --sisi-radius: 1rem; --sisi-line: var(--sisi-linea); --sisi-accent: var(--sisi-acento); padding-bottom: 3rem; }
+.sisi-card {
+    background: #fff; border-radius: var(--sisi-radius);
+    box-shadow: 0 1px 2px rgba(16,24,40,.05), 0 4px 16px rgba(16,24,40,.06);
+    padding: 1rem;
+}
+.sisi-card--flush { padding: 0; overflow: hidden; }
+@media (min-width: 768px) { .sisi-card { padding: 1.25rem 1.5rem; } .sisi-card--flush { padding: 0; } }
+.sisi-gap { margin-top: 1rem; }
+@media (min-width: 768px) { .sisi-gap { margin-top: 1.25rem; } }
+.sisi-section-title {
+    display: flex; align-items: center; gap: .5rem;
+    font-size: 1.05rem; font-weight: 700; color: #212529; margin-bottom: .35rem;
+}
+/* Texto de ayuda: frases cortas que dicen qué hacer */
+.sisi-help { font-size: .875rem; color: #6c757d; margin-bottom: .85rem; }
+.sisi-section-title > i { color: var(--sisi-accent); }
+.sisi-count {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.6rem; height: 1.6rem; padding: 0 .45rem; border-radius: 99px;
+    background: var(--sisi-acento-suave); color: var(--sisi-accent); font-size: .75rem; font-weight: 700;
+}
+.sisi-empty { text-align: center; color: #6c757d; padding: 2rem 1rem; }
+.sisi-empty > i { display: block; font-size: 1.75rem; opacity: .4; margin-bottom: .5rem; }
+.sisi-empty--sm { padding: 1.5rem 1rem; margin: 0; font-size: .875rem; }
+
+/* ── Migas ────────────────────────────────────────────── */
+.sisi-reg__crumbs {
+    margin: 1.25rem 0 1rem; background: #fff; border-radius: .75rem;
+    box-shadow: 0 1px 2px rgba(16,24,40,.06); padding: .55rem 1rem;
+    overflow-x: auto; scrollbar-width: none;
+}
+.sisi-reg__crumbs::-webkit-scrollbar { display: none; }
+.sisi-reg__crumbs .breadcrumb { flex-wrap: nowrap; white-space: nowrap; font-size: .875rem; }
+.sisi-reg__crumbs .breadcrumb-item { flex-shrink: 0; }
+.sisi-reg__crumbs a { text-decoration: none; }
+@media (min-width: 768px) { .sisi-reg__crumbs { margin-top: 2rem; } }
+
+/* ── Cabecera del registro ────────────────────────────── */
+.sisi-reg__lineage {
+    display: flex; flex-wrap: wrap; align-items: center; gap: .35rem;
+    font-size: .8rem; color: #6c757d; margin-bottom: .35rem;
+}
+.sisi-reg__lineage > i { color: var(--sisi-accent); margin-right: .15rem; }
+.sisi-reg__lineage a { color: inherit; font-weight: 600; text-decoration: none; }
+.sisi-reg__lineage a:hover { color: var(--sisi-accent); text-decoration: underline; }
+/* Título + contadores en una línea; si no caben, los contadores bajan solos */
+.sisi-reg__titlerow { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem 1rem; }
+.sisi-reg__title {
+    flex: 1 1 auto; min-width: 0;
+    font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.9rem); font-weight: 800;
+    line-height: 1.2; margin: 0; overflow-wrap: anywhere;
+}
+.sisi-reg__desc { color: #495057; margin: .5rem 0 0; overflow-wrap: anywhere; }
+.sisi-reg__facts {
+    list-style: none; padding: 0; margin: 1rem 0 0; display: flex; flex-wrap: wrap; gap: .5rem;
+}
+.sisi-reg__facts li {
+    display: inline-flex; align-items: center; gap: .4rem; font-size: .8rem;
+    padding: .3rem .7rem; border-radius: 99px; background: #f1f3f5; color: #495057;
+}
+/* Enlaces a las secciones: texto con ícono, sin píldora (sutiles, pero con área táctil de ~38px) */
+.sisi-reg__jump { display: flex; flex-wrap: wrap; gap: 0 1.1rem; margin: .35rem 0 -.4rem; }
+.sisi-reg__jump a {
+    display: inline-flex; align-items: center; gap: .4rem; min-height: 2.4rem;
+    font-size: .85rem; font-weight: 600; color: var(--sisi-accent); text-decoration: none;
+    text-underline-offset: 3px;
+}
+.sisi-reg__jump a > i { font-size: .8rem; opacity: .85; }
+.sisi-reg__jump a:hover, .sisi-reg__jump a:focus-visible { text-decoration: underline; }
+
+/* Contadores: dato secundario a la derecha del título (debajo en celular) */
+.sisi-reg__stats { display: flex; flex-wrap: wrap; gap: .1rem .9rem; margin: 0; font-size: .8rem; color: #6c757d; white-space: nowrap; }
+.sisi-reg__stats span { display: inline-flex; align-items: center; gap: .35rem; }
+.sisi-reg__stats i { font-size: .75rem; }
+@media (max-width: 575.98px) { .sisi-reg__stats { flex-basis: 100%; } }
+
+/* ── Materiales: lista compacta ───────────────────────── */
+.sisi-files__tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .75rem; }
+.sisi-files__filters { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.sisi-files__filters::-webkit-scrollbar { display: none; }
+.sisi-files__filters button {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: .35rem; min-height: 2.25rem;
+    padding: .3rem .8rem; border-radius: 99px; border: 1px solid var(--sisi-line);
+    background: #fff; color: #495057; font-size: .825rem; font-weight: 600;
+}
+.sisi-files__filters button span { color: #868e96; font-weight: 700; }
+.sisi-files__filters button.is-active { background: var(--sisi-acento); border-color: var(--sisi-acento); color: #fff; }
+.sisi-files__filters button.is-active i, .sisi-files__filters button.is-active span { color: #fff !important; }
+.sisi-files__search {
+    flex: 1 1 12rem; display: flex; align-items: center; gap: .5rem; min-height: 2.25rem; margin: 0;
+    padding: 0 .75rem; border: 1px solid var(--sisi-line); border-radius: 99px; color: #868e96;
+}
+.sisi-files__search:focus-within { border-color: var(--sisi-acento); box-shadow: 0 0 0 .2rem var(--sisi-acento-suave); }
+.sisi-files__search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font-size: .875rem; }
+.sisi-files { list-style: none; margin: 0; padding: 0; border: 1px solid var(--sisi-line); border-radius: .75rem; overflow: hidden; }
+.sisi-file + .sisi-file { border-top: 1px solid var(--sisi-line); }
+.sisi-file[hidden] { display: none; }
+.sisi-file__row { display: flex; align-items: center; gap: .65rem; padding: .5rem .65rem; }
+.sisi-file:hover .sisi-file__row { background: #f8f9fa; }
+.sisi-file__icon {
+    position: relative; flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .55rem; overflow: hidden;
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.sisi-file__icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sisi-file__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sisi-file__name {
+    font-size: .85rem; font-weight: 600; color: #212529; line-height: 1.3; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sisi-file__type { font-size: .7rem; color: #868e96; }
+.sisi-file__actions { display: flex; gap: .35rem; flex-shrink: 0; }
+.sisi-file__actions .btn { min-height: 2.25rem; min-width: 2.25rem; display: inline-flex; align-items: center; justify-content: center; gap: .35rem; }
+/* En pantallas muy angostas el botón principal queda solo con ícono; la ayuda de arriba lo explica */
+@media (max-width: 359.98px) { .sisi-file__lbl { display: none; } }
+.sisi-file__player { padding: 0 .65rem .6rem; background: #f8f9fa; }
+.sisi-file__player[hidden] { display: none; }
+.sisi-files__none { text-align: center; color: #868e96; font-size: .875rem; padding: 1rem 0 0; margin: 0; }
+.sisi-files__more { margin-top: .65rem; font-weight: 600; border: 1px solid var(--sisi-line); }
+.sisi-files__more[hidden] { display: none; }
+
+/* ── Sub-registros ────────────────────────────────────── */
+@media (min-width: 992px) { .sisi-reg__aside { position: sticky; top: 5.5rem; } }
+.sisi-subs__head {
+    display: flex; align-items: center; justify-content: space-between; gap: .5rem;
+    padding: 1rem 1.25rem; border-bottom: 1px solid var(--sisi-line);
+}
+.sisi-subs { list-style: none; margin: 0; padding: .5rem; max-height: 60vh; overflow-y: auto; }
+@media (max-width: 991.98px) { .sisi-subs { max-height: none; } }
+.sisipedia-child-card {
+    display: flex; align-items: center; gap: .75rem; padding: .65rem .75rem;
+    border-radius: .65rem; color: inherit; text-decoration: none;
+    transition: background-color .15s ease;
+}
+.sisipedia-child-card:hover, .sisipedia-child-card:focus-visible { background: #f1f5ff; }
+.sisipedia-child-card:hover .sisi-subs__chev { transform: translateX(3px); color: var(--sisi-accent); }
+.sisi-subs__icon {
+    flex-shrink: 0; width: 2.25rem; height: 2.25rem; border-radius: .6rem;
+    background: var(--sisi-acento-suave); color: var(--sisi-accent);
+    display: inline-flex; align-items: center; justify-content: center;
+}
+.sisi-subs__name { display: block; font-weight: 600; font-size: .9rem; color: #212529; overflow-wrap: anywhere; }
+.sisi-subs__desc { display: block; font-size: .75rem; color: #868e96; overflow-wrap: anywhere; }
+.sisi-subs__tags { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem; margin-top: .3rem; font-size: .75rem; }
+.sisi-subs__ap { display: inline-flex; align-items: center; gap: .25rem; color: #6c757d; font-weight: 600; }
+.sisi-subs__chev { flex-shrink: 0; font-size: .7rem; color: #adb5bd; transition: transform .15s ease, color .15s ease; }
+.sisi-subs__up {
+    display: block; padding: .8rem 1.25rem; border-top: 1px solid var(--sisi-line);
+    font-size: .85rem; font-weight: 600; text-decoration: none; overflow-wrap: anywhere;
+}
+
+/* ── Aportaciones (encabezado y lista; el formulario es .apf) ── */
+.sisi-ap-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
+.sisi-ap-head .sisi-section-title { margin: 0; }
+.sisi-ap-list { margin-top: 1.25rem; display: grid; gap: 1rem; }
+
+/* ════════════════════════════════════════════════════════════════════
+   Árbol de temas y galería por formato (sisichakuna.show)
+   ════════════════════════════════════════════════════════════════════ */
+/* ── Tabs de tipo ─────────────────────────────────────────── */
+.sisipedia-tipo-nav { padding: .5rem 0 .25rem; }
+.sisipedia-tipo-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: .45rem 1rem;
+    border-radius: 2rem;
+    font-size: .84rem;
+    font-weight: 500;
+    text-decoration: none !important;
+    color: #495057;
+    background: #fff;
+    border: 1.5px solid #dee2e6;
+    transition: border-color .18s, color .18s, background .18s, box-shadow .18s;
+    white-space: nowrap;
+    cursor: pointer;
+}
+.sisipedia-tipo-pill:hover {
+    color: #212529;
+    border-color: #adb5bd;
+    background: #f8f9fa;
+    text-decoration: none;
+}
+.sisipedia-tipo-pill--active              { color: #fff !important; background: #1a6e3c; border-color: #1a6e3c; box-shadow: 0 3px 10px rgba(26,110,60,.28); }
+.sisipedia-tipo-pill--imagen.sisipedia-tipo-pill--active { background: #0dcaf0; border-color: #0dcaf0; box-shadow: 0 3px 10px rgba(13,202,240,.28); }
+.sisipedia-tipo-pill--audio.sisipedia-tipo-pill--active  { background: #198754; border-color: #198754; box-shadow: 0 3px 10px rgba(25,135,84,.28);  }
+.sisipedia-tipo-pill--video.sisipedia-tipo-pill--active  { color: #212529 !important; background: #ffc107; border-color: #ffc107; box-shadow: 0 3px 10px rgba(255,193,7,.28); }
+.sisipedia-tipo-pill--pdf.sisipedia-tipo-pill--active    { background: #dc3545; border-color: #dc3545; box-shadow: 0 3px 10px rgba(220,53,69,.28);  }
+.sisipedia-tipo-badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 1.5em; height: 1.5em; padding: 0 .3em;
+    border-radius: 1em; font-size: .72em; font-weight: 700;
+    line-height: 1; margin-left: .35rem;
+    background: rgba(0,0,0,.12); color: inherit;
+}
+.sisipedia-tipo-pill--active .sisipedia-tipo-badge { background: rgba(255,255,255,.28); color: #fff; }
+.sisipedia-tipo-pill--video.sisipedia-tipo-pill--active .sisipedia-tipo-badge { background: rgba(0,0,0,.16); color: #212529; }
+.sisipedia-tipo-pill:not(.sisipedia-tipo-pill--active) .sisipedia-tipo-badge { background: #e9ecef; color: #495057; }
+
+/* ── Fix: evita que nombres largos rompan el layout de la tarjeta ──
+   (Bootstrap .card es flex-column; sin min-width:0 los hijos no se
+   encogen y el contenido fuerza el ancho de la columna). ────────── */
+.media-item,
+.sisipedia-audio-card,
+.sisipedia-video-card,
+.sisipedia-image-card,
+.sisipedia-pdf-card,
+.sisipedia-audio-card .card-body,
+.sisipedia-video-card .card-body,
+.sisipedia-image-card .card-body,
+.sisipedia-pdf-card .card-body {
+    min-width: 0;
+}
+
+/* ── Breadcrumb de jerarquía dentro de cada tarjeta ──────── */
+.sisipedia-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .2rem;
+    font-size: .68rem;
+    line-height: 1.35;
+    color: #868e96;
+    overflow: hidden;
+    max-height: 2.7em;
+}
+.sisipedia-breadcrumb-item {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+.sisipedia-breadcrumb-sep {
+    font-size: .55rem;
+    opacity: .55;
+    flex-shrink: 0;
+}
+.sisipedia-breadcrumb-sep:last-child { display: none; }
+
+/* ── Audio cards ─────────────────────────────────────────── */
+.sisipedia-audio-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, #198754, #20c997);
+}
+
+/* ── PDF cards ────────────────────────────────────────────── */
+.sisipedia-pdf-stripe {
+    height: 4px;
+    background: linear-gradient(90deg, #dc3545, #f1707a);
+}
+
+/* ── Video cards ─────────────────────────────────────────── */
+.sisipedia-video-play-btn {
+    transition: transform .18s, box-shadow .18s;
+    border: none;
+}
+.sisipedia-video-thumb-wrap:hover .sisipedia-video-play-btn {
+    transform: translate(-50%, -50%) scale(1.12) !important;
+    box-shadow: 0 6px 20px rgba(0,0,0,.3) !important;
+}
+
+/* ── Registro section dentro de cards ────────────────────── */
+.sisipedia-reg-section { border-left: 3px solid #dee2e6; }
+.sisipedia-reg-link { transition: color .15s; }
+.sisipedia-reg-link:hover { color: var(--sisi-acento) !important; }
+
+/* ── Image cards ──────────────────────────────────────────── */
+.sisipedia-image-thumb-wrap { border-radius: .5rem .5rem 0 0; overflow: hidden; }
+.sisipedia-image-thumb-wrap .sisipedia-open-preview-modal {
+    transition: transform .18s, opacity .18s, box-shadow .18s;
+    border: none;
+    opacity: 0 !important;
+}
+.sisipedia-image-thumb-wrap:hover .sisipedia-open-preview-modal {
+    opacity: .92 !important;
+    transform: translate(-50%, -50%) scale(1.08);
+    box-shadow: 0 6px 20px rgba(0,0,0,.25) !important;
+}
+.sisipedia-image-card:hover .sisipedia-image-thumb-wrap img {
+    transform: scale(1.05);
+}
+.sisipedia-image-thumb-wrap img {
+    transition: transform .3s ease;
+}
+
+/* ── Pagination en galería (mejorada) ────────────────────── */
+.sisipedia-pagination .pagination {
+    flex-wrap: wrap;
+    gap: .2rem;
+    margin-bottom: 0;
+}
+.sisipedia-pagination .page-link {
+    border-radius: .45rem !important;
+    padding: .35rem .7rem;
+    font-size: .84rem;
+    border: 1px solid #dee2e6;
+    color: #495057;
+    transition: all .15s ease;
+}
+.sisipedia-pagination .page-link:hover {
+    background: #f0f0f0;
+    border-color: #ced4da;
+    color: #212529;
+}
+.sisipedia-pagination .page-item.active .page-link {
+    background: #1a6e3c;
+    border-color: #1a6e3c;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(26,110,60,.25);
+}
+.sisipedia-pagination .page-item.disabled .page-link {
+    opacity: .5;
+    pointer-events: none;
+}
+.sisipedia-pagination .page-item:not(.active):not(.disabled) .page-link:active {
+    transform: scale(.95);
+}
+
+/* ── Responsive: paginación compacta en móvil ───────────── */
+@media (max-width: 575.98px) {
+    .sisipedia-pagination .page-link {
+        padding: .25rem .55rem;
+        font-size: .78rem;
+    }
+    .sisipedia-pagination .page-item:not(.active):not(.disabled) .page-link {
+        background: #fff;
+    }
+}
+
+/* ════════════════════════════════════════════════════════════════════
+   Búsqueda de Sisipedia (sisichakuna.buscar)
+   ════════════════════════════════════════════════════════════════════ */
+/* Tokens: el café de Sisipedia/Radio y una tinta neutra; cada fila recibe --area. */
+.sisi-sr, .sisi-sr-hero {
+    --sr-accent: var(--project-accent, #6c3f17);
+    --sr-ink: #2b2420;
+    --sr-muted: #6b625a;
+    --sr-line: #e7e1da;
+}
+
+/* ── Cabecera baja ─────────────────────────────────────── */
+.lib-hero.sisi-sr-hero { min-height: calc(160px + var(--puklla-nav-h)); }
+.sisi-sr-hero__content {
+    position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; text-align: center; color: #fff;
+    padding: calc(var(--puklla-nav-h) + .5rem) 1rem 1.25rem;
+}
+.sisi-sr-hero__title {
+    font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-weight: 700; margin: 0 0 .75rem;
+    text-shadow: 0 1px 3px rgba(0,0,0,.45);
+}
+.sisi-sr-hero__form { width: 100%; max-width: 640px; margin: 0 auto; }
+.sisi-sr-hero__form .form-control { font-size: 1rem; } /* 16px: evita el zoom de iOS */
+@media (max-width: 575.98px) {
+    /* En celular la cabecera solo sostiene el buscador: los resultados deben verse sin bajar */
+    /* height: auto anula el alto fijo de .lib-hero en celular (estilos.css) */
+    .lib-hero.sisi-sr-hero { height: auto; min-height: calc(118px + var(--puklla-nav-h)); }
+    .sisi-sr-hero__title { font-size: 1.05rem; margin-bottom: .5rem; }
+}
+
+/* ── Contenido ─────────────────────────────────────────── */
+.sisi-sr { max-width: 880px; padding-top: 1.25rem; padding-bottom: 3rem; color: var(--sr-ink); }
+.sisi-sr-count { font-size: 1rem; margin: 0 0 .75rem; overflow-wrap: anywhere; }
+.sisi-sr-count__area { color: var(--area); font-weight: 700; }
+
+/* Pestañas (tipo de resultado) */
+.sisi-sr-tabs { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .25rem; margin-bottom: .6rem; }
+.sisi-sr-tabs::-webkit-scrollbar { display: none; }
+.sisi-sr-tabs > a {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem;
+    padding: .45rem 1rem; border-radius: 99px; font-size: .95rem; font-weight: 600; text-decoration: none;
+    background: #fff; color: var(--sr-ink); border: 1px solid var(--sr-line);
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.sisi-sr-tabs > a > span { font-size: .78rem; padding: .05rem .5rem; border-radius: 99px; background: #f3efea; }
+.sisi-sr-tabs > a.is-active { background: var(--sr-accent); border-color: var(--sr-accent); color: #fff; }
+.sisi-sr-tabs > a.is-active > span { background: rgba(255,255,255,.22); color: #fff; }
+
+/* Áreas del saber: chips con el color de cada área */
+.sisi-sr-areas {
+    display: flex; align-items: center; gap: .35rem; overflow-x: auto; scrollbar-width: none;
+    padding: .15rem 0 .35rem; margin-bottom: .9rem;
+    -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent);
+}
+.sisi-sr-areas::-webkit-scrollbar { display: none; }
+/* Con espacio de sobra, los chips bajan de línea en vez de esconderse tras el difuminado */
+@media (min-width: 768px) {
+    .sisi-sr-areas { flex-wrap: wrap; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+}
+.sisi-sr-areas__label { flex-shrink: 0; font-size: .85rem; color: var(--sr-muted); margin-right: .15rem; }
+.sisi-sr-areas > a {
+    --area: var(--sr-ink);
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem; min-height: 2.5rem;
+    padding: .3rem .8rem; border-radius: 99px; font-size: .85rem; font-weight: 600; text-decoration: none;
+    color: var(--sr-ink); background: #fff; border: 1px solid var(--sr-line);
+    transition: border-color .15s ease, background-color .15s ease, color .15s ease;
+}
+.sisi-sr-areas > a > i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--area); }
+.sisi-sr-areas > a > span { font-size: .75rem; color: var(--sr-muted); font-weight: 600; }
+.sisi-sr-areas > a.is-active { background: var(--area); border-color: var(--area); color: #fff; }
+.sisi-sr-areas > a.is-active > i { background: #fff; }
+.sisi-sr-areas > a.is-active > span { color: rgba(255,255,255,.85); }
+
+.sisi-sr-help { font-size: .9rem; color: var(--sr-muted); margin: 0 0 .75rem; }
+
+/* Lista: cada fila lleva el hilo de color de su área a la izquierda */
+.sisi-sr-list { list-style: none; margin: 0; padding: 0; background: #fff; border-radius: 1rem; overflow: hidden; border: 1px solid var(--sr-line); }
+.sisi-sr-row { --area: #9b9189; position: relative; }
+.sisi-sr-row::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--area); }
+.sisi-sr-row + .sisi-sr-row { border-top: 1px solid var(--sr-line); }
+
+.sisi-sr-item {
+    display: flex; align-items: center; gap: .85rem; padding: .9rem 1rem .9rem 1.25rem;
+    color: inherit; text-decoration: none; transition: background-color .15s ease;
+}
+a.sisi-sr-item:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: -2px; }
+@media (hover: hover) {
+    a.sisi-sr-item:hover { background: color-mix(in srgb, var(--area) 7%, #fff); color: inherit; }
+    a.sisi-sr-item:hover .sisi-sr-item__go { color: var(--area); }
+    a.sisi-sr-item:hover .sisi-sr-item__go i { transform: translateX(3px); }
+}
+a.sisi-sr-item:active { background: color-mix(in srgb, var(--area) 12%, #fff); }
+
+.sisi-sr-item__icon {
+    flex-shrink: 0; width: 2.5rem; height: 2.5rem; border-radius: .7rem; display: inline-flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--area) 12%, #fff); color: var(--area);
+}
+.sisi-sr-item__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: .2rem; }
+.sisi-sr-item__title { font-weight: 700; font-size: 1.05rem; line-height: 1.3; overflow-wrap: anywhere; }
+.sisi-sr-item__where { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .5rem; font-size: .85rem; color: var(--sr-muted); min-width: 0; }
+.sisi-sr-area { color: var(--area); font-weight: 700; }
+.sisi-sr-item__format { font-weight: 700; color: var(--sr-ink); }
+.sisi-sr-item__path { overflow-wrap: anywhere; min-width: 0; }
+.sisi-sr-item__path--link { color: var(--sr-muted); text-decoration: underline; text-decoration-color: var(--sr-line); text-underline-offset: 3px; }
+.sisi-sr-item__path--link:hover { color: var(--area); text-decoration-color: currentColor; }
+.sisi-sr-item__who { font-size: .85rem; color: var(--sr-ink); overflow-wrap: anywhere; }
+.sisi-sr-item__snippet { font-size: .88rem; color: var(--sr-muted); overflow-wrap: anywhere; }
+.sisi-sr-item__tags { display: flex; flex-wrap: wrap; gap: .2rem .9rem; font-size: .8rem; color: var(--sr-muted); margin-top: .1rem; }
+.sisi-sr-item__tags i { margin-right: .3rem; }
+.sisi-sr-item__go {
+    flex-shrink: 0; display: inline-flex; align-items: center; gap: .4rem;
+    font-size: .85rem; font-weight: 600; color: var(--sr-muted); transition: color .15s ease;
+}
+.sisi-sr-item__go i { font-size: .75rem; transition: transform .15s ease; }
+
+/* Botones propios (sin los colores sueltos de Bootstrap) */
+.sisi-sr-item__actions { display: flex; gap: .4rem; flex-shrink: 0; }
+.sisi-sr-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+    min-height: 2.75rem; min-width: 2.75rem; padding: .4rem .9rem; border-radius: .7rem;
+    font-size: .9rem; font-weight: 600; text-decoration: none; cursor: pointer;
+    background: #fff; color: var(--sr-accent); border: 1.5px solid var(--sr-accent);
+    transition: background-color .15s ease, color .15s ease, transform .15s ease;
+}
+.sisi-sr-btn--solid { background: var(--sr-accent); color: #fff; }
+.sisi-sr-btn:focus-visible { outline: 2px solid var(--sr-accent); outline-offset: 2px; }
+@media (hover: hover) {
+    .sisi-sr-btn:hover { background: var(--sr-accent); color: #fff; transform: translateY(-1px); }
+    .sisi-sr-btn--solid:hover { background: color-mix(in srgb, var(--sr-accent) 82%, #000); }
+}
+.sisi-sr-btn:active, .sisi-sr-btn.is-on { background: var(--sr-accent); color: #fff; transform: none; }
+.sisi-sr-btn.is-disabled { opacity: .45; pointer-events: none; }
+
+.sisi-sr-player { padding: 0 1rem .8rem 1.25rem; background: #faf8f5; }
+.sisi-sr-player[hidden] { display: none; }
+.sisi-sr-list mark { background: #fbe7a1; color: inherit; padding: 0 .1rem; border-radius: .2rem; }
+
+.sisi-sr-pages { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-top: 1rem; }
+.sisi-sr-pages__info { font-size: .9rem; color: var(--sr-muted); text-align: center; }
+
+@media (max-width: 575.98px) {
+    .sisi-sr-item { padding: .85rem .85rem .85rem 1.1rem; gap: .65rem; }
+    .sisi-sr-item__go > span { display: none; } /* en celular basta la flecha: la fila entera se toca */
+    .sisi-sr-item--static { flex-wrap: wrap; }
+    .sisi-sr-item--static .sisi-sr-item__body { flex-basis: calc(100% - 3.25rem); }
+    .sisi-sr-item--static .sisi-sr-item__actions { margin-left: 3.15rem; }
+}
+
+/* ── Sin resultados / sin término ──────────────────────── */
+.sisi-sr-empty { background: #fff; border-radius: 1rem; padding: 2rem 1.25rem; text-align: center; border: 1px solid var(--sr-line); }
+.sisi-sr-empty--inline { padding: 1.5rem 1rem; }
+.sisi-sr-empty > i { font-size: 2.25rem; color: #b7aca2; margin-bottom: .75rem; }
+.sisi-sr-empty > p { color: var(--sr-muted); }
+.sisi-sr-tips { list-style: none; padding: 0; margin: 0 auto 1.25rem; max-width: 520px; font-size: .95rem; }
+.sisi-sr-tips li { padding: .25rem 0; }
+.sisi-sr-explore__label { font-size: .95rem; font-weight: 700; color: var(--sr-ink); margin: 1.25rem 0 .6rem; }
+.sisi-sr-explore__formats, .sisi-sr-explore__temas { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
+.sisi-sr-explore__formats a, .sisi-sr-explore__temas a {
+    --area: var(--sr-accent);
+    display: inline-flex; align-items: center; gap: .45rem; min-height: 2.75rem; padding: .4rem .95rem;
+    border-radius: 99px; border: 1px solid var(--sr-line); background: #fff; color: var(--sr-ink);
+    font-size: .9rem; font-weight: 600; text-decoration: none; transition: border-color .15s ease, color .15s ease;
+}
+.sisi-sr-explore__formats a i, .sisi-sr-explore__temas a i { color: var(--area); }
+.sisi-sr-explore__temas a i { width: .6rem; height: .6rem; border-radius: 50%; background: var(--area); }
+.sisi-sr-explore__formats a:hover, .sisi-sr-explore__temas a:hover { border-color: var(--area); color: var(--area); }
+
+/* ════════════════════════════════════════════════════════════════════
+   Sugerencias del buscador (sisichakuna.partials.buscar-sugerencias)
+   ════════════════════════════════════════════════════════════════════ */
+.sisi-suggest-host { position: relative; }
+.sisi-suggest {
+    position: absolute; left: 0; right: 0; top: calc(100% + 6px); z-index: 1050;
+    background: #fff; border-radius: .85rem; overflow: hidden; text-align: left;
+    box-shadow: 0 12px 32px rgba(16,24,40,.22); max-height: min(70vh, 420px); overflow-y: auto;
+}
+.sisi-suggest[hidden] { display: none; }
+.sisi-suggest__group { padding: .55rem .9rem .25rem; font-size: .68rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #868e96; }
+.sisi-suggest__opt {
+    display: flex; align-items: center; gap: .65rem; padding: .55rem .9rem; color: #212529; text-decoration: none; cursor: pointer;
+}
+.sisi-suggest__opt:hover, .sisi-suggest__opt.is-active { background: #f1f5ff; color: #212529; }
+.sisi-suggest__opt i { flex-shrink: 0; width: 1.1rem; text-align: center; }
+.sisi-suggest__txt { min-width: 0; display: flex; flex-direction: column; }
+.sisi-suggest__name { font-weight: 600; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sisi-suggest__path { font-size: .72rem; color: #868e96; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sisi-suggest__all { display: block; padding: .65rem .9rem; border-top: 1px solid #e9ecef; font-weight: 600; font-size: .85rem; color: var(--sisi-acento); cursor: pointer; }
+.sisi-suggest__all:hover, .sisi-suggest__all.is-active { background: #f1f5ff; }
+.sisi-suggest mark { background: #fff3bf; color: inherit; padding: 0; }
+
+/* ════════════════════════════════════════════════════════════════════
+   Últimas publicaciones por formato en la portada (partials.home-latest-archivos)
+   El color de cada formato sale de data-tipo (sección 1). Base: estilos.css (.sisipedia-latest-card)
+   ════════════════════════════════════════════════════════════════════ */
+.sisipedia-latest-img { width: 100%; height: 100%; object-fit: cover; }
+.sisipedia-latest-img--contain { object-fit: contain; }
+.sisipedia-latest-franja { height: 4px; background: var(--tipo-color); }
+.sisipedia-latest-icono {
+    flex-shrink: 0; width: 2rem; height: 2rem; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: color-mix(in srgb, var(--tipo-color) 12%, #fff); color: var(--tipo-color); font-size: .8rem;
+}
+.sisipedia-latest-nombre { min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .85rem; font-weight: 600; color: var(--sisi-texto); }
+.sisipedia-latest-ruta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .68rem; color: var(--sisi-texto-suave); }
+.sisipedia-latest-tema {
+    display: block; margin-bottom: .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-size: .78rem; font-weight: 600; color: var(--sisi-texto); text-decoration: none;
+}
+.sisipedia-latest-tema i { margin-right: .25rem; color: var(--sisi-texto-suave); }
+.sisipedia-latest-aportante { margin-bottom: .5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: var(--sisi-texto-suave); }
+
+/* Vista previa de PDF/imagen en modal (partials.home-preview-modal) */
+.sisi-preview-iframe { display: block; width: 100%; min-height: 70vh; border: 0; }
+
+/* ── Tarjeta compacta (portada: partials.home-ultimos-aportes) ──────────
+   Imagen más baja, sin resumen y sin el botón grande de abajo: toda la tarjeta
+   ya es un enlace (el título la cubre con ::after), así que "Ver aporte" pasa a
+   ser una línea de texto. Ocupa ~40 % menos de alto que la tarjeta normal. */
+.hap-card--compacta .hap-card__media { aspect-ratio: 2 / 1; }
+.hap-card--compacta .hap-card__media.is-sin-imagen { height: 2.5rem; border-bottom-width: 2px; }
+.hap-card--compacta .hap-card__media-icon { font-size: 1.1rem; }
+.hap-card--compacta .hap-card__play { width: 2rem; height: 2rem; font-size: .7rem; }
+.hap-card--compacta .hap-card__body { gap: .3rem; padding: .7rem .85rem .35rem; }
+.hap-card--compacta .hap-card__title { font-size: .92rem; }
+.hap-card--compacta .hap-card__who { padding-top: .35rem; }
+.hap-card--compacta .hap-card__avatar { width: 1.75rem; height: 1.75rem; font-size: .65rem; }
+.hap-card--compacta .hap-card__foot {
+    justify-content: flex-start; min-height: 0; margin: 0 .85rem .75rem; padding: .45rem 0 0;
+    border: 0; border-top: 1px solid var(--sisi-linea); border-radius: 0; font-size: .8rem;
+}
+.hap-card--compacta:focus-within .hap-card__foot { background: none; color: var(--hap-color); text-decoration: underline; }
+@media (hover: hover) {
+    .hap-card--compacta:hover .hap-card__foot { background: none; color: var(--hap-color); }
+    .hap-card--compacta:hover .hap-card__foot i { transform: translateX(3px); }
+}
+.hap-card--compacta .hap-card__foot i { transition: transform .18s var(--sisi-ease); }
+
+/* ═══ Menú de Radio con 6 enlaces (Inicio, Registros, Aportes, Canciones, Nosotros,
+   Contáctanos) en pantallas medianas: sin íconos en los enlaces y sin las redes
+   (siguen en el pie de página), para que todo quepa en una línea. Solo Radio tiene
+   6 enlaces, por eso vive aquí y no en estilos.css. */
+@media (min-width: 768px) and (max-width: 1199.98px) {
+    .menuPuklla .menu-nav--primary .menu-link { padding: .55rem .55rem; letter-spacing: 0; }
+    .menuPuklla .menu-nav--primary .menu-link i { display: none; }
+    /* estilos.css las fuerza con display:inline-flex !important */
+    .menuPuklla .menu-actions .menu-link--social { display: none !important; }
+    .menuPuklla .menu-sidebar,
+    .menuPuklla .menu-nav--primary { flex-wrap: nowrap; }
+    .menuPuklla .menu-nav--primary .menu-link { white-space: nowrap; }
+}
+
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .menuPuklla .menu-nav--primary { gap: 0; margin-right: 0; }
+    .menuPuklla .menu-nav--primary .menu-link { padding: .5rem .4rem; font-size: .72rem; }
+}

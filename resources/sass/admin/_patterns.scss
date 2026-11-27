@@ -468,7 +468,205 @@
     strong { display: block; color: var(--adm-text); font-size: 1rem; }
 }
 
+// ─── Lista compacta de registros ────────────────────────────────────────────
+// Reemplaza las tablas de CRUD donde cada fila terminaba altísima porque los
+// botones se apilaban. Una fila = miniatura · título y ruta · datos · acciones,
+// con las acciones SIEMPRE en una sola línea. Va dentro de un .adm-panel.
+//
+//   <div class="adm-rows">
+//     <div class="adm-rows__group">…encabezado opcional (p. ej. un área)…</div>
+//     <article class="adm-row" data-buscar="texto en minúsculas">
+//       <div class="adm-row__media">img | .adm-row__icon</div>
+//       <div class="adm-row__main"><h3 class="adm-row__title">…</h3><div class="adm-row__sub">…</div></div>
+//       <div class="adm-row__stats">.adm-chip…</div>
+//       <div class="adm-row__actions">.adm-iconbtn…</div>
+//     </article>
+//   </div>
+.adm-rows {
+    display: flex;
+    flex-direction: column;
+}
+
+.adm-rows__group {
+    --tone: var(--adm-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.65rem 1.25rem;
+    border-top: 1px solid var(--adm-border);
+    background: var(--adm-surface-2);
+    color: var(--adm-text);
+    font-size: 0.78rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+
+    &:first-child { border-top: 0; }
+    &[hidden] { display: none; }
+}
+
+.adm-rows__dot {
+    flex-shrink: 0;
+    width: 0.7rem;
+    height: 0.7rem;
+    border-radius: 50%;
+    background: var(--tone);
+}
+
+.adm-rows__count {
+    margin-left: auto;
+    color: var(--adm-text-muted);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.adm-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.5rem 1rem;
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--adm-border);
+    transition: background-color 0.15s var(--adm-ease);
+
+    &:hover { background: var(--adm-surface-2); }
+
+    &[hidden] { display: none; }
+}
+
+.adm-rows__group + .adm-row { border-top-color: transparent; }
+
+.adm-row__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    height: 3rem;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--adm-surface-3);
+    color: var(--adm-text-subtle);
+    font-size: 1.1rem;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+// Ícono en color (tono propio): style="--tone: …" o .adm-tone--*
+.adm-row__icon {
+    background: var(--tone-soft, var(--adm-surface-3));
+    color: var(--tone, var(--adm-text-muted));
+}
+
+.adm-row__main { min-width: 0; }
+
+.adm-row__title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin: 0;
+    color: var(--adm-text);
+    font-size: 0.95rem;
+    font-weight: 700;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+
+    a { color: inherit; text-decoration: none; }
+    a:hover { color: var(--adm-link); text-decoration: underline; }
+}
+
+.adm-row__sub {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.2rem 0.75rem;
+    margin-top: 0.2rem;
+    color: var(--adm-text-muted);
+    font-size: 0.78rem;
+
+    > span { display: inline-flex; align-items: center; gap: 0.3rem; min-width: 0; }
+    .fa { color: var(--adm-text-subtle); }
+}
+
+.adm-row__stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.35rem;
+}
+
+.adm-row__actions {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.3rem;
+
+    form { display: inline-flex; margin: 0; }
+}
+
+// Botón solo-ícono, cuadrado y del mismo tamaño en todo el panel.
+.adm-iconbtn {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.1rem;
+    height: 2.1rem;
+    padding: 0;
+    border: 1px solid var(--adm-border);
+    border-radius: 9px;
+    background: var(--adm-surface);
+    color: var(--adm-text-muted);
+    font-size: 0.85rem;
+    line-height: 1;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 0.15s var(--adm-ease), color 0.15s var(--adm-ease), border-color 0.15s var(--adm-ease);
+
+    &:hover {
+        border-color: var(--adm-border-strong);
+        background: var(--adm-surface-3);
+        color: var(--adm-text);
+        text-decoration: none;
+    }
+
+    &:focus-visible { outline: none; box-shadow: var(--adm-focus-ring); }
+
+    &--danger:hover {
+        border-color: var(--adm-danger);
+        background: var(--adm-danger-soft);
+        color: var(--adm-danger);
+    }
+
+    &.is-on {
+        border-color: var(--adm-warning);
+        background: var(--adm-warning-soft);
+        color: var(--adm-warning);
+    }
+}
+
+// Mensaje de "sin resultados" del buscador en vivo (oculto por defecto).
+.adm-rows__vacio {
+    padding: 2rem 1.25rem;
+    border-top: 1px solid var(--adm-border);
+    color: var(--adm-text-muted);
+    text-align: center;
+}
+
 // ─── Celular ────────────────────────────────────────────────────────────────
+@media (max-width: 767.98px) {
+    .adm-row {
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 0.8rem 1rem;
+    }
+
+    .adm-row__stats { grid-column: 2; justify-content: flex-start; }
+    .adm-row__actions { grid-column: 2; }
+    .adm-rows__group { padding-left: 1rem; padding-right: 1rem; }
+}
+
 @media (max-width: 767.98px) {
     .adm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .adm-kpi { border-bottom: 1px solid var(--adm-border); }
@@ -488,12 +686,22 @@
     .adm-panel__head, .adm-panel__bar { padding-left: 1rem; padding-right: 1rem; }
     .adm-seg { width: 100%; flex-wrap: nowrap; }
     .adm-seg__item { flex: 1 1 0; justify-content: center; gap: 0.3rem; padding: 0.25rem 0.4rem; font-size: 0.76rem; }
-    .adm-panel__bar > select.form-control { flex: 1 1 100%; }
+    .adm-panel__bar > select.form-control { flex: 1 1 100%; max-width: 100%; min-width: 0; }
+
+    // Variante para opciones largas (p. ej. nombres de áreas): en vez de
+    // apretarlas, se desliza de lado.
+    .adm-seg--scroll {
+        overflow-x: auto;
+        border-radius: 14px;
+        scrollbar-width: none;
+        &::-webkit-scrollbar { display: none; }
+    }
+    .adm-seg--scroll .adm-seg__item { flex: 0 0 auto; padding: 0.25rem 0.75rem; }
     .adm-entry { padding: 0.9rem; gap: 0.35rem 0.75rem; }
     .adm-avatar { width: 2.25rem; height: 2.25rem; font-size: 0.8rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .adm-kpi, .adm-seg__item, .adm-entry, .adm-file { transition: none; }
+    .adm-kpi, .adm-seg__item, .adm-entry, .adm-file, .adm-row, .adm-iconbtn { transition: none; }
     .adm-file:hover { transform: none; }
 }

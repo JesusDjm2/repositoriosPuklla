@@ -80,10 +80,6 @@
                                                 <i class="fa {{ $area->icono ?: 'fa-leaf' }}" aria-hidden="true"></i>
                                             </div>
                                         @endif
-                                        <span class="kawsay-card-count-badge">
-                                            <i class="fa fa-folder-open" aria-hidden="true"></i>
-                                            <span>{{ $area->temas->count() }} {{ $area->temas->count() === 1 ? 'tema' : 'temas' }}</span>
-                                        </span>
                                     </div>
                                     <div class="kawsay-flip-card-foot">
                                         <h3 class="kawsay-card-title">{{ $area->nombre }}</h3>
@@ -93,10 +89,6 @@
                                 {{-- CARA TRASERA (VOLTEADA EN HOVER) --}}
                                 <div class="kawsay-flip-card-back">
                                     <div class="kawsay-flip-card-back-body">
-                                        <span class="kawsay-card-back-badge">
-                                            <i class="fa fa-layer-group" aria-hidden="true"></i>
-                                            <span>{{ $area->temas->count() }} {{ $area->temas->count() === 1 ? 'tema' : 'temas' }}</span>
-                                        </span>
                                         <h3 class="kawsay-card-back-title">{{ $area->nombre }}</h3>
                                         <p class="kawsay-card-back-desc">
                                             {{ $area->descripcion ?: 'Descubre temas, guías y recursos de esta área de trabajo.' }}

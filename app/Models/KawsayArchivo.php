@@ -17,7 +17,7 @@ class KawsayArchivo extends Model
         'drive_id', 'youtube_id', 'nombre_original', 'peso_mb', 'portada',
     ];
 
-    protected $casts = ['vistas' => 'integer'];
+    protected $casts = ['vistas' => 'integer', 'descargas' => 'integer'];
 
     public function esYoutube(): bool
     {
@@ -35,6 +35,13 @@ class KawsayArchivo extends Model
         }
 
         return GoogleDriveService::getThumbnailUrl($this->drive_id, $ancho);
+    }
+
+    /** Materias (áreas curriculares) donde se aplica: solo se usa en fichas. */
+    public function materias(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(KawsayMateria::class, 'kawsay_archivo_materia', 'kawsay_archivo_id', 'kawsay_materia_id')
+            ->orderBy('orden');
     }
 
     public function tema(): BelongsTo

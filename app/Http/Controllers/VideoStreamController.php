@@ -47,6 +47,14 @@ class VideoStreamController extends Controller
         return $this->streamDriveFile($request, $archivo->drive_id, $archivo->nombre_original, $archivo->tipo === 'audio');
     }
 
+    /** Archivo (audio o video) de un aporte publicado de Kawsay. */
+    public function kawsayAporte(Request $request, \App\Models\KawsayAporteArchivo $archivo): StreamedResponse
+    {
+        abort_unless(in_array($archivo->tipo, ['video', 'audio'], true) && $archivo->drive_id && $archivo->aporte?->is_approved, 404);
+
+        return $this->streamDriveFile($request, $archivo->drive_id, $archivo->nombre_original, $archivo->tipo === 'audio');
+    }
+
     /** Catálogo de Videos de Radio Pukllasunchis. */
     public function video(Request $request, Video $video): StreamedResponse
     {

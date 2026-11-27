@@ -35,6 +35,8 @@ class KawsayLibroController extends Controller
 
     public function store(Request $request)
     {
+        $this->normalizarIdentificador($request);
+
         $request->validate([
             'nombre' => 'required|string|max:255',
             'autor' => 'required|string|max:255',
@@ -71,6 +73,7 @@ class KawsayLibroController extends Controller
     public function update(Request $request, $id)
     {
         $libro = KawsayLibro::findOrFail($id);
+        $this->normalizarIdentificador($request);
 
         $request->validate([
             'nombre' => 'required|string|max:255',
@@ -98,6 +101,21 @@ class KawsayLibroController extends Controller
         $libro->delete();
 
         return redirect()->route('kawsaylibros.index')->with('success', 'Libro eliminado correctamente');
+    }
+
+    /**
+     * Acepta el enlace completo de Drive además del código: de
+     * ".../file/d/{ID}/view?usp=sharing" o "...open?id={ID}" se queda con {ID}.
+     */
+    private function normalizarIdentificador(Request $request): void
+    {
+        $valor = trim((string) $request->input('identificador'));
+
+        if (preg_match('~/d/([A-Za-z0-9_-]{10,})~', $valor, $m) || preg_match('~[?&]id=([A-Za-z0-9_-]{10,})~', $valor, $m)) {
+            $valor = $m[1];
+        }
+
+        $request->merge(['identificador' => $valor]);
     }
 
     /** Áreas con sus temas, para el selector "Tema del repositorio" (opcional). */

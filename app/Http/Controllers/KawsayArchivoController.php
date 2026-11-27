@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\KawsayArchivo;
 use App\Models\KawsayArea;
+use App\Models\KawsayMateria;
 use App\Models\KawsayTema;
 use App\Services\Contador;
 use App\Services\GoogleDriveService;
@@ -32,13 +33,26 @@ class KawsayArchivoController extends Controller
         if ($request->filled('kawsay_tema_id')) {
             $query->where('kawsay_tema_id', $request->kawsay_tema_id);
         }
+        if ($request->filled('q')) {
+            $texto = trim((string) $request->q);
+            $query->where(fn ($q) => $q->where('titulo', 'like', "%{$texto}%")
+                ->orWhereHas('tema', fn ($t) => $t->where('titulo', 'like', "%{$texto}%")));
+        }
+
+        // Cuántos archivos hay de cada formato (respetando el área y la búsqueda,
+        // no el formato): alimenta los chips de filtro de arriba.
+        $conteosPorTipo = (clone $query)->reorder()
+            ->selectRaw('tipo_contenido, count(*) as total')
+            ->groupBy('tipo_contenido')
+            ->pluck('total', 'tipo_contenido');
+
         if ($request->filled('tipo_contenido')) {
             $query->where('tipo_contenido', $request->tipo_contenido);
         }
 
         $archivos = $query->paginate(20)->withQueryString();
 
-        return view('kawsay.archivos.index', compact('areas', 'tiposContenido', 'archivos'));
+        return view('kawsay.archivos.index', compact('areas', 'tiposContenido', 'archivos', 'conteosPorTipo'));
     }
 
     public function store(Request $request)
@@ -51,6 +65,8 @@ class KawsayArchivoController extends Controller
             'titulo' => 'nullable|string|max:255',
             'descripcion' => 'nullable|string|max:500',
             'nivel' => 'nullable|string|max:100',
+            'materias' => 'nullable|array',
+            'materias.*' => 'integer',
             'archivo' => 'required|array|min:1|max:' . self::MAX_ARCHIVOS_POR_ENVIO,
             'archivo.*' => [
                 'file',
@@ -106,7 +122,7 @@ class KawsayArchivoController extends Controller
                 continue;
             }
 
-            KawsayArchivo::create([
+            $nuevo = KawsayArchivo::create([
                 'kawsay_tema_id' => $tema->id,
                 'tipo_contenido' => $request->tipo_contenido,
                 'tipo' => $formato,
@@ -115,6 +131,7 @@ class KawsayArchivoController extends Controller
                 'nombre_original' => $nombreOriginal,
                 'peso_mb' => round($archivo->getSize() / (1024 * 1024), 2),
             ] + $this->datosDescriptivos($request));
+            $this->guardarMaterias($nuevo, $request);
             $subidos++;
         }
 
@@ -143,9 +160,13 @@ class KawsayArchivoController extends Controller
             'titulo' => 'required|string|max:255',
             'descripcion' => 'nullable|string|max:500',
             'nivel' => 'nullable|string|max:100',
+            'materias' => 'nullable|array',
+            'materias.*' => 'integer',
         ], ['titulo.required' => 'El archivo necesita un título.']);
 
         $archivo->update(['titulo' => trim($request->titulo)] + $this->datosDescriptivos($request));
+        // El formulario de editar marca la ficha con un campo "materias_enviadas": sin casillas marcadas = sin materias.
+        $this->guardarMaterias($archivo, $request, $request->boolean('materias_enviadas'));
 
         return back()->with('success', 'Datos del archivo actualizados.');
     }
@@ -167,6 +188,8 @@ class KawsayArchivoController extends Controller
             'titulo' => 'required|string|max:255',
             'descripcion' => 'nullable|string|max:500',
             'nivel' => 'nullable|string|max:100',
+            'materias' => 'nullable|array',
+            'materias.*' => 'integer',
         ], [
             'enlace.required' => 'Pega el enlace del video de YouTube.',
             'titulo.required' => 'Escribe un título para el video.',
@@ -197,10 +220,29 @@ class KawsayArchivoController extends Controller
             return [];
         }
 
-        return [
+        $datos = [
             'descripcion' => trim((string) $request->input('descripcion')) ?: null,
             'nivel' => trim((string) $request->input('nivel')) ?: null,
         ];
+        return $datos;
+    }
+
+    /**
+     * Materias donde se aplica la ficha (varias). Solo para fichas, y solo si las
+     * tablas ya existen (en producción, tras el .sql 20261117). Ids desconocidos se ignoran.
+     * $siempre: en "editar" se sincroniza aunque no venga ninguna (= quitarlas todas).
+     */
+    private function guardarMaterias(KawsayArchivo $archivo, Request $request, bool $siempre = false): void
+    {
+        if ($archivo->tipo_contenido !== 'ficha' || ! KawsayMateria::disponible()) {
+            return;
+        }
+        if (! $siempre && ! $request->has('materias')) {
+            return;
+        }
+
+        $ids = KawsayMateria::whereIn('id', (array) $request->input('materias', []))->pluck('id');
+        $archivo->materias()->sync($ids);
     }
 
     /**
@@ -244,6 +286,19 @@ class KawsayArchivoController extends Controller
     }
 
     /** Suma una vista (una vez por sesión). Lo llaman la portada y el tema al abrir el archivo. */
+    /**
+     * Descargar: suma una descarga (una por persona y sesión, sin robots) y lleva
+     * a la descarga directa de Drive. Si la columna aún no existe, solo redirige.
+     */
+    public function descargar(Request $request, KawsayArchivo $archivo)
+    {
+        abort_if($archivo->esYoutube() || ! $archivo->drive_id, 404);
+
+        Contador::sumar($archivo, 'descargas', 'kawsay_descargados', $request);
+
+        return redirect()->away(GoogleDriveService::getEmbedUrl($archivo->drive_id));
+    }
+
     public function vista(Request $request, KawsayArchivo $archivo)
     {
         Contador::sumar($archivo, 'vistas', 'kawsay_vistos', $request);

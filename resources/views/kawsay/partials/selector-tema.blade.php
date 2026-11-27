@@ -4,8 +4,8 @@
     $temasPorArea: áreas con sus temas · $seleccionado: kawsay_tema_id actual (o null)
 --}}
 <div class="form-group">
-    <label for="kawsay_tema_id">Tema del repositorio <span class="text-muted font-weight-normal">(opcional)</span></label>
-    <select name="kawsay_tema_id" id="kawsay_tema_id" class="form-control">
+    <label class="bv-form-label" for="kawsay_tema_id">Tema del repositorio <span class="text-muted font-weight-normal">(opcional)</span></label>
+    <select name="kawsay_tema_id" id="kawsay_tema_id" class="form-control form-control-sm">
         <option value="">— Ninguno: solo en el catálogo —</option>
         @foreach ($temasPorArea as $area)
             @if ($area->temas->isNotEmpty())

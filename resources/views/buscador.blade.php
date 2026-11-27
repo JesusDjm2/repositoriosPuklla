@@ -45,6 +45,9 @@
                     if ($librosCount > 0) {
                         $resultados[] = $librosCount . ' ' . ($librosCount === 1 ? 'texto' : 'textos');
                     }
+                    if ($kawsayContenidoCount > 0) {
+                        $resultados[] = $kawsayContenidoCount . ' ' . ($kawsayContenidoCount === 1 ? 'contenido Kawsay' : 'contenidos Kawsay');
+                    }
                     if ($kawsayLibrosCount > 0) {
                         $resultados[] = $kawsayLibrosCount . ' ' . ($kawsayLibrosCount === 1 ? 'texto Kawsay' : 'textos Kawsay');
                     }
@@ -67,6 +70,9 @@
                     }
                     if ($librosCount > 0) {
                         $proyectosActivos['resultados-biblioteca'] = $proyectosPorSlug['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis';
+                    }
+                    if ($kawsayContenidoCount > 0) {
+                        $proyectosActivos['resultados-kawsay'] = $proyectosPorSlug['kawsay'] ?? 'Kawsay';
                     }
                     if ($kawsayLibrosCount > 0) {
                         $proyectosActivos['resultados-kawsay-libros'] = $proyectosPorSlug['kawsay'] ?? 'Kawsay';
@@ -243,6 +249,47 @@
             </section>
         @endif
 
+        {{-- ── Kawsay — Áreas, temas y materiales ───────────────────────────
+             Misma búsqueda que el buscador propio de Kawsay
+             (KawsayBusquedaController::contenido); "ver más" lleva allí. --}}
+        @if ($kawsayContenidoCount > 0)
+            @php
+                $kawsayVisibles = $kawsayContenido->take($CAP);
+                $kawsayRestantes = $kawsayContenidoCount - $kawsayVisibles->count();
+            @endphp
+            <section class="buscador-section buscador-reveal" id="resultados-kawsay">
+                <div class="buscador-section-header">
+                    <span class="badge rounded-pill buscador-badge--kawsay">{{ $kawsayContenidoCount }}</span>
+                    <h2 class="buscador-section-title">Kawsay — Temas y materiales</h2>
+                    <a href="{{ route('kawsay') }}" class="badge buscador-badge-proyecto">
+                        {{ $proyectosPorSlug['kawsay'] ?? 'Kawsay' }}
+                        <i class="fa fa-arrow-right"></i>
+                    </a>
+                </div>
+                <div class="buscador-row-list">
+                    @foreach ($kawsayVisibles as $item)
+                        @php
+                            $metaKawsay = $item['tipo'] === 'Material'
+                                ? $item['meta']
+                                : $item['tipo'] . ($item['meta'] ? ' · ' . $item['meta'] : '');
+                        @endphp
+                        @include('partials.buscador-row', [
+                            'icon' => $item['icono'],
+                            'iconColor' => '#6e7d1e',
+                            'href' => $item['href'],
+                            'title' => $hl($item['titulo'], $query),
+                            'meta' => $metaKawsay ? $hl($metaKawsay, $query) : null,
+                        ])
+                    @endforeach
+                </div>
+                @include('partials.buscador-vermas', [
+                    'restantes' => $kawsayRestantes,
+                    'href' => $enlacesGrupos['kawsayContenido'],
+                    'label' => $proyectosPorSlug['kawsay'] ?? 'Kawsay',
+                ])
+            </section>
+        @endif
+
         {{-- ── Kawsay — Libros ───────────────────────────────────────────── --}}
         @if ($kawsayLibros->isNotEmpty())
             @php
@@ -362,8 +409,8 @@
                         @include('partials.buscador-row', [
                             'icon' => $rolIcons[$ap->rol_nombre] ?? 'fa-user',
                             'iconColor' => $rolColors[$ap->rol_nombre] ?? '#6c757d',
-                            'href' => $ap->category ? route('sisipedia.categories.show', $ap->category) : null,
-                            'title' => $hl($ap->nombre_ol, $query),
+                            'href' => route('sisipedia.aportaciones.show', $ap),
+                            'title' => $hl($ap->titulo_mostrar, $query),
                             'meta' => $metaTexto,
                         ])
                     @endforeach

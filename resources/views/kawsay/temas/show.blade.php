@@ -31,117 +31,120 @@
     ];
 @endphp
 
-<section class="ktema-stage" style="--area-color: {{ $areaColor }};">
-    <div class="container">
-        {{-- Barra superior de navegación --}}
-        <div class="ktema-stage__top">
-            <a href="{{ route('kawsay.area', $areaSlug) }}" class="ktema-back-btn">
-                <i class="fa fa-arrow-left" aria-hidden="true"></i>
-                <span>Volver a <strong>{{ $area->nombre }}</strong></span>
-            </a>
-        </div>
+@php
+    $totalMateriales = (int) collect($conteos)->sum();
+    $formatosConMaterial = collect($tiposContenido)->keys()->filter(fn ($t) => ($conteos[$t] ?? 0) > 0)->count();
+    $fotoHero = $tema->imagen ?: $area->imagen;
+@endphp
 
-        {{-- Cuerpo principal dividido: Izquierda imagen, Derecha contenido --}}
-        <div class="ktema-stage__body row g-4 g-xl-5 align-items-center">
-            <div class="col-12 col-lg-5 col-xl-5">
-                <div class="ktema-stage__media-wrap">
-                    @if ($tema->imagen)
-                        <figure class="ktema-stage__figure">
-                            <img src="{{ asset($tema->imagen) }}" alt="{{ $tema->titulo }}" class="ktema-stage__img" fetchpriority="high">
-                        </figure>
-                    @else
-                        <div class="ktema-stage__figure ktema-stage__figure--placeholder">
-                            <div class="ktema-stage__ph-icon"><i class="fa fa-leaf" aria-hidden="true"></i></div>
-                            <span class="ktema-stage__ph-area">{{ $area->nombre }}</span>
-                            <span class="ktema-stage__ph-title">{{ $tema->titulo }}</span>
-                        </div>
-                    @endif
-                </div>
-            </div>
-
-            <div class="col-12 col-lg-7 col-xl-7">
-                <div class="ktema-stage__content">
-                    <div class="ktema-stage__badge-row">
-                        <span class="ktema-stage__area-badge">
-                            <i class="fa fa-folder-open" aria-hidden="true"></i> {{ $area->nombre }}
-                        </span>
-                    </div>
-
-                    <h1 class="ktema-stage__title">{{ $tema->titulo }}</h1>
-
-                    @if ($tema->descripcion)
-                        <div class="ktema-stage__desc-scroll">
-                            <p class="ktema-stage__desc">{!! nl2br(e($tema->descripcion)) !!}</p>
-                        </div>
-                    @endif
-
-                    <div class="ktema-stage__share-row">
-                        <span class="ktema-stage__share-label">Compartir:</span>
-                        <div class="kawsay-share">
-                            <a href="https://wa.me/?text={{ urlencode($tema->titulo . ' - ' . request()->url()) }}" target="_blank" rel="noopener" aria-label="Compartir por WhatsApp" title="Compartir en WhatsApp">
-                                <i class="fab fa-whatsapp" aria-hidden="true"></i>
-                            </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}" target="_blank" rel="noopener" aria-label="Compartir en Facebook" title="Compartir en Facebook">
-                                <i class="fab fa-facebook-f" aria-hidden="true"></i>
-                            </a>
-                            <button type="button" class="kawsay-share__copy" data-url="{{ request()->url() }}" aria-label="Copiar enlace" title="Copiar enlace al portapapeles">
-                                <i class="fa fa-link" aria-hidden="true"></i>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        {{-- Franja inferior: Formatos en una sola línea en PC --}}
-        <div class="ktema-stage__dock-section">
-            <div class="ktema-dock-header">
-                <span class="ktema-dock-header__eyebrow">
-                    <i class="fa fa-layer-group me-1" aria-hidden="true"></i> Formatos disponibles
-                </span>
-
-                @if ($catalogo->isNotEmpty() || $tema->comentarios->isNotEmpty())
-                    <a href="#mas-contenido" class="ktema-scroll-cue d-none d-lg-inline-flex" aria-label="Ver catálogo y comentarios">
-                        <span>Catálogo y comentarios</span>
-                        <i class="fa fa-chevron-down" aria-hidden="true"></i>
+{{-- ═══ Cabecera del tema: misma cabecera verde que la página de área (.karea-hero),
+     pero con la foto a la IZQUIERDA (.karea-hero--izq) fundida hacia el texto. Si el
+     tema no tiene foto se usa la del área. Estilos: public/css/kawsay.css ═══ --}}
+{{-- Primera pantalla: cabecera + formatos juntos en 100vh (PC); ver .ktema-pantalla en kawsay.css --}}
+<div class="ktema-pantalla">
+<header class="karea-hero karea-hero--izq {{ $fotoHero ? '' : 'karea-hero--sin-foto' }}" style="--area-color: {{ $areaColor }}">
+    <figure class="karea-hero__media" aria-hidden="true">
+        @if ($fotoHero)
+            <img src="{{ asset($fotoHero) }}" alt="" fetchpriority="high" decoding="async">
+        @else
+            <i class="fa {{ $area->icono ?: 'fa-leaf' }}"></i>
+        @endif
+    </figure>
+    <div class="container karea-hero__contenido">
+        <div class="karea-hero__texto">
+            <a href="{{ route('kawsay.area', $areaSlug) }}" class="karea-hero__volver"><i class="fa fa-arrow-left" aria-hidden="true"></i> {{ $area->nombre }}</a>
+            <p class="karea-hero__eyebrow">Tema</p>
+            <h1 class="karea-hero__titulo">{{ $tema->titulo }}</h1>
+            @if ($tema->descripcion)
+                <p class="karea-hero__desc">{!! nl2br(e($tema->descripcion)) !!}</p>
+            @endif
+            <p class="karea-hero__datos">
+                <span><i class="fa fa-folder-open" aria-hidden="true"></i> <strong>{{ $totalMateriales }}</strong> {{ $totalMateriales === 1 ? 'material' : 'materiales' }}</span>
+                <span><i class="fa fa-layer-group" aria-hidden="true"></i> <strong>{{ $formatosConMaterial }}</strong> {{ $formatosConMaterial === 1 ? 'formato' : 'formatos' }}</span>
+            </p>
+            <div class="karea-hero__compartir">
+                <span class="karea-hero__compartir-label">Compartir</span>
+                <div class="kawsay-share">
+                    <a href="https://wa.me/?text={{ urlencode($tema->titulo . ' - ' . request()->url()) }}" target="_blank" rel="noopener" aria-label="Compartir por WhatsApp" title="Compartir en WhatsApp">
+                        <i class="fab fa-whatsapp" aria-hidden="true"></i>
                     </a>
-                @endif
-            </div>
-
-            <div class="ktema-dock-scroll">
-                <div class="ktema-dock-track" role="toolbar" aria-label="Formatos de contenido">
-                    @foreach ($tiposContenido as $tipoSlug => $tipo)
-                        @php
-                            $total = $conteos[$tipoSlug] ?? 0;
-                            $nombreCorto = $nombresCortos[$tipoSlug] ?? $tipo['label'];
-                        @endphp
-
-                        @if ($total > 0 && $tipoSlug === 'galeria' && $fotos->isNotEmpty())
-                            {{-- Galería fotográfica: no lleva a otra página, abre el visor en popup. --}}
-                            <button type="button" class="ktema-dock-pill ktema-dock-pill--active" id="kawsayGaleriaBtn" aria-haspopup="dialog" title="{{ $tipo['label'] }} ({{ $fotos->count() }} {{ $fotos->count() === 1 ? 'foto' : 'fotos' }})">
-                                <span class="ktema-dock-pill__icon"><i class="fa {{ $tipo['icono'] }}" aria-hidden="true"></i></span>
-                                <span class="ktema-dock-pill__name">{{ $nombreCorto }}</span>
-                                <span class="ktema-dock-pill__count">{{ $fotos->count() }}</span>
-                            </button>
-                        @elseif ($total > 0)
-                            <a href="{{ route('kawsay.contenido', [$areaSlug, $temaSlug, $tipoSlug]) }}" class="ktema-dock-pill ktema-dock-pill--active" title="{{ $tipo['label'] }} ({{ $total }} {{ $total === 1 ? 'archivo' : 'archivos' }})">
-                                <span class="ktema-dock-pill__icon"><i class="fa {{ $tipo['icono'] }}" aria-hidden="true"></i></span>
-                                <span class="ktema-dock-pill__name">{{ $nombreCorto }}</span>
-                                <span class="ktema-dock-pill__count">{{ $total }}</span>
-                            </a>
-                        @else
-                            <span class="ktema-dock-pill ktema-dock-pill--empty" title="{{ $tipo['label'] }} (Próximamente)">
-                                <span class="ktema-dock-pill__icon"><i class="fa {{ $tipo['icono'] }}" aria-hidden="true"></i></span>
-                                <span class="ktema-dock-pill__name">{{ $nombreCorto }}</span>
-                                <span class="ktema-dock-pill__count">0</span>
-                            </span>
-                        @endif
-                    @endforeach
+                    <a href="https://www.facebook.com/sharer/sharer.php?u={{ urlencode(request()->url()) }}" target="_blank" rel="noopener" aria-label="Compartir en Facebook" title="Compartir en Facebook">
+                        <i class="fab fa-facebook-f" aria-hidden="true"></i>
+                    </a>
+                    <button type="button" class="kawsay-share__copy" data-url="{{ request()->url() }}" aria-label="Copiar enlace" title="Copiar enlace al portapapeles">
+                        <i class="fa fa-link" aria-hidden="true"></i>
+                    </button>
                 </div>
             </div>
         </div>
     </div>
+</header>
+
+{{-- ═══ Formatos del tema: una ficha por formato con ícono grande y su propio color
+     (data-tipo → --fmt en kawsay.css). Los que aún no tienen archivos van en gris. ═══ --}}
+<section class="ktema-formatos" aria-labelledby="ktema-formatos-titulo">
+    <div class="container">
+        <div class="ktema-formatos__head">
+            <h2 class="karea-seccion k-titulo-ramas mb-0" id="ktema-formatos-titulo">Materiales de este tema</h2>
+            {{-- Atajo a lo que hay más abajo: el catálogo solo si este tema tiene libros o videos asignados --}}
+            <a href="#mas-contenido" class="ktema-formatos__cue d-none d-lg-inline-flex">
+                <span>{{ $catalogo->isNotEmpty() ? 'Catálogo y comentarios' : 'Comentarios' }}</span>
+                <i class="fa fa-chevron-down" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        <div class="ktema-fmts" role="list">
+            @foreach ($tiposContenido as $tipoSlug => $tipo)
+                @php
+                    $total = (int) ($conteos[$tipoSlug] ?? 0);
+                    $nombreCorto = $nombresCortos[$tipoSlug] ?? $tipo['label'];
+                    $esGaleria = $total > 0 && $tipoSlug === 'galeria' && $fotos->isNotEmpty();
+                    if ($esGaleria) {
+                        $total = $fotos->count();
+                    }
+                    $esVideos = $total > 0 && $tipoSlug === 'video' && $videos->isNotEmpty();
+                    $unidad = match (true) {
+                        $tipoSlug === 'galeria' => $total === 1 ? 'foto' : 'fotos',
+                        $tipoSlug === 'video' => $total === 1 ? 'video' : 'videos',
+                        default => $total === 1 ? 'archivo' : 'archivos',
+                    };
+                    $detalle = $total === 0 ? 'Próximamente' : $total . ' ' . $unidad;
+                    // Ícono ilustrado del formato (public/img/kawsay/formatos/{tipo}.png); si no hay, el de Font Awesome.
+                    $iconoPng = is_file(public_path("img/kawsay/formatos/{$tipoSlug}.png")) ? asset("img/kawsay/formatos/{$tipoSlug}.png") : null;
+                @endphp
+
+                @if ($esGaleria)
+                    {{-- Galería: no lleva a otra página, abre el visor en popup --}}
+                    <button type="button" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" id="kawsayGaleriaBtn" role="listitem" aria-haspopup="dialog" title="{{ $tipo['label'] }}">
+                        <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
+                        <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
+                        <span class="ktema-fmt__detalle">{{ $detalle }}</span>
+                    </button>
+                @elseif ($esVideos)
+                    {{-- Videos: también en popup, con reproductor y lista para pasar de uno a otro --}}
+                    <button type="button" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" id="kawsayVideosBtn" role="listitem" aria-haspopup="dialog" title="{{ $tipo['label'] }}">
+                        <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
+                        <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
+                        <span class="ktema-fmt__detalle">{{ $detalle }}</span>
+                    </button>
+                @elseif ($total > 0)
+                    <a href="{{ route('kawsay.contenido', [$areaSlug, $temaSlug, $tipoSlug]) }}" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" role="listitem" title="{{ $tipo['label'] }}">
+                        <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
+                        <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
+                        <span class="ktema-fmt__detalle">{{ $detalle }}</span>
+                    </a>
+                @else
+                    <span class="ktema-fmt ktema-fmt--vacio" data-tipo="{{ $tipoSlug }}" role="listitem" title="{{ $tipo['label'] }} (próximamente)">
+                        <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
+                        <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
+                        <span class="ktema-fmt__detalle">{{ $detalle }}</span>
+                    </span>
+                @endif
+            @endforeach
+        </div>
+    </div>
 </section>
+</div>
 
 {{-- Sección secundaria accesible al hacer scroll: Catálogo y comentarios --}}
 <div class="container py-4 py-md-5" id="mas-contenido">
@@ -177,6 +180,14 @@
 
 @if ($fotos->isNotEmpty())
     @include('kawsay.temas.partials.visor-galeria', ['fotos' => $fotos])
+@endif
+
+@if ($videos->isNotEmpty())
+    @include('kawsay.temas.partials.visor-videos', [
+        'videos' => $videos,
+        // Si el formato Videos tiene otros archivos que no se reproducen, el visor enlaza a la página completa.
+        'verTodo' => (int) ($conteos['video'] ?? 0) > $videos->count() ? route('kawsay.contenido', [$areaSlug, $temaSlug, 'video']) : null,
+    ])
 @endif
 
 @include('kawsay.partials.estilos')

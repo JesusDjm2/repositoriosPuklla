@@ -11,7 +11,20 @@ use Illuminate\Support\Str;
 
 class KawsayAreaAdminController extends Controller
 {
+    /**
+     * Las áreas ahora son el Panel Kawsay (AdminController::kawsay → panel()).
+     * Esta ruta queda para los enlaces y redirecciones que ya existen (crear, editar,
+     * borrar vuelven aquí): reflash() conserva el aviso de "guardado" en el salto.
+     */
     public function index()
+    {
+        session()->reflash();
+
+        return redirect()->route('adminKawsay');
+    }
+
+    /** Panel Kawsay: una pestaña por área con sus temas y el estado de contenido. */
+    public function panel()
     {
         $areas = KawsayArea::with(['temas' => fn ($q) => $q->withCount('comentarios')])
             ->withCount('temas')
@@ -50,9 +63,10 @@ class KawsayAreaAdminController extends Controller
             $validated['imagen'] = $this->storeImage($request->file('imagen'), $validated['slug']);
         }
 
-        KawsayArea::create($validated);
+        $area = KawsayArea::create($validated);
 
-        return redirect()->route('kawsayareas.index')->with('success', 'Área creada correctamente.');
+        // Al panel, con la pestaña de la nueva área abierta
+        return redirect()->to(route('adminKawsay').'#area-'.$area->id)->with('success', 'Área creada correctamente.');
     }
 
     public function edit(KawsayArea $area)
@@ -83,7 +97,7 @@ class KawsayAreaAdminController extends Controller
 
         $area->update($validated);
 
-        return redirect()->route('kawsayareas.index')->with('success', 'Área actualizada correctamente.');
+        return redirect()->to(route('adminKawsay').'#area-'.$area->id)->with('success', 'Área actualizada correctamente.');
     }
 
     public function destroy(KawsayArea $area)
@@ -98,7 +112,7 @@ class KawsayAreaAdminController extends Controller
 
         $area->delete();
 
-        return redirect()->route('kawsayareas.index')->with('success', 'Área eliminada.');
+        return redirect()->route('adminKawsay')->with('success', 'Área eliminada.');
     }
 
     private function validarDatos(Request $request): array
@@ -109,6 +123,15 @@ class KawsayAreaAdminController extends Controller
             'descripcion' => 'nullable|string|max:2000',
             'imagen' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
             'orden' => 'nullable|integer',
+        ], [
+            // La app está en inglés: mensajes propios para que se entiendan.
+            'nombre.required' => 'Escribe el nombre del área.',
+            'color.regex' => 'El color no es válido. Elígelo con el selector.',
+            'descripcion.max' => 'La descripción es muy larga (máximo 2000 letras).',
+            'imagen.image' => 'El archivo debe ser una imagen (JPG, PNG o WEBP).',
+            'imagen.mimes' => 'La imagen debe ser JPG, PNG o WEBP.',
+            'imagen.max' => 'La imagen pesa más de 2 MB. Usa una más liviana (puedes comprimirla en tinypng.com).',
+            'imagen.uploaded' => 'La imagen no se pudo subir: pesa demasiado para el servidor.',
         ]);
     }
 
@@ -130,11 +153,16 @@ class KawsayAreaAdminController extends Controller
         return $slug;
     }
 
+    /**
+     * Guarda la imagen con un nombre NUEVO cada vez (slug + fecha). Antes usaba siempre
+     * "slug.png": al reemplazarla la dirección no cambiaba y el navegador y la caché del
+     * hosting seguían mostrando la imagen vieja ("no se actualiza la imagen del área").
+     */
     private function storeImage(UploadedFile $file, string $slug): string
     {
         $carpeta = 'img/kawsay/areas';
-        $extension = $file->getClientOriginalExtension();
-        $nombreArchivo = "{$slug}.{$extension}";
+        $extension = strtolower($file->getClientOriginalExtension() ?: $file->extension());
+        $nombreArchivo = $slug.'-'.now()->format('YmdHis').".{$extension}";
         $directorio = public_path($carpeta);
         $rutaCompleta = "{$directorio}/{$nombreArchivo}";
 

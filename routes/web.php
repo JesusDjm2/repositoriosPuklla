@@ -49,11 +49,22 @@ Route::get('/kawsay/contacto', fn () => view('kawsay.contacto'))->name('kawsay.c
 Route::get('kawsay-video/{archivo}/stream', [VideoStreamController::class, 'kawsayArchivo'])->name('kawsay.archivo.video.stream');
 // Contador de vistas de un archivo de Kawsay (lo llama la portada/tema al abrir un video, PDF o foto).
 Route::post('kawsay-archivo/{archivo}/vista', [KawsayArchivoController::class, 'vista'])->name('kawsay.archivo.vista')->middleware('throttle:60,1');
+// Descarga contada: suma al contador y redirige a la descarga directa de Drive.
+Route::get('kawsay-archivo/{archivo}/descargar', [KawsayArchivoController::class, 'descargar'])->name('kawsay.archivo.descargar')->middleware('throttle:60,1');
 Route::get('kawsay-videos-catalogo/{kawsayVideo}/stream', [VideoStreamController::class, 'kawsayVideo'])->name('kawsayvideos.stream');
+// Estadísticas: "play" en un audio o video de Radio (public/js/estadisticas-reproduccion.js).
+// Prefijo propio en el límite para no gastar el de otras rutas.
+Route::post('estadisticas/reproduccion', [\App\Http\Controllers\ReproduccionController::class, 'store'])
+    ->middleware('throttle:120,1,reproducciones')->name('estadisticas.reproduccion');
 Route::get('/kawsay/buscar', [KawsayBusquedaController::class, 'buscar'])->name('kawsay.buscar')->middleware('throttle:60,1');
 Route::get('/kawsay/{area}', [KawsayAreaController::class, 'area'])->name('kawsay.area');
 Route::get('/kawsay/{area}/{tema}', [KawsayAreaController::class, 'tema'])->name('kawsay.tema');
 Route::post('/kawsay/{area}/{tema}/comentarios', [KawsayAreaController::class, 'comentarioStore'])->name('kawsay.tema.comentarios.store')->middleware('throttle:20,1');
+// Aportes de la comunidad (como en Radio): se comparten dentro de Fichas, Teoría, Presentaciones,
+// Bibliografía y Experiencias de cada tema; reproducir y descargar sus archivos.
+Route::post('/kawsay/{area}/{tema}/{tipo}/aportes', [\App\Http\Controllers\KawsayAporteController::class, 'store'])->name('kawsay.tema.aportes.store')->middleware('throttle:10,1');
+Route::get('kawsay-aporte/{archivo}/stream', [VideoStreamController::class, 'kawsayAporte'])->name('kawsay.aporte.stream');
+Route::get('kawsay-aporte/{archivo}/descargar', [\App\Http\Controllers\KawsayAporteController::class, 'descargar'])->name('kawsay.aporte.descargar')->middleware('throttle:60,1');
 Route::get('/kawsay/{area}/{tema}/{tipo}', [KawsayAreaController::class, 'contenido'])->name('kawsay.contenido');
 Auth::routes(['register' => false]);
 /* Route::get('administrador', [EnlacesController::class, 'admin'])->name('administrador')->middleware('auth'); */
@@ -116,6 +127,24 @@ Route::resource('Kawsay-Areas', KawsayAreaAdminController::class)->names('kawsay
 
 Route::resource('Kawsay-Temas', KawsayTemaController::class)->names('kawsaytemas')->parameters(['Kawsay-Temas' => 'tema'])->except('show')->middleware(['auth', 'role:admin|kawsay']);
 Route::post('Kawsay-Temas/{tema}/destacar', [KawsayTemaController::class, 'destacar'])->name('kawsaytemas.destacar')->middleware(['auth', 'role:admin|kawsay']);
+// Buscador del panel de Kawsay (barra superior de todas sus vistas): áreas, temas, archivos,
+// libros, videos y aportes. Prefijo propio en throttle: contador separado de otras rutas.
+Route::middleware(['auth', 'role:admin|kawsay'])->group(function () {
+    Route::get('Kawsay-Buscar', [\App\Http\Controllers\KawsayBuscadorAdminController::class, 'index'])->name('kawsaybuscar.index');
+    Route::get('Kawsay-Buscar/sugerencias', [\App\Http\Controllers\KawsayBuscadorAdminController::class, 'sugerencias'])
+        ->middleware('throttle:120,1,kawsay-buscar')->name('kawsaybuscar.sugerencias');
+});
+// Aportes de la comunidad: ver, editar, ocultar/publicar, mover de tema y eliminar.
+Route::middleware(['auth', 'role:admin|kawsay'])->prefix('Kawsay-Aportes')->name('kawsayaportes.')->group(function () {
+    Route::get('/', [\App\Http\Controllers\KawsayAporteController::class, 'index'])->name('index');
+    Route::get('{aporte}/edit', [\App\Http\Controllers\KawsayAporteController::class, 'edit'])->name('edit');
+    Route::put('{aporte}', [\App\Http\Controllers\KawsayAporteController::class, 'update'])->name('update');
+    Route::post('{aporte}/alternar', [\App\Http\Controllers\KawsayAporteController::class, 'alternar'])->name('alternar');
+    Route::delete('{aporte}', [\App\Http\Controllers\KawsayAporteController::class, 'destroy'])->name('destroy');
+    Route::delete('archivo/{archivo}', [\App\Http\Controllers\KawsayAporteController::class, 'destroyArchivo'])->name('archivo.destroy');
+});
+// Materias (áreas curriculares) de las fichas, con su color.
+Route::resource('Kawsay-Materias', \App\Http\Controllers\KawsayMateriaController::class)->names('kawsaymaterias')->parameters(['Kawsay-Materias' => 'materia'])->except('show')->middleware(['auth', 'role:admin|kawsay']);
 Route::delete('Kawsay-Temas/{tema}/comentarios/{comentario}', [KawsayTemaController::class, 'destroyComentario'])->name('kawsaytemas.comentarios.destroy')->middleware(['auth', 'role:admin|kawsay']);
 
 Route::get('Kawsay-Comentarios', [KawsayComentarioController::class, 'index'])->name('kawsaycomentarios.index')->middleware(['auth', 'role:admin|kawsay']);
@@ -130,7 +159,8 @@ Route::delete('Administrador-Backups/{nombre}', [BackupController::class, 'destr
 //Canciones
 Route::resource('Categorias-canciones', CancionesCategoriaController::class)->names('cancionescat')->middleware(['auth', 'role:admin|audios|sisicha']);
 Route::resource('canciones', CancionesController::class)->names('canciones')->middleware(['auth', 'role:admin|audios|sisicha']);
-Route::get('canciones-Puklla', [CancionesController::class, 'canciones'])->name('cancionesPuklla')->middleware('auth');
+// Canciones de Radio: públicas, se escuchan sin cuenta (el stream canciones.stream ya era público).
+Route::get('canciones-Puklla', [CancionesController::class, 'canciones'])->name('cancionesPuklla');
 Route::get('canciones/{cancion}/stream', [AudioStreamController::class, 'cancion'])->name('canciones.stream');
 
 Route::get('resultados-de-busqueda', [EnlacesController::class, 'busqueda'])->name('busqueda');
@@ -165,12 +195,38 @@ Route::prefix('sisipedia')->name('sisipedia.')->group(function () {
         Route::get('aportaciones', [AportacionController::class, 'adminIndex'])
             ->name('aportaciones.index');
     });
-    // Crear aportación: público (cualquier visitante puede aportar)
+
+    // Estadísticas de uso público de Radio (visitas, descargas, reproducciones por día)
+    Route::middleware(['auth', 'role:admin|sisicha'])->group(function () {
+        Route::get('estadisticas', [\App\Http\Controllers\sisipedia\EstadisticasController::class, 'index'])
+            ->name('estadisticas');
+        Route::get('estadisticas/exportar', [\App\Http\Controllers\sisipedia\EstadisticasController::class, 'exportar'])
+            ->name('estadisticas.exportar');
+    });
+    // Crear aportación: público (cualquier visitante puede aportar). Se publica al instante,
+    // así que se limita a 10 envíos por minuto por IP (y el formulario lleva un campo trampa).
+    // El 3.er parámetro (prefijo) da a este límite su propio contador: sin él, todas las rutas
+    // con throttle:N,1 comparten uno por IP y 10 búsquedas bloqueaban el envío de un aporte.
     Route::post('categories/{category}/aportaciones', [AportacionController::class, 'store'])
+        ->middleware('throttle:10,1,aportes-envio')
         ->name('categories.aportaciones.store');
 
     Route::post('aportaciones/general', [AportacionController::class, 'storeStandalone'])
+        ->middleware('throttle:10,1,aportes-envio')
         ->name('aportaciones.general.store');
+
+    // Todos los aportes (público, paginado) y la página propia de cada uno.
+    Route::get('aportes', [AportacionController::class, 'publicIndex'])
+        ->middleware('throttle:60,1,aportes-lista')
+        ->name('aportaciones.publico');
+    Route::get('aportes/{aportacion}', [AportacionController::class, 'show'])
+        ->whereNumber('aportacion')
+        ->name('aportaciones.show');
+    // Un visitante avisa que un aporte no es adecuado (los aportes se publican al instante).
+    Route::post('aportes/{aportacion}/reportar', [AportacionController::class, 'reportar'])
+        ->whereNumber('aportacion')
+        ->middleware('throttle:5,1,aportes-reporte')
+        ->name('aportaciones.reportar');
 
     // Eliminar: solo admin o sisicha
     Route::middleware(['auth', 'role:admin|sisicha'])
@@ -184,6 +240,12 @@ Route::prefix('sisipedia')->name('sisipedia.')->group(function () {
             ->name('aportaciones.update');
         Route::delete('aportaciones/{aportacion}', [AportacionController::class, 'destroyStandalone'])
             ->name('aportaciones.destroy');
+        // Volver a poner en cola un archivo que no se pudo subir a Drive.
+        // Ocultar / volver a publicar desde la página pública del aporte.
+        Route::post('aportaciones/{aportacion}/visibilidad', [AportacionController::class, 'alternarVisibilidad'])
+            ->name('aportaciones.visibilidad');
+        Route::post('aportaciones/archivo/{archivo}/reintentar', [AportacionController::class, 'reintentarArchivo'])
+            ->name('aportaciones.archivo.reintentar');
     });
 
     // Streaming de audio (proxy a Google Drive con soporte de Range para poder adelantar/atrasar)

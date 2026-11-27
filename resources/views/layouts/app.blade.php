@@ -89,7 +89,28 @@
                         <span class="admin-topbar__date-corta">{{ ucfirst($hoy->translatedFormat('D j M Y')) }}</span>
                     </time>
                 </div>
+                @php $buscadorKawsay = $proyectoActual === 'kawsay' && auth()->user()?->hasAnyRole(['admin', 'kawsay']); @endphp
+                @if ($buscadorKawsay)
+                    {{-- Buscador de Kawsay en todas sus vistas: sugerencias en vivo (public/js/kawsay-buscador-admin.js)
+                         y Enter → página con todos los resultados. Funciona sin JS (formulario GET). --}}
+                    <form action="{{ route('kawsaybuscar.index') }}" method="GET" role="search" class="kab-topbar"
+                          data-kab data-sugerencias="{{ route('kawsaybuscar.sugerencias') }}">
+                        <label for="kab_topbar_q" class="sr-only">Buscar en Kawsay</label>
+                        <i class="fa fa-search kab-topbar__icono" aria-hidden="true"></i>
+                        <input type="search" id="kab_topbar_q" name="q" maxlength="120" autocomplete="off"
+                               value="{{ request()->routeIs('kawsaybuscar.index') ? request('q') : '' }}"
+                               placeholder="Buscar tema, archivo, libro…" class="kab-topbar__input"
+                               role="combobox" aria-expanded="false" aria-controls="kab_topbar_lista" aria-autocomplete="list">
+                        <kbd class="kab-topbar__atajo" title="Atajo: tecla /" aria-hidden="true">/</kbd>
+                        <div class="kab-topbar__lista" id="kab_topbar_lista" role="listbox" aria-label="Sugerencias" hidden></div>
+                    </form>
+                @endif
                 <div class="admin-topbar__actions">
+                    @if ($buscadorKawsay)
+                        <a href="{{ route('kawsaybuscar.index') }}" class="admin-topbar__icon-btn kab-topbar-movil" title="Buscar en Kawsay" aria-label="Buscar en Kawsay">
+                            <i class="fa fa-search"></i>
+                        </a>
+                    @endif
                     <a href="{{ route('hub') }}" class="admin-topbar__icon-btn" title="Volver al inicio" aria-label="Volver al inicio">
                         <i class="fa fa-home"></i>
                     </a>
@@ -140,6 +161,9 @@
 
     <script src="{{ asset('js/admin-panel.js') }}" defer></script>
     @stack('scripts')
+    @if ($buscadorKawsay ?? false)
+        <script src="{{ asset('js/kawsay-buscador-admin.js') }}?v={{ @filemtime(public_path('js/kawsay-buscador-admin.js')) }}" defer></script>
+    @endif
 </body>
 
 </html>

@@ -46,6 +46,11 @@ class KawsayTaxonomia
             'fa-clipboard-list' => 'fa-list-alt',
             'fa-book-open' => 'fa-book',
             'fa-map-marker-alt' => 'fa-map-marker',
+            // Íconos de las áreas (elegidos para el sitio público, FA 6)
+            'fa-mountain' => 'fa-tree',
+            'fa-drum' => 'fa-music',
+            'fa-seedling' => 'fa-leaf',
+            'fa-hands-helping' => 'fa-handshake-o',
         ][$icono] ?? $icono;
     }
 

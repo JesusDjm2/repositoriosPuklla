@@ -18,8 +18,11 @@
     - $heroTitleSmall (bool, opcional)  usa el tamaño reducido (para nombres de categoría/registro)
     - $heroMeta       (array, opcional) [['icon' => 'fa-book-open', 'text' => '12 textos'], ...]
     - $heroCta        (array|null, opcional) ['href' => ..., 'icon' => ..., 'label' => ...]
+    - $heroCompact    (bool, opcional)  hero bajo para páginas de uso (listados, un aporte):
+                          el contenido aparece sin tener que deslizar una pantalla entera.
     - $heroSearchRoute (string|null, opcional) URL de un buscador simple en el hero (ej. la
                           búsqueda propia de Kawsay); $heroSearchPlaceholder su texto de ayuda.
+    - $heroSearchName  (string, opcional) nombre del campo: 'query' (Kawsay, por defecto) o 'q' (Sisipedia).
     - $heroFormatButtons (bool, opcional) buscador + accesos por formato (Audios/PDF/
                           Imágenes/Videos) + link al árbol completo, igual que en el
                           hero de /repositorio/sisipedia (welcome.blade.php). Uso
@@ -33,9 +36,21 @@
     $heroCta = $heroCta ?? null;
     $heroFormatButtons = $heroFormatButtons ?? false;
     $heroSearchRoute = $heroSearchRoute ?? null;
+    $heroCompact = $heroCompact ?? false;
+    $heroSearchName = $heroSearchName ?? 'query';
+
+    // Celulares: si junto a la imagen .webp existe su versión "-960.webp", el
+    // navegador baja esa (≈100 KB) en vez de la de escritorio. Se generan juntas.
+    $heroBgMovil = null;
+    if (str_ends_with($heroBg, '.webp')) {
+        $movil = preg_replace('/\.webp$/', '-960.webp', $heroBg);
+        $relativa = ltrim(str_replace(rtrim(asset(''), '/'), '', $movil), '/');
+        $heroBgMovil = is_file(public_path($relativa)) ? $movil : null;
+    }
 @endphp
-<div class="lib-hero {{ $heroFormatButtons ? 'lib-hero--formats' : '' }}">
-    <img src="{{ $heroBg }}" alt="{{ $heroBgAlt }}" class="lib-hero__bg" loading="eager">
+<div class="lib-hero {{ $heroFormatButtons ? 'lib-hero--formats' : '' }} {{ $heroCompact ? 'lib-hero--compact' : '' }}">
+    <img src="{{ $heroBg }}" alt="{{ $heroBgAlt }}" class="lib-hero__bg" loading="eager" fetchpriority="high" decoding="async"
+        @if ($heroBgMovil) srcset="{{ $heroBgMovil }} 960w, {{ $heroBg }} 1600w" sizes="100vw" @endif>
     <div class="lib-hero__overlay"></div>
     <div class="lib-hero__content">
         <p class="lib-hero__eyebrow">{{ $heroEyebrow }}</p>
@@ -52,9 +67,9 @@
             <form action="{{ $heroSearchRoute }}" method="GET" role="search" class="sisipedia-hero-search kawsay-hero-search mx-auto mt-3">
                 <div class="input-group shadow">
                     <span class="input-group-text bg-white"><i class="fa fa-search"></i></span>
-                    <input type="search" name="query" class="form-control" aria-label="Buscar"
-                        placeholder="{{ $heroSearchPlaceholder ?? 'Buscar...' }}" value="{{ request('query') }}"
-                        minlength="3" maxlength="120" autocomplete="off" required>
+                    <input type="search" name="{{ $heroSearchName }}" class="form-control" aria-label="Buscar"
+                        placeholder="{{ $heroSearchPlaceholder ?? 'Buscar...' }}" value="{{ request($heroSearchName) }}"
+                        minlength="{{ $heroSearchName === 'q' ? 2 : 3 }}" maxlength="120" autocomplete="off" required>
                     <button class="btn fw-semibold px-4 text-white" type="submit">Buscar</button>
                 </div>
             </form>
@@ -102,18 +117,10 @@
             @include('sisichakuna.partials.buscar-sugerencias')
         @endif
         @if ($heroCta)
-            <div class="mt-3">
-                <a href="{{ $heroCta['href'] }}"
-                   style="display:inline-flex;align-items:center;gap:.45rem;
-                          background:rgba(255,255,255,.15);backdrop-filter:blur(6px);
-                          border:1px solid rgba(255,255,255,.35);border-radius:999px;
-                          color:#fff;font-size:.82rem;font-weight:600;
-                          padding:.45rem 1.1rem;text-decoration:none;
-                          transition:background .2s,transform .18s;"
-                   onmouseover="this.style.background='rgba(255,255,255,.28)';this.style.transform='translateY(-2px)'"
-                   onmouseout="this.style.background='rgba(255,255,255,.15)';this.style.transform=''">
-                    <i class="fa {{ $heroCta['icon'] ?? 'fa-arrow-right' }}"></i> {{ $heroCta['label'] }}
-                    <i class="fa fa-arrow-right" style="font-size:.72rem;opacity:.8;"></i>
+            <div class="lib-hero__cta-wrap">
+                <a href="{{ $heroCta['href'] }}" class="lib-hero__cta">
+                    <i class="fa {{ $heroCta['icon'] ?? 'fa-arrow-right' }}" aria-hidden="true"></i> {{ $heroCta['label'] }}
+                    <i class="fa fa-arrow-right lib-hero__cta-arrow" aria-hidden="true"></i>
                 </a>
             </div>
         @endif
@@ -139,17 +146,15 @@
                 });
             }
 
-            gsap.set('.lib-hero__eyebrow', { y: 24 });
-            gsap.set('.lib-hero__title', { y: 32 });
-            gsap.set('.lib-hero__meta', { y: 18 });
-            gsap.set('.lib-hero__content .mt-3', { opacity: 0, y: 14 });
-
+            // El texto es visible por defecto (estilos.css): si GSAP no carga o falla,
+            // el título igual se lee. Aquí solo se anima DESDE invisible.
+            if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             gsap.timeline({ defaults: { ease: 'power3.out' } })
-                .to('.lib-hero__eyebrow', { opacity: 1, y: 0, duration: .8 }, .25)
-                .to('.lib-hero__title', { opacity: 1, y: 0, duration: .9 }, .45)
-                .to('.lib-hero__divider', { width: 56, duration: .55 }, .85)
-                .to('.lib-hero__meta', { opacity: 1, y: 0, duration: .6 }, 1.05)
-                .to('.lib-hero__content .mt-3', { opacity: 1, y: 0, duration: .5 }, 1.25);
+                .from('.lib-hero__eyebrow', { opacity: 0, y: 24, duration: .8 }, .15)
+                .from('.lib-hero__title', { opacity: 0, y: 32, duration: .9 }, .3)
+                .from('.lib-hero__divider', { width: 0, duration: .55 }, .65)
+                .from('.lib-hero__meta', { opacity: 0, y: 18, duration: .6 }, .8)
+                .from('.lib-hero__cta-wrap', { opacity: 0, y: 14, duration: .5 }, .95);
         }
 
         if (document.readyState === 'loading') {

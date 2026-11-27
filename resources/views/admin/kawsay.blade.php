@@ -84,6 +84,26 @@
         </div>
     </div>
 
+    @if (\App\Models\KawsayMateria::disponible())
+        {{-- Materias de las fichas (áreas curriculares con color) --}}
+        <div class="row mt-4">
+            <div class="col-md-6 col-lg-4 mb-2">
+                <x-dash-card
+                    href="{{ route('kawsaymaterias.index') }}"
+                    icono="fa-graduation-cap"
+                    variante="temas"
+                    titulo="Materias de las fichas"
+                    descripcion="Áreas curriculares (Matemática, CTA, Sociales, Comunicación…) con su color.">
+                    <x-slot:badges>
+                        <span class="stat-badge badge-taqe">
+                            <i class="fa fa-graduation-cap"></i> {{ \App\Models\KawsayMateria::count() }} materias
+                        </span>
+                    </x-slot:badges>
+                </x-dash-card>
+            </div>
+        </div>
+    @endif
+
     {{-- Moderación de Comunidad --}}
     <h2 class="h5 font-weight-bold mb-1 mt-4">Comunidad y Participación</h2>
     <p class="text-muted mb-3" style="font-size:.9rem;">
@@ -95,8 +115,8 @@
                 href="{{ route('kawsaycomentarios.index') }}"
                 icono="fa-comments"
                 variante="comentarios"
-                titulo="Comentarios y Aportes"
-                descripcion="Bandeja de moderación de comentarios públicos registrados en las fichas.">
+                titulo="Comentarios"
+                descripcion="Bandeja de moderación de comentarios públicos registrados en los temas.">
                 <x-slot:badges>
                     <span class="stat-badge badge-categorias">
                         <i class="fa fa-commenting-o"></i> {{ $conteos['Comentarios'] ?? 0 }} comentarios
@@ -104,6 +124,25 @@
                 </x-slot:badges>
             </x-dash-card>
         </div>
+        @if (\App\Models\KawsayAporte::disponible())
+            <div class="col-md-6 col-lg-4 mb-4">
+                <x-dash-card
+                    href="{{ route('kawsayaportes.index') }}"
+                    icono="fa-users"
+                    variante="comentarios"
+                    titulo="Aportes de la comunidad"
+                    descripcion="Experiencias y archivos que comparten docentes, líderes y estudiantes en cada tema.">
+                    <x-slot:badges>
+                        <span class="stat-badge badge-categorias">
+                            <i class="fa fa-users"></i> {{ \App\Models\KawsayAporte::count() }} aportes
+                        </span>
+                        <span class="stat-badge badge-registros">
+                            <i class="fa fa-paperclip"></i> {{ \App\Models\KawsayAporteArchivo::count() }} archivos
+                        </span>
+                    </x-slot:badges>
+                </x-dash-card>
+            </div>
+        @endif
     </div>
 
     {{-- Catálogo de Libros y Videos Kawsay --}}
