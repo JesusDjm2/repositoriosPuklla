@@ -25,8 +25,8 @@ class EstadisticasController extends Controller
 
     /** Tipo de ranking → [etiqueta, ícono FA4]. */
     public const TIPOS = [
+        'audios' => ['Audios', 'fa-headphones'], // lo principal de Radio: primero y por defecto
         'temas' => ['Temas', 'fa-sitemap'],
-        'audios' => ['Audios', 'fa-headphones'],
         'pdf' => ['PDF', 'fa-file-pdf-o'],
         'aportes' => ['Aportes', 'fa-comments'],
         'canciones' => ['Canciones', 'fa-music'],
@@ -96,13 +96,13 @@ class EstadisticasController extends Controller
     /** @return array{tipo: string, periodo: string, orden: string, rango: string} */
     private function filtros(Request $request): array
     {
-        $tipo = (string) $request->query('tipo', 'temas');
+        $tipo = (string) $request->query('tipo', 'audios');
         $periodo = (string) $request->query('periodo', '30');
         $orden = (string) $request->query('orden', 'uso');
         $rango = (string) $request->query('rango', '30d');
 
         return [
-            'tipo' => array_key_exists($tipo, self::TIPOS) ? $tipo : 'temas',
+            'tipo' => array_key_exists($tipo, self::TIPOS) ? $tipo : 'audios',
             'periodo' => array_key_exists($periodo, EstadisticasUso::PERIODOS) ? $periodo : '30',
             'orden' => array_key_exists($orden, self::ORDENES) ? $orden : 'uso',
             'rango' => $rango === '12m' ? '12m' : '30d',

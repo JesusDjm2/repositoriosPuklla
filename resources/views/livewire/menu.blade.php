@@ -22,14 +22,13 @@
             ['label' => 'Inicio', 'href' => route('cancionesPuklla'), 'active' => request()->routeIs('cancionesPuklla'), 'icon' => 'fa-music'],
         ];
     } elseif ($isSisipedia) {
-        // Audios/PDF/Imágenes/Videos se eligen en la portada (botones de formato);
-        // el menú lleva a las dos puertas de contenido: el árbol de Registros y los
-        // Aportes de la comunidad. El logo apunta a Inicio ($navItems[0]['href']).
+        // Menú corto: Inicio, Audios (lo más usado de Radio), Nosotros, Contáctanos.
+        // PDF/Imágenes/Videos, el árbol, aportes y canciones se alcanzan desde la portada.
+        // El logo apunta a Inicio ($navItems[0]['href']).
         $navItems = [
             ['label' => 'Inicio', 'href' => route('index'), 'active' => request()->routeIs('index'), 'icon' => 'fa-home'],
-            ['label' => 'Registros', 'href' => route('public.sisi'), 'active' => request()->routeIs('public.sisi', 'public.categoria.sisi', 'sisipedia.categories.show', 'sisipedia.search'), 'icon' => 'fa-sitemap'],
-            ['label' => 'Aportes', 'href' => route('sisipedia.aportaciones.publico'), 'active' => request()->routeIs('sisipedia.aportaciones.publico', 'sisipedia.aportaciones.show'), 'icon' => 'fa-comments'],
-            ['label' => 'Canciones', 'href' => route('cancionesPuklla'), 'active' => request()->routeIs('cancionesPuklla'), 'icon' => 'fa-music'],
+            // Los audios del árbol son el corazón de Radio (la mayoría de registros): acceso directo.
+            ['label' => 'Audios', 'href' => route('public.sisi', ['tipo' => 'audio']), 'active' => request()->routeIs('public.sisi') && request('tipo') === 'audio', 'icon' => 'fa-headphones'],
             ['label' => 'Nosotros', 'href' => route('sisipedia.nosotros'), 'active' => request()->routeIs('sisipedia.nosotros'), 'icon' => 'fa-info-circle'],
             ['label' => 'Contáctanos', 'href' => route('sisipedia.contacto'), 'active' => request()->routeIs('sisipedia.contacto'), 'icon' => 'fa-envelope'],
         ];

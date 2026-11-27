@@ -361,6 +361,7 @@
                                     title="{{ $archivo->nombre_original ?? 'Audio' }}">
                                     {{ $archivo->nombre_legible }}
                                 </h6>
+                                @include('sisichakuna.partials.contador-archivo')
                             </div>
                         </div>
 
@@ -566,6 +567,7 @@
                                     title="{{ $archivo->nombre_original ?? 'PDF' }}">
                                     {{ $archivo->nombre_legible }}
                                 </h6>
+                                @include('sisichakuna.partials.contador-archivo')
                             </div>
                         </div>
 

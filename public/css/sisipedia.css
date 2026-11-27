@@ -1266,21 +1266,35 @@ a.sisi-sr-item:active { background: color-mix(in srgb, var(--area) 12%, #fff); }
 }
 .hap-card--compacta .hap-card__foot i { transition: transform .18s var(--sisi-ease); }
 
-/* ═══ Menú de Radio con 6 enlaces (Inicio, Registros, Aportes, Canciones, Nosotros,
-   Contáctanos) en pantallas medianas: sin íconos en los enlaces y sin las redes
-   (siguen en el pie de página), para que todo quepa en una línea. Solo Radio tiene
-   6 enlaces, por eso vive aquí y no en estilos.css. */
-@media (min-width: 768px) and (max-width: 1199.98px) {
-    .menuPuklla .menu-nav--primary .menu-link { padding: .55rem .55rem; letter-spacing: 0; }
-    .menuPuklla .menu-nav--primary .menu-link i { display: none; }
-    /* estilos.css las fuerza con display:inline-flex !important */
-    .menuPuklla .menu-actions .menu-link--social { display: none !important; }
-    .menuPuklla .menu-sidebar,
-    .menuPuklla .menu-nav--primary { flex-wrap: nowrap; }
-    .menuPuklla .menu-nav--primary .menu-link { white-space: nowrap; }
+/* ═══ Portada: acceso principal a los audios (lo más usado de Radio) ═════════
+   Botón sólido con el número de audios; los demás formatos quedan como
+   secundarios debajo (.sisipedia-hero-format-btn, estilos.css). */
+.sisi-hero-audios {
+    display: inline-flex; align-items: center; gap: .6rem;
+    min-height: var(--sisi-tactil);
+    margin: 1.1rem auto 0;
+    padding: .7rem 1.4rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--sisi-acento);
+    font-size: 1rem; font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .28);
+    transition: transform .18s var(--sisi-ease), box-shadow .18s var(--sisi-ease);
+}
+.sisi-hero-audios strong { font-weight: 800; }
+.sisi-hero-audios > .fa-headphones { font-size: 1.15rem; }
+.sisi-hero-audios__flecha { transition: transform .18s var(--sisi-ease); }
+.sisi-hero-audios:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.sisi-hero-audios:active { transform: translateY(1px); }
+@media (hover: hover) {
+    .sisi-hero-audios:hover { color: var(--sisi-acento-hover); transform: translateY(-1px); box-shadow: 0 14px 30px rgba(0, 0, 0, .34); }
+    .sisi-hero-audios:hover .sisi-hero-audios__flecha { transform: translateX(3px); }
+}
+@media (max-width: 575.98px) {
+    .sisi-hero-audios { font-size: .92rem; padding: .65rem 1.1rem; }
 }
 
-@media (min-width: 768px) and (max-width: 991.98px) {
-    .menuPuklla .menu-nav--primary { gap: 0; margin-right: 0; }
-    .menuPuklla .menu-nav--primary .menu-link { padding: .5rem .4rem; font-size: .72rem; }
-}
+/* Contador discreto de cada material ("12 escuchas · 3 descargas"). */
+.sisi-cuenta { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin: .2rem 0 0; color: var(--sisi-texto-suave); font-size: .72rem; line-height: 1.4; }
+.sisi-cuenta i { font-size: .65rem; opacity: .75; }

@@ -145,6 +145,34 @@ class EstadisticasUso
         return $sumas;
     }
 
+    /**
+     * Total histórico de un evento para varios elementos de una tabla: [id => total].
+     * Para mostrar "12 escuchas" junto a cada audio (una consulta por página).
+     * Si la tabla aún no existe devuelve [] y la vista simplemente no muestra el número.
+     *
+     * @param  array<int, int>  $ids
+     * @return array<int, int>
+     */
+    public static function totales(string $tabla, array $ids, string $evento): array
+    {
+        if ($ids === []) {
+            return [];
+        }
+
+        try {
+            return DB::table('estadisticas_diarias')
+                ->where('tabla', $tabla)
+                ->where('evento', $evento)
+                ->whereIn('elemento_id', $ids)
+                ->groupBy('elemento_id')
+                ->pluck(DB::raw('sum(total)'), 'elemento_id')
+                ->map(fn ($n) => (int) $n)
+                ->all();
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
     /** Ordena filas del ranking por un evento (desempate: total de uso) y corta. */
     public static function ordenar(Collection $filas, string $orden, int $limite = 0): Collection
     {

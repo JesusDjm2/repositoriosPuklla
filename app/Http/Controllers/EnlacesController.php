@@ -184,7 +184,12 @@ class EnlacesController extends Controller
             ->take(8)
             ->get();
 
+        // Cuántos materiales hay por formato (los audios son la mayoría y van destacados).
+        $totalesPorTipo = \Illuminate\Support\Facades\Cache::remember('sisipedia.totales_por_tipo', now()->addMinutes(10),
+            fn () => CategoryFile::query()->selectRaw('tipo, count(*) as total')->groupBy('tipo')->pluck('total', 'tipo')->all());
+
         return view('welcome', compact(
+            'totalesPorTipo',
             'ultimosAudios',
             'ultimosPdf',
             'ultimosImagenes',

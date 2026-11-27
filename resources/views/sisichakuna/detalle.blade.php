@@ -94,9 +94,8 @@
                     @endphp
                     <div class="sisi-reg__titlerow">
                         <h1 class="sisi-reg__title">{{ $category->display_name }}</h1>
-                        {{-- Solo para el equipo: al público un "1 visita" no le informa y desanima.
-                             El detalle completo está en el panel (Estadísticas de Radio). --}}
-                        @if (($nVisitas > 0 || $nDescargas > 0) && auth()->check() && auth()->user()->hasAnyRole(['admin', 'sisicha']))
+                        {{-- Contadores públicos, discretos (texto pequeño y gris); en 0 no se muestran. --}}
+                        @if ($nVisitas > 0 || $nDescargas > 0)
                             <p class="sisi-reg__stats">
                                 @if ($nVisitas > 0)
                                     <span><i class="fa fa-eye" aria-hidden="true"></i>{{ $Contador::formato($nVisitas) }} {{ $nVisitas === 1 ? 'visita' : 'visitas' }}</span>
@@ -219,7 +218,8 @@
                                         <span class="sisi-file__text">
                                             <span class="sisi-file__name" title="{{ $archivo->nombre_original ?: $nombre }}">{{ $nombre }}</span>
                                             <span class="sisi-file__type">
-                                                {{ $m['label'] }}@if ($hayContadores && (int) $archivo->descargas > 0), {{ $Contador::formato((int) $archivo->descargas) }} {{ (int) $archivo->descargas === 1 ? 'descarga' : 'descargas' }}@endif
+                                                @php $nEsc = (int) ($escuchas[$archivo->id] ?? 0); $nDes = $hayContadores ? (int) $archivo->descargas : 0; @endphp
+                                                {{ $m['label'] }}@if ($nEsc > 0) · {{ $Contador::formato($nEsc) }} {{ $nEsc === 1 ? 'escucha' : 'escuchas' }}@endif @if ($nDes > 0) · {{ $Contador::formato($nDes) }} {{ $nDes === 1 ? 'descarga' : 'descargas' }}@endif
                                             </span>
                                         </span>
                                         <span class="sisi-file__actions">

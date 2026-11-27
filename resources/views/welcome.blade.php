@@ -38,12 +38,15 @@
 
             @include('sisichakuna.partials.buscar-sugerencias')
 
-            <p class="sisipedia-hero-formats-label sisipedia-hero-anim">O explora por formato</p>
+            {{-- Los audios son el corazón de Radio (la mayoría del archivo): acceso principal y con su número. --}}
+            <a href="{{ route('public.sisi', ['tipo' => 'audio']) }}" class="sisi-hero-audios sisipedia-hero-anim">
+                <i class="fa fa-headphones" aria-hidden="true"></i>
+                <span>Escucha los <strong>{{ number_format($totalesPorTipo['audio'] ?? 0) }} audios</strong> de la Radio</span>
+                <i class="fa fa-arrow-right sisi-hero-audios__flecha" aria-hidden="true"></i>
+            </a>
+
+            <p class="sisipedia-hero-formats-label sisipedia-hero-anim">O explora otros formatos</p>
             <div class="sisipedia-hero-formats sisipedia-hero-anim">
-                <a href="{{ route('public.sisi', ['tipo' => 'audio']) }}"
-                    class="sisipedia-hero-format-btn sisipedia-hero-format-btn--audio">
-                    <i class="fa fa-music"></i>Audios
-                </a>
                 <a href="{{ route('public.sisi', ['tipo' => 'pdf']) }}"
                     class="sisipedia-hero-format-btn sisipedia-hero-format-btn--pdf">
                     <i class="fa fa-file-pdf"></i>PDF
@@ -122,9 +125,11 @@
         </div> --}}
 
 
+        {{-- Audios primero: es lo que más se busca y lo que más tiene Radio. --}}
+        @include('partials.home-latest-archivos', ['tipo' => 'audio', 'items' => $ultimosAudios])
+
         @include('partials.home-aporte-form')
 
-        @include('partials.home-latest-archivos', ['tipo' => 'audio', 'items' => $ultimosAudios])
         @include('partials.home-latest-archivos', ['tipo' => 'pdf', 'items' => $ultimosPdf])
         @include('partials.home-latest-archivos', ['tipo' => 'imagen', 'items' => $ultimosImagenes])
         @include('partials.home-latest-archivos', ['tipo' => 'video', 'items' => $ultimosVideos])

@@ -331,7 +331,10 @@ class CategoryController extends Controller
         // Una visita por persona y sesión; no cuenta robots (ver ContadorSisipedia).
         \App\Services\ContadorSisipedia::visita($category, request());
 
-        return view('sisichakuna.detalle', compact('category', 'breadcrumbs'));
+        // Escuchas de cada audio (contador sutil junto a cada material).
+        $escuchas = \App\Services\EstadisticasUso::totales('category_files', $category->files->pluck('id')->all(), 'reproduccion');
+
+        return view('sisichakuna.detalle', compact('category', 'breadcrumbs', 'escuchas'));
     }
 
     public function adminShow(Category $category)
@@ -450,7 +453,10 @@ class CategoryController extends Controller
                 ->paginate(24)
                 ->withQueryString();
 
-            return view('sisichakuna.show', compact('archivos', 'tipo', 'archivoCounts', 'q'));
+            // Escuchas de los archivos de esta página (contador sutil en cada tarjeta).
+            $escuchas = \App\Services\EstadisticasUso::totales('category_files', $archivos->pluck('id')->all(), 'reproduccion');
+
+            return view('sisichakuna.show', compact('archivos', 'tipo', 'archivoCounts', 'q', 'escuchas'));
         }
 
         // Enlaces viejos (?buscar=) apuntaban al filtro del árbol: ahora hay búsqueda propia.
