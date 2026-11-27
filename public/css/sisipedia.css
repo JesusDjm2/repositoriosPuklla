@@ -1298,3 +1298,118 @@ a.sisi-sr-item:active { background: color-mix(in srgb, var(--area) 12%, #fff); }
 /* Contador discreto de cada material ("12 escuchas · 3 descargas"). */
 .sisi-cuenta { display: flex; flex-wrap: wrap; gap: 0 .75rem; margin: .2rem 0 0; color: var(--sisi-texto-suave); font-size: .72rem; line-height: 1.4; }
 .sisi-cuenta i { font-size: .65rem; opacity: .75; }
+
+/* ═══ Portada: secciones "recientes" por formato (.sisi-ult) ═══════════════════
+   partials/home-latest-archivos. Audios y PDF en filas compactas (2 columnas en
+   escritorio); imágenes y videos en galería. El color del formato sale de
+   data-tipo (--tipo-color, sección 1). */
+.sisi-ult { margin: 2.5rem 0 3rem; }
+
+.sisi-ult__head {
+    display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+    gap: .75rem 1rem; margin-bottom: 1.1rem; padding-bottom: .85rem;
+    border-bottom: 1px solid var(--sisi-linea);
+}
+.sisi-ult__eyebrow {
+    display: inline-flex; align-items: center; gap: .4rem;
+    color: var(--tipo-color); font-size: .74rem; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase;
+}
+.sisi-ult__titulo { margin: .15rem 0 0; color: var(--sisi-texto); font-size: clamp(1.35rem, 1.1rem + .9vw, 1.75rem); line-height: 1.15; }
+
+.sisi-ult__todos {
+    display: inline-flex; align-items: center; gap: .45rem;
+    min-height: var(--sisi-tactil); padding: .5rem 1.05rem;
+    border: 1px solid var(--sisi-acento-borde); border-radius: 999px;
+    background: var(--sisi-superficie); color: var(--sisi-acento);
+    font-size: .86rem; font-weight: 600; text-decoration: none;
+    transition: background-color .18s var(--sisi-ease), color .18s var(--sisi-ease), border-color .18s var(--sisi-ease);
+}
+.sisi-ult__todos i { font-size: .8rem; transition: transform .18s var(--sisi-ease); }
+.sisi-ult__todos:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 2px; }
+@media (hover: hover) {
+    .sisi-ult__todos:hover { background: var(--sisi-acento); border-color: var(--sisi-acento); color: #fff; }
+    .sisi-ult__todos:hover i { transform: translateX(3px); }
+}
+
+/* ─── Filas (audio, PDF) ─── */
+.sisi-ult__lista { display: grid; grid-template-columns: 1fr; gap: .75rem; }
+@media (min-width: 992px) { .sisi-ult__lista { grid-template-columns: 1fr 1fr; gap: .85rem 1rem; } }
+
+.sisi-ult__fila {
+    display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start;
+    gap: .35rem .85rem; padding: .85rem .95rem;
+    border: 1px solid var(--sisi-linea); border-radius: var(--sisi-radio-sm);
+    background: var(--sisi-superficie); box-shadow: var(--sisi-sombra);
+    transition: border-color .18s var(--sisi-ease), box-shadow .18s var(--sisi-ease);
+}
+@media (hover: hover) { .sisi-ult__fila:hover { border-color: color-mix(in srgb, var(--tipo-color) 35%, var(--sisi-linea)); box-shadow: var(--sisi-sombra-alta); } }
+
+.sisi-ult__icono {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.6rem; height: 2.6rem; border-radius: .7rem;
+    background: color-mix(in srgb, var(--tipo-color) 11%, #fff); color: var(--tipo-color); font-size: 1.05rem;
+}
+.sisi-ult__cuerpo { min-width: 0; }
+.sisi-ult__nombre {
+    margin: 0; color: var(--sisi-texto); font-size: .95rem; font-weight: 600; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere;
+}
+.sisi-ult__meta { margin: .2rem 0 0; color: var(--sisi-texto-suave); font-size: .8rem; line-height: 1.35; overflow-wrap: anywhere; }
+.sisi-ult__meta a { color: var(--sisi-acento); font-weight: 600; text-decoration: none; }
+.sisi-ult__meta a:hover { text-decoration: underline; }
+.sisi-ult__padre { color: var(--sisi-texto-suave); }
+
+/* Audio: el reproductor ocupa todo el ancho bajo el texto. */
+.sisi-ult__reproductor { grid-column: 1 / -1; margin-top: .35rem; }
+.sisi-ult__reproductor .audio-player { margin: 0; }
+
+.sisi-ult__acciones { display: flex; gap: .4rem; align-self: center; }
+.sisi-ult__acciones .btn { min-height: 2.4rem; display: inline-flex; align-items: center; gap: .35rem; border-radius: .6rem; font-weight: 600; }
+.sisi-ult__descargar { width: 2.4rem; justify-content: center; }
+@media (max-width: 575.98px) {
+    .sisi-ult__fila { grid-template-columns: auto minmax(0, 1fr); }
+    .sisi-ult__acciones { grid-column: 1 / -1; }
+    .sisi-ult__acciones .sisi-ult__preview { flex: 1; justify-content: center; }
+}
+
+/* ─── Galería (imágenes, videos) ─── */
+.sisi-ult__galeria { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .85rem; }
+@media (min-width: 768px) { .sisi-ult__galeria { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; } }
+
+.sisi-ult__foto { min-width: 0; }
+.sisi-ult__foto-btn {
+    position: relative; display: block; width: 100%; aspect-ratio: 4 / 3; padding: 0; overflow: hidden;
+    border: 0; border-radius: var(--sisi-radio-sm); background: color-mix(in srgb, var(--tipo-color) 10%, #f4f1ec);
+    box-shadow: var(--sisi-sombra); cursor: pointer;
+}
+.sisi-ult[data-tipo="video"] .sisi-ult__foto-btn { aspect-ratio: 16 / 9; background: #1c1916; }
+.sisi-ult__foto-btn img { width: 100%; height: 100%; object-fit: cover; transition: transform .35s var(--sisi-ease); }
+.sisi-ult__foto-btn::after { /* degradado para leer el nombre sobre la foto */
+    content: ''; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, rgba(0, 0, 0, .72)); pointer-events: none;
+}
+.sisi-ult__foto-nombre {
+    position: absolute; left: .7rem; right: .7rem; bottom: .55rem; z-index: 1;
+    color: #fff; font-size: .82rem; font-weight: 600; line-height: 1.25; text-align: left;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.sisi-ult__foto-icono {
+    position: absolute; top: .55rem; right: .55rem; z-index: 1;
+    display: inline-flex; align-items: center; justify-content: center; width: 2.1rem; height: 2.1rem;
+    border-radius: 50%; background: rgba(255, 255, 255, .92); color: var(--sisi-texto); font-size: .8rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, .25); transition: transform .18s var(--sisi-ease);
+}
+.sisi-ult[data-tipo="video"] .sisi-ult__foto-icono { top: 50%; right: 50%; transform: translate(50%, -50%); width: 3rem; height: 3rem; font-size: 1rem; }
+.sisi-ult__foto-btn:focus-visible { outline: 3px solid var(--sisi-acento); outline-offset: 2px; }
+@media (hover: hover) {
+    .sisi-ult__foto-btn:hover img { transform: scale(1.04); }
+    .sisi-ult__foto-btn:hover .sisi-ult__foto-icono { transform: scale(1.08); }
+    .sisi-ult[data-tipo="video"] .sisi-ult__foto-btn:hover .sisi-ult__foto-icono { transform: translate(50%, -50%) scale(1.08); }
+}
+.sisi-ult__tema {
+    display: inline-flex; align-items: center; gap: .35rem; max-width: 100%; margin-top: .45rem;
+    color: var(--sisi-texto-suave); font-size: .78rem; text-decoration: none;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+a.sisi-ult__tema:hover { color: var(--sisi-acento); }
+.sisi-ult__tema i { flex-shrink: 0; font-size: .72rem; }

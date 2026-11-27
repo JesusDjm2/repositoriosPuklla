@@ -168,8 +168,8 @@ class EnlacesController extends Controller
 
     public function index()
     {
-        $ultimosAudios = $this->latestArchivosPorTipo('audio');
-        $ultimosPdf = $this->latestArchivosPorTipo('pdf');
+        $ultimosAudios = $this->latestArchivosPorTipo('audio', 6);
+        $ultimosPdf = $this->latestArchivosPorTipo('pdf', 6);
         $ultimosImagenes = $this->latestArchivosPorTipo('imagen');
         $ultimosVideos = $this->latestArchivosPorTipo('video');
 
@@ -212,6 +212,9 @@ class EnlacesController extends Controller
             ->take($limit)
             ->get()
             ->map(fn (CategoryFile $f) => (object) [
+                'tabla' => 'category_files',
+                'id' => $f->id,
+                'descargas' => (int) ($f->descargas ?? 0),
                 'tipo' => $f->tipo,
                 'drive_id' => $f->drive_id,
                 'nombre' => $f->nombre_legible, // sin código de archivo de la Radio
@@ -237,6 +240,9 @@ class EnlacesController extends Controller
             ->take($limit)
             ->get()
             ->map(fn (AportacionArchivo $f) => (object) [
+                'tabla' => 'aportacion_archivos',
+                'id' => $f->id,
+                'descargas' => (int) ($f->descargas ?? 0),
                 'tipo' => $f->tipo,
                 'drive_id' => $f->drive_id,
                 'nombre' => $f->nombre_original,
@@ -251,10 +257,18 @@ class EnlacesController extends Controller
                 },
             ]);
 
-        return $deCategoria->concat($deAportaciones)
+        $items = $deCategoria->concat($deAportaciones)
             ->sortByDesc(fn ($item) => $item->fecha)
             ->take($limit)
             ->values();
+
+        // Escuchas de cada archivo (contador discreto de la tarjeta), una consulta por tabla.
+        foreach ($items->groupBy('tabla') as $tabla => $grupo) {
+            $totales = \App\Services\EstadisticasUso::totales($tabla, $grupo->pluck('id')->all(), 'reproduccion');
+            $grupo->each(fn ($i) => $i->escuchas = $totales[$i->id] ?? 0);
+        }
+
+        return $items;
     }
 
     public function busqueda(Request $request)

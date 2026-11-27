@@ -1,201 +1,144 @@
 {{--
-    Tarjetas de "últimos registros del árbol" para un tipo de archivo (audio/pdf/imagen/video).
-    Cada tarjeta separa dos acciones: previsualizar el archivo (audio se reproduce inline, video se
-    reproduce inline sobre la miniatura, imagen/PDF abren una vista previa en modal) e ir al registro
-    Sisipedia al que pertenece (o abrir el archivo directo si es un aporte suelto sin registro).
-    Recibe: $tipo (string), $items (Collection de objetos con: tipo, drive_id, nombre, fecha, category, aportante)
-    Estilos: public/css/sisipedia.css (.sisipedia-latest-*; el color sale de data-tipo)
+    Portada de Radio: lo más reciente de un formato (audio/pdf/imagen/video).
+    - Audios y PDF: filas compactas (2 columnas en escritorio) con nombre, tema,
+      contador discreto ("12 escuchas · 3 descargas") y sus acciones.
+    - Imágenes y videos: galería; tocar abre la vista previa.
+    Recibe: $tipo, $items (objetos de EnlacesController::latestArchivosPorTipo:
+            id, tipo, drive_id, nombre, category, aportante, download_url, stream_url,
+            descargas, escuchas), $total (int, cuántos hay de ese formato).
+    Estilos: public/css/sisipedia.css (.sisi-ult*)
 --}}
 @php
     $tipoConfig = [
-        'audio' => ['icon' => 'fa-music', 'label' => 'Audios', 'color' => 'success', 'accion' => 'Escuchar', 'accionIcon' => 'fa-play'],
-        'video' => ['icon' => 'fa-video', 'label' => 'Videos', 'color' => 'warning', 'accion' => 'Reproducir', 'accionIcon' => 'fa-play'],
-        'imagen' => ['icon' => 'fa-image', 'label' => 'Imágenes', 'color' => 'info', 'accion' => 'Ampliar', 'accionIcon' => 'fa-expand'],
-        'pdf' => ['icon' => 'fa-file-pdf', 'label' => 'PDF', 'color' => 'danger', 'accion' => 'Vista previa', 'accionIcon' => 'fa-eye'],
+        'audio' => ['icon' => 'fa-headphones', 'titulo' => 'Audios recientes', 'plural' => 'audios', 'accion' => 'Escuchar', 'accionIcon' => 'fa-play'],
+        'pdf' => ['icon' => 'fa-file-pdf', 'titulo' => 'Documentos recientes', 'plural' => 'documentos PDF', 'accion' => 'Ver', 'accionIcon' => 'fa-eye'],
+        'imagen' => ['icon' => 'fa-image', 'titulo' => 'Imágenes recientes', 'plural' => 'imágenes', 'accion' => 'Ampliar', 'accionIcon' => 'fa-expand'],
+        'video' => ['icon' => 'fa-video', 'titulo' => 'Videos recientes', 'plural' => 'videos', 'accion' => 'Reproducir', 'accionIcon' => 'fa-play'],
     ];
-    $tc = $tipoConfig[$tipo] ?? ['icon' => 'fa-file', 'label' => ucfirst($tipo), 'color' => 'secondary', 'accion' => 'Ver', 'accionIcon' => 'fa-eye'];
-    $conThumbnail = in_array($tipo, ['video', 'imagen'], true);
+    $tc = $tipoConfig[$tipo] ?? ['icon' => 'fa-file', 'titulo' => ucfirst($tipo), 'plural' => $tipo, 'accion' => 'Ver', 'accionIcon' => 'fa-eye'];
+    $esGaleria = in_array($tipo, ['imagen', 'video'], true);
+    $total = (int) ($total ?? 0);
+    $verTodos = route('public.sisi', ['tipo' => $tipo]);
 @endphp
 
 @if ($items->isNotEmpty())
-    <div class="row mt-3 mb-5 sisipedia-latest-section">
-        <div class="col-lg-12">
-            <div class="sisipedia-latest-head">
-                <h2 class="titulosDos">Últimas publicaciones en {{ $tc['label'] }}</h2>
-                <a href="{{ route('public.sisi', ['tipo' => $tipo]) }}" class="verMas">
-                    → Ver más {{ $tc['label'] }}
-                </a>
+    <section class="sisi-ult" data-tipo="{{ $tipo }}" aria-labelledby="sisi-ult-{{ $tipo }}">
+        <header class="sisi-ult__head">
+            <div class="sisi-ult__head-texto">
+                <span class="sisi-ult__eyebrow"><i class="fa {{ $tc['icon'] }}" aria-hidden="true"></i>
+                    {{ $total > 0 ? number_format($total) . ' ' . $tc['plural'] : ucfirst($tc['plural']) }}</span>
+                <h2 class="sisi-ult__titulo" id="sisi-ult-{{ $tipo }}">{{ $tc['titulo'] }}</h2>
             </div>
-        </div>
-        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-4 g-3 sisipedia-latest-anim">
+            <a href="{{ $verTodos }}" class="sisi-ult__todos">
+                Ver {{ $total > 0 ? 'los ' . number_format($total) : 'todos' }}<span class="d-none d-sm-inline"> {{ $tc['plural'] }}</span>
+                <i class="fa fa-arrow-right" aria-hidden="true"></i>
+            </a>
+        </header>
+
+        <div class="{{ $esGaleria ? 'sisi-ult__galeria' : 'sisi-ult__lista' }}">
             @foreach ($items as $item)
                 @php
                     $cat = $item->category;
-                    $pathParts = [];
-                    $cur = $cat;
-                    while ($cur) {
-                        array_unshift($pathParts, $cur->display_name);
-                        $cur = $cur->parent ?? null;
-                    }
-                    $ancestorPath = count($pathParts) > 1 ? implode(' › ', array_slice($pathParts, 0, -1)) : null;
-                    $nombreMostrar = $item->nombre ?? ($tc['label'].' sin nombre');
+                    $nombre = $item->nombre ?: ucfirst($tc['plural']);
                     $previewUrl = \App\Services\GoogleDriveService::getPreviewUrl($item->drive_id);
                     $driveUrl = \App\Services\GoogleDriveService::getUrl($item->drive_id);
-                    // Descarga contada (download_url la arma EnlacesController); si falta, directo a Drive.
+                    // Descarga contada; si faltara, directo a Drive.
                     $downloadUrl = $item->download_url ?? \App\Services\GoogleDriveService::getEmbedUrl($item->drive_id);
                     $registroUrl = $cat ? route('sisipedia.categories.show', $cat) : null;
-                    $thumbUrl = $conThumbnail
-                        ? \App\Services\GoogleDriveService::getThumbnailUrl($item->drive_id, $tipo === 'video' ? 600 : 400)
-                        : null;
+                    $padre = $cat?->parent?->display_name;
+                    $nEsc = (int) ($item->escuchas ?? 0);
+                    $nDes = (int) ($item->descargas ?? 0);
                 @endphp
-                <div class="col">
-                    <div class="card border-0 shadow-sm rounded-3 overflow-hidden h-100 sisipedia-latest-card" data-tipo="{{ $tipo }}">
-                        @if ($thumbUrl)
-                            {{-- Video / Imagen: miniatura + botón de previsualización superpuesto --}}
-                            <div class="ratio {{ $tipo === 'video' ? 'ratio-16x9' : 'ratio-4x3' }} {{ $tipo === 'video' ? 'bg-dark' : 'bg-light' }} position-relative sisipedia-latest-thumb">
-                                <img src="{{ $thumbUrl }}" alt="{{ $nombreMostrar }}"
-                                    class="sisipedia-latest-img {{ $tipo === 'video' ? 'sisipedia-latest-img--contain' : '' }}" loading="lazy" onerror="this.remove()">
-                                <button type="button"
-                                    class="sisipedia-latest-preview-btn position-absolute top-50 start-50 translate-middle btn btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center"
-                                    data-tipo="{{ $tipo }}" data-preview="{{ $previewUrl }}" data-nombre="{{ $nombreMostrar }}"
-                                    data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}"
-                                    data-stream="{{ $item->stream_url ?? '' }}"
-                                    title="{{ $tc['accion'] }}" aria-label="{{ $tc['accion'] }} {{ $nombreMostrar }}">
-                                    <i class="fa {{ $tc['accionIcon'] }} text-dark"></i>
-                                </button>
-                            </div>
-                        @else
-                            <div class="sisipedia-latest-franja" aria-hidden="true"></div>
-                        @endif
-                        <div class="card-body p-3 d-flex flex-column">
-                            <div class="d-flex align-items-center gap-2 mb-2">
-                                @unless ($thumbUrl)
-                                    <span class="sisipedia-latest-icono" aria-hidden="true"><i class="fa {{ $tc['icon'] }}"></i></span>
-                                @endunless
-                                <h6 class="sisipedia-latest-nombre"
-                                    title="{{ $nombreMostrar }}">
-                                    {{ $nombreMostrar }}
-                                </h6>
-                            </div>
-                            @if ($cat)
-                                @if ($ancestorPath)
-                                    <div class="sisipedia-latest-ruta">{{ $ancestorPath }}</div>
-                                @endif
-                                <a href="{{ $registroUrl }}"
-                                   class="sisipedia-latest-tema sisipedia-reg-link">
-                                    <i class="fa fa-folder me-1 text-muted"></i>{{ $cat->display_name }}
-                                </a>
-                            @elseif ($item->aportante)
-                                <div class="sisipedia-latest-aportante">
-                                    <i class="fa fa-user me-1"></i>Aporte de {{ $item->aportante }}
-                                </div>
-                            @endif
 
-                            @if ($tipo === 'audio')
-                                {{-- Reproductor propio (streaming vía servidor, no iframe de Drive) --}}
-                                <div class="mt-auto pt-1">
-                                    @include('partials.audio-player', [
-                                        'src' => $item->stream_url,
-                                        'title' => $nombreMostrar,
-                                        'driveUrl' => $driveUrl,
-                                        'downloadUrl' => $downloadUrl,
-                                    ])
-                                </div>
-                            @else
-                                <div class="d-flex gap-2 mt-auto pt-1">
-                                    @if ($conThumbnail)
-                                        @if ($registroUrl)
-                                            <a href="{{ $registroUrl }}" class="btn btn-sm btn-outline-secondary w-100">
-                                                <i class="fa fa-folder-open me-1"></i>Ver registro
-                                            </a>
-                                        @else
-                                            <a href="{{ $driveUrl }}" target="_blank" rel="noopener"
-                                                class="btn btn-sm btn-outline-secondary w-100">
-                                                <i class="fa fa-external-link-alt me-1"></i>Abrir archivo
-                                            </a>
-                                        @endif
-                                    @else
-                                        <button type="button"
-                                            class="btn btn-sm btn-outline-{{ $tc['color'] }} flex-grow-1 sisipedia-latest-preview-btn"
-                                            data-tipo="{{ $tipo }}" data-preview="{{ $previewUrl }}" data-nombre="{{ $nombreMostrar }}"
-                                            data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}">
-                                            <i class="fa {{ $tc['accionIcon'] }} me-1"></i>{{ $tc['accion'] }}
-                                        </button>
-                                        @if ($registroUrl)
-                                            <a href="{{ $registroUrl }}" class="btn btn-sm btn-outline-secondary flex-shrink-0"
-                                                title="Ver registro" aria-label="Ver registro de {{ $nombreMostrar }}">
-                                                <i class="fa fa-folder-open"></i>
-                                            </a>
-                                        @else
-                                            <a href="{{ $driveUrl }}" target="_blank" rel="noopener"
-                                                class="btn btn-sm btn-outline-secondary flex-shrink-0" title="Abrir archivo"
-                                                aria-label="Abrir archivo {{ $nombreMostrar }}">
-                                                <i class="fa fa-external-link-alt"></i>
-                                            </a>
-                                        @endif
-                                    @endif
-                                </div>
+                @if ($esGaleria)
+                    @php $thumb = \App\Services\GoogleDriveService::getThumbnailUrl($item->drive_id, $tipo === 'video' ? 640 : 480); @endphp
+                    <article class="sisi-ult__item sisi-ult__foto">
+                        <button type="button" class="sisi-ult__foto-btn sisi-ult__preview"
+                            data-tipo="{{ $tipo }}" data-preview="{{ $previewUrl }}" data-nombre="{{ $nombre }}"
+                            data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}" data-stream="{{ $item->stream_url ?? '' }}"
+                            aria-label="{{ $tc['accion'] }}: {{ $nombre }}">
+                            <img src="{{ $thumb }}" alt="" loading="lazy" decoding="async" onerror="this.remove()">
+                            <span class="sisi-ult__foto-icono" aria-hidden="true"><i class="fa {{ $tc['accionIcon'] }}"></i></span>
+                            <span class="sisi-ult__foto-nombre">{{ $nombre }}</span>
+                        </button>
+                        @if ($registroUrl)
+                            <a href="{{ $registroUrl }}" class="sisi-ult__tema"><i class="fa fa-folder-open" aria-hidden="true"></i> {{ $cat->display_name }}</a>
+                        @elseif ($item->aportante)
+                            <span class="sisi-ult__tema"><i class="fa fa-user" aria-hidden="true"></i> Aporte de {{ $item->aportante }}</span>
+                        @endif
+                    </article>
+                @else
+                    <article class="sisi-ult__item sisi-ult__fila">
+                        <span class="sisi-ult__icono" aria-hidden="true"><i class="fa {{ $tc['icon'] }}"></i></span>
+                        <div class="sisi-ult__cuerpo">
+                            <h3 class="sisi-ult__nombre" title="{{ $nombre }}">{{ $nombre }}</h3>
+                            <p class="sisi-ult__meta">
+                                @if ($registroUrl)
+                                    <a href="{{ $registroUrl }}">{{ $cat->display_name }}</a>@if ($padre)<span class="sisi-ult__padre"> · {{ $padre }}</span>@endif
+                                @elseif ($item->aportante)
+                                    Aporte de {{ $item->aportante }}
+                                @endif
+                            </p>
+                            @if ($nEsc > 0 || $nDes > 0)
+                                <p class="sisi-cuenta">
+                                    @if ($nEsc > 0)<span><i class="fa fa-headphones" aria-hidden="true"></i> {{ number_format($nEsc) }} {{ $nEsc === 1 ? 'escucha' : 'escuchas' }}</span>@endif
+                                    @if ($nDes > 0)<span><i class="fa fa-download" aria-hidden="true"></i> {{ number_format($nDes) }} {{ $nDes === 1 ? 'descarga' : 'descargas' }}</span>@endif
+                                </p>
                             @endif
                         </div>
-                    </div>
-                </div>
+
+                        @if ($tipo === 'audio')
+                            <div class="sisi-ult__reproductor">
+                                @include('partials.audio-player', [
+                                    'src' => $item->stream_url,
+                                    'title' => $nombre,
+                                    'driveUrl' => $driveUrl,
+                                    'downloadUrl' => $downloadUrl,
+                                ])
+                            </div>
+                        @else
+                            <div class="sisi-ult__acciones">
+                                <button type="button" class="btn btn-sm btn-outline-primary sisi-ult__preview"
+                                    data-tipo="{{ $tipo }}" data-preview="{{ $previewUrl }}" data-nombre="{{ $nombre }}"
+                                    data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}">
+                                    <i class="fa {{ $tc['accionIcon'] }}" aria-hidden="true"></i> {{ $tc['accion'] }}
+                                </button>
+                                <a href="{{ $downloadUrl }}" class="btn btn-sm btn-primary sisi-ult__descargar"
+                                    aria-label="Descargar {{ $nombre }}" title="Descargar">
+                                    <i class="fa fa-download" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        @endif
+                    </article>
+                @endif
             @endforeach
         </div>
-    </div>
+    </section>
 
     <script>
-        (function() {
+        (function () {
             var section = document.currentScript.previousElementSibling;
-            if (!section || !section.classList.contains('sisipedia-latest-section')) return;
+            if (!section || !section.classList.contains('sisi-ult')) return;
 
-            // ── Entrada animada al hacer scroll ──
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
-                var cards = section.querySelectorAll('.sisipedia-latest-anim > .col');
-                if (cards.length) {
-                    var reveal = function() {
-                        if (typeof gsap === 'undefined') {
-                            var s = document.createElement('script');
-                            s.src = 'https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js';
-                            s.onload = function() {
-                                gsap.from(cards, { opacity: 0, y: 20, duration: .5, stagger: .08, ease: 'power2.out' });
-                            };
-                            document.head.appendChild(s);
-                        } else {
-                            gsap.from(cards, { opacity: 0, y: 20, duration: .5, stagger: .08, ease: 'power2.out' });
-                        }
-                    };
-                    var observer = new IntersectionObserver(function(entries, obs) {
-                        entries.forEach(function(entry) {
-                            if (entry.isIntersecting) {
-                                reveal();
-                                obs.disconnect();
-                            }
-                        });
-                    }, { threshold: .15 });
-                    observer.observe(section);
-                }
+            // Entrada suave al llegar a la sección (el contenido es visible aunque no haya JS).
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window && typeof gsap !== 'undefined') {
+                var items = section.querySelectorAll('.sisi-ult__item');
+                var obs = new IntersectionObserver(function (entries, o) {
+                    if (entries[0].isIntersecting) {
+                        gsap.from(items, { opacity: 0, y: 14, duration: .45, stagger: .05, ease: 'power2.out', clearProps: 'all' });
+                        o.disconnect();
+                    }
+                }, { threshold: .1 });
+                obs.observe(section);
             }
 
-            section.querySelectorAll('.sisipedia-latest-preview-btn').forEach(function(btn) {
-                btn.addEventListener('click', function() {
-                    var tipo = this.getAttribute('data-tipo');
-                    if (tipo === 'video') {
-                        // Popup con <video controls> real (ver abrirVistaPreviaVideo en
-                        // partials.libro-preview-modal): play/pause/tiempo/pantalla completa.
-                        if (window.abrirVistaPreviaVideo) {
-                            window.abrirVistaPreviaVideo(
-                                this.getAttribute('data-stream'),
-                                this.getAttribute('data-nombre'),
-                                this.getAttribute('data-drive')
-                            );
-                        }
+            section.querySelectorAll('.sisi-ult__preview').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    var d = this.dataset;
+                    if (d.tipo === 'video') {
+                        if (window.abrirVistaPreviaVideo) window.abrirVistaPreviaVideo(d.stream, d.nombre, d.drive);
                     } else if (window.sisipediaOpenPreview) {
-                        window.sisipediaOpenPreview(
-                            this.getAttribute('data-preview'),
-                            this.getAttribute('data-nombre'),
-                            this.getAttribute('data-drive'),
-                            this.getAttribute('data-download')
-                        );
+                        window.sisipediaOpenPreview(d.preview, d.nombre, d.drive, d.download);
                     }
                 });
             });
