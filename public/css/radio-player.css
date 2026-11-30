@@ -15,6 +15,19 @@
 body.has-radio-dock {
     padding-bottom: var(--radio-dock-h);
 }
+body.has-radio-dock .btn-top {
+    bottom: calc(var(--radio-dock-h) + 14px);
+    z-index: 1040;
+}
+@media (max-width: 991.98px) {
+    body.has-radio-dock .btn-top {
+        bottom: calc(var(--radio-dock-h) + 12px);
+        right: 16px;
+        width: 42px;
+        height: 42px;
+        font-size: 16px;
+    }
+}
 
 /* Barra superior de carga durante navegación SPA */
 .radio-spa-bar {
