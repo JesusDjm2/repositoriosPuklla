@@ -196,6 +196,7 @@
                         @endif
 
                         <ul class="sisi-files" data-list>
+                            @php $audioIndex = 0; @endphp
                             @foreach ($category->files as $archivo)
                                 @php
                                     $m = $tipoMeta[$archivo->tipo] ?? ['label' => ucfirst($archivo->tipo), 'color' => 'secondary', 'icon' => 'fa-file'];
@@ -206,70 +207,101 @@
                                     $thumb = in_array($archivo->tipo, ['imagen', 'video'], true)
                                         ? \App\Services\GoogleDriveService::getThumbnailUrl($archivo->drive_id, 120)
                                         : null;
+                                    $nEsc = (int) ($escuchas[$archivo->id] ?? 0);
+                                    $nDes = $hayContadores ? (int) $archivo->descargas : 0;
                                 @endphp
-                                <li class="sisi-file" data-tipo="{{ $archivo->tipo }}" data-nombre="{{ mb_strtolower(\Illuminate\Support\Str::ascii($nombre . ' ' . $archivo->nombre_original)) }}">
-                                    <div class="sisi-file__row">
-                                        <span class="sisi-file__icon bg-{{ $m['color'] }} bg-opacity-10 text-{{ $m['color'] }}" aria-hidden="true">
-                                            @if ($thumb)
-                                                <img src="{{ $thumb }}" alt="" loading="lazy" onerror="this.remove()">
-                                            @endif
-                                            <i class="fa {{ $m['icon'] }}"></i>
-                                        </span>
-                                        <span class="sisi-file__text">
-                                            <span class="sisi-file__name" title="{{ $archivo->nombre_original ?: $nombre }}">{{ $nombre }}</span>
-                                            <span class="sisi-file__type">
-                                                @php $nEsc = (int) ($escuchas[$archivo->id] ?? 0); $nDes = $hayContadores ? (int) $archivo->descargas : 0; @endphp
-                                                {{ $m['label'] }}@if ($nEsc > 0) · {{ $Contador::formato($nEsc) }} {{ $nEsc === 1 ? 'escucha' : 'escuchas' }}@endif @if ($nDes > 0) · {{ $Contador::formato($nDes) }} {{ $nDes === 1 ? 'descarga' : 'descargas' }}@endif
-                                            </span>
-                                        </span>
-                                        <span class="sisi-file__actions">
-                                            @if ($archivo->tipo === 'audio')
-                                                <button type="button" class="btn btn-sm btn-outline-{{ $m['color'] }}" data-play
-                                                        aria-expanded="false" aria-label="Escuchar {{ $nombre }}">
-                                                    <i class="fa fa-play" aria-hidden="true"></i><span class="sisi-file__lbl">Escuchar</span>
-                                                </button>
-                                            @elseif ($archivo->tipo === 'pdf')
-                                                <button type="button" class="btn btn-sm btn-outline-{{ $m['color'] }} sisipedia-open-preview-modal"
-                                                        data-preview="{{ \App\Services\GoogleDriveService::getPreviewUrl($archivo->drive_id) }}"
-                                                        data-nombre="{{ $nombre }}" data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}"
-                                                        aria-label="Ver {{ $nombre }}">
-                                                    <i class="fa fa-eye" aria-hidden="true"></i><span class="sisi-file__lbl">Ver</span>
-                                                </button>
-                                            @elseif ($archivo->tipo === 'imagen')
-                                                <button type="button" class="btn btn-sm btn-outline-{{ $m['color'] }} sisipedia-img-preview-trigger"
-                                                        data-full-url="{{ \App\Services\GoogleDriveService::getThumbnailUrl($archivo->drive_id, 1400) }}"
-                                                        data-nombre="{{ $nombre }}" aria-label="Ver {{ $nombre }}">
-                                                    <i class="fa fa-eye" aria-hidden="true"></i><span class="sisi-file__lbl">Ver</span>
-                                                </button>
-                                            @elseif ($archivo->tipo === 'video')
-                                                <button type="button" class="btn btn-sm btn-outline-{{ $m['color'] }}"
-                                                        onclick="abrirVistaPreviaVideo({{ \Illuminate\Support\Js::from(route('sisipedia.video.stream', $archivo)) }}, {{ \Illuminate\Support\Js::from($nombre) }}, {{ \Illuminate\Support\Js::from($driveUrl) }})"
-                                                        aria-label="Ver video {{ $nombre }}">
-                                                    <i class="fa fa-play" aria-hidden="true"></i><span class="sisi-file__lbl">Ver</span>
-                                                </button>
-                                            @else
-                                                <a href="{{ $driveUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-{{ $m['color'] }}"
-                                                   aria-label="Abrir {{ $nombre }}">
-                                                    <i class="fa fa-external-link-alt" aria-hidden="true"></i><span class="sisi-file__lbl">Abrir</span>
-                                                </a>
-                                            @endif
-                                            <a href="{{ $downloadUrl }}" class="btn btn-sm btn-{{ $m['color'] }}"
-                                               title="Descargar" aria-label="Descargar {{ $nombre }}">
-                                                <i class="fa fa-download" aria-hidden="true"></i>
-                                            </a>
-                                        </span>
-                                    </div>
-                                    @if ($archivo->tipo === 'audio')
-                                        <div class="sisi-file__player" hidden>
-                                            @include('partials.audio-player', [
-                                                'src' => route('sisipedia.audio.stream', $archivo),
-                                                'title' => $nombre,
-                                                'driveUrl' => $driveUrl,
-                                                'downloadUrl' => $downloadUrl,
-                                            ])
+                                @if ($archivo->tipo === 'audio')
+                                    @php $audioIndex++; @endphp
+                                    <li class="sisi-file sisi-file--sc" data-tipo="audio" data-nombre="{{ mb_strtolower(\Illuminate\Support\Str::ascii($nombre . ' ' . $archivo->nombre_original)) }}">
+                                        <div class="sc-row"
+                                             data-radio-src="{{ route('sisipedia.audio.stream', $archivo) }}"
+                                             data-radio-title="{{ $nombre }}"
+                                             data-radio-category="{{ $category->display_name }}"
+                                             data-radio-category-url="{{ route('sisipedia.categories.show', $category) }}"
+                                             data-radio-download="{{ $downloadUrl }}">
+                                            <button type="button" class="sc-row__thumb" data-radio-play aria-label="Escuchar {{ $nombre }}">
+                                                <i class="fa fa-music sc-row__icon-rest" aria-hidden="true"></i>
+                                                <i class="fa fa-play sc-row__icon-play" aria-hidden="true"></i>
+                                                <span class="sc-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                                            </button>
+                                            <span class="sc-row__num">{{ $audioIndex }}</span>
+                                            <div class="sc-row__main">
+                                                <div class="sc-row__line" title="{{ $archivo->nombre_original ?: $nombre }}">
+                                                    <span class="sc-row__title">{{ $nombre }}</span>
+                                                </div>
+                                                <div class="sc-row__sub">
+                                                    Audio @if ($nEsc > 0)· {{ $Contador::formato($nEsc) }} {{ $nEsc === 1 ? 'escucha' : 'escuchas' }}@endif @if ($nDes > 0)· {{ $Contador::formato($nDes) }} {{ $nDes === 1 ? 'descarga' : 'descargas' }}@endif
+                                                </div>
+                                            </div>
+                                            <div class="sc-row__right">
+                                                @if ($nEsc > 0)
+                                                    <span class="sc-row__stat" title="{{ number_format($nEsc) }} {{ $nEsc === 1 ? 'escucha' : 'escuchas' }}">
+                                                        <i class="fa fa-play" style="font-size:.6rem;" aria-hidden="true"></i> {{ $Contador::formato($nEsc) }}
+                                                    </span>
+                                                @endif
+                                                <div class="sc-row__actions">
+                                                    <button type="button" class="sc-icon-btn" data-radio-queue-add title="Añadir a la cola" aria-label="Añadir {{ $nombre }} a la cola">
+                                                        <i class="fa fa-plus" aria-hidden="true"></i>
+                                                    </button>
+                                                    <a href="{{ $downloadUrl }}" class="sc-icon-btn" title="Descargar" aria-label="Descargar {{ $nombre }}">
+                                                        <i class="fa fa-download" aria-hidden="true"></i>
+                                                    </a>
+                                                    <a href="{{ $driveUrl }}" target="_blank" rel="noopener" class="sc-icon-btn" title="Abrir en Google Drive" aria-label="Abrir {{ $nombre }} en Google Drive">
+                                                        <i class="fa fa-external-link-alt" aria-hidden="true"></i>
+                                                    </a>
+                                                </div>
+                                            </div>
                                         </div>
-                                    @endif
-                                </li>
+                                    </li>
+                                @else
+                                    <li class="sisi-file" data-tipo="{{ $archivo->tipo }}" data-nombre="{{ mb_strtolower(\Illuminate\Support\Str::ascii($nombre . ' ' . $archivo->nombre_original)) }}">
+                                        <div class="sisi-file__row">
+                                            <span class="sisi-file__icon bg-{{ $m['color'] }} bg-opacity-10 text-{{ $m['color'] }}" aria-hidden="true">
+                                                @if ($thumb)
+                                                    <img src="{{ $thumb }}" alt="" loading="lazy" onerror="this.remove()">
+                                                @endif
+                                                <i class="fa {{ $m['icon'] }}"></i>
+                                            </span>
+                                            <span class="sisi-file__text">
+                                                <span class="sisi-file__name" title="{{ $archivo->nombre_original ?: $nombre }}">{{ $nombre }}</span>
+                                                <span class="sisi-file__type">
+                                                    {{ $m['label'] }}@if ($nEsc > 0) · {{ $Contador::formato($nEsc) }} {{ $nEsc === 1 ? 'escucha' : 'escuchas' }}@endif @if ($nDes > 0) · {{ $Contador::formato($nDes) }} {{ $nDes === 1 ? 'descarga' : 'descargas' }}@endif
+                                                </span>
+                                            </span>
+                                            <span class="sisi-file__actions">
+                                                @if ($archivo->tipo === 'pdf')
+                                                    <button type="button" class="btn btn-sm btn-outline-{{ $m['color'] }} sisipedia-open-preview-modal"
+                                                            data-preview="{{ \App\Services\GoogleDriveService::getPreviewUrl($archivo->drive_id) }}"
+                                                            data-nombre="{{ $nombre }}" data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}"
+                                                            aria-label="Ver {{ $nombre }}">
+                                                        <i class="fa fa-eye" aria-hidden="true"></i><span class="sisi-file__lbl">Ver</span>
+                                                    </button>
+                                                @elseif ($archivo->tipo === 'imagen')
+                                                    <button type="button" class="btn btn-sm btn-outline-{{ $m['color'] }} sisipedia-img-preview-trigger"
+                                                            data-full-url="{{ \App\Services\GoogleDriveService::getThumbnailUrl($archivo->drive_id, 1400) }}"
+                                                            data-nombre="{{ $nombre }}" aria-label="Ver {{ $nombre }}">
+                                                        <i class="fa fa-eye" aria-hidden="true"></i><span class="sisi-file__lbl">Ver</span>
+                                                    </button>
+                                                @elseif ($archivo->tipo === 'video')
+                                                    <button type="button" class="btn btn-sm btn-outline-{{ $m['color'] }}"
+                                                            onclick="abrirVistaPreviaVideo({{ \Illuminate\Support\Js::from(route('sisipedia.video.stream', $archivo)) }}, {{ \Illuminate\Support\Js::from($nombre) }}, {{ \Illuminate\Support\Js::from($driveUrl) }})"
+                                                            aria-label="Ver video {{ $nombre }}">
+                                                        <i class="fa fa-play" aria-hidden="true"></i><span class="sisi-file__lbl">Ver</span>
+                                                    </button>
+                                                @else
+                                                    <a href="{{ $driveUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-{{ $m['color'] }}"
+                                                       aria-label="Abrir {{ $nombre }}">
+                                                        <i class="fa fa-external-link-alt" aria-hidden="true"></i><span class="sisi-file__lbl">Abrir</span>
+                                                    </a>
+                                                @endif
+                                                <a href="{{ $downloadUrl }}" class="btn btn-sm btn-{{ $m['color'] }}"
+                                                   title="Descargar" aria-label="Descargar {{ $nombre }}">
+                                                    <i class="fa fa-download" aria-hidden="true"></i>
+                                                </a>
+                                            </span>
+                                        </div>
+                                    </li>
+                                @endif
                             @endforeach
                         </ul>
 

@@ -783,3 +783,222 @@ body.has-radio-dock {
     justify-content: space-between;
     gap: 0.4rem;
 }
+
+/* ==========================================================================
+   Lista compacta estilo SoundCloud (.sc-list / .sc-row) — Inicio & Registros
+   ========================================================================== */
+.sc-list-box {
+    background: var(--sisi-superficie, #fff);
+    border: 1px solid var(--sisi-linea, #e7e1d8);
+    border-radius: var(--sisi-radio-sm, 0.75rem);
+    box-shadow: var(--sisi-sombra);
+    padding: 0.5rem;
+}
+.sc-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+}
+@media (min-width: 992px) {
+    .sc-list--2col {
+        grid-template-columns: 1fr 1fr;
+        gap: 0.2rem 1rem;
+    }
+}
+
+.sc-row {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.48rem 0.6rem;
+    border-radius: 0.55rem;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+    position: relative;
+}
+.sc-row:hover {
+    background: rgba(25, 135, 84, 0.06);
+}
+.sc-row.is-playing {
+    background: rgba(25, 135, 84, 0.1);
+}
+
+.sc-row__thumb {
+    width: 36px;
+    height: 36px;
+    border-radius: 0.45rem;
+    border: 0;
+    background: rgba(25, 135, 84, 0.12);
+    color: #198754;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    cursor: pointer;
+    position: relative;
+    transition: background-color 0.15s ease, color 0.15s ease, transform 0.14s ease;
+}
+.sc-row__thumb .sc-row__icon-play {
+    display: none;
+    margin-left: 2px;
+}
+.sc-row__thumb .sc-eq {
+    display: none;
+}
+.sc-row:hover .sc-row__thumb {
+    background: #198754;
+    color: #fff;
+}
+.sc-row:hover .sc-row__thumb .sc-row__icon-rest {
+    display: none;
+}
+.sc-row:hover .sc-row__thumb .sc-row__icon-play {
+    display: inline-block;
+}
+.sc-row.is-playing .sc-row__thumb {
+    background: #198754;
+    color: #fff;
+}
+.sc-row.is-playing .sc-row__thumb .sc-row__icon-rest,
+.sc-row.is-playing .sc-row__thumb .sc-row__icon-play {
+    display: none;
+}
+.sc-row.is-playing .sc-row__thumb .sc-eq {
+    display: inline-flex;
+}
+
+.sc-row__num {
+    font-size: 0.78rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sisi-texto-suave, #6b635a);
+    min-width: 1.25rem;
+    text-align: center;
+}
+.sc-row.is-playing .sc-row__num {
+    color: #198754;
+    font-weight: 700;
+}
+
+.sc-row__main {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+.sc-row__line {
+    font-size: 0.875rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--sisi-texto, #2a2520);
+}
+.sc-row__cat {
+    color: var(--sisi-texto-suave, #6b635a);
+    text-decoration: none;
+    font-weight: 500;
+}
+.sc-row__cat:hover {
+    color: #198754;
+    text-decoration: underline;
+}
+.sc-row__sep {
+    color: var(--sisi-texto-suave, #6b635a);
+    margin: 0 0.25rem;
+    opacity: 0.7;
+}
+.sc-row__title {
+    font-weight: 700;
+    color: var(--sisi-texto, #2a2520);
+}
+.sc-row.is-playing .sc-row__title {
+    color: #198754;
+}
+.sc-row__sub {
+    font-size: 0.74rem;
+    color: var(--sisi-texto-suave, #6b635a);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.sc-row__right {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    flex-shrink: 0;
+}
+.sc-row__stat {
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--sisi-texto-suave, #6b635a);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0 0.35rem;
+}
+.sc-row__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.14s ease;
+}
+.sc-row:hover .sc-row__actions,
+.sc-row:focus-within .sc-row__actions,
+.sc-row.is-playing .sc-row__actions {
+    opacity: 1;
+    pointer-events: auto;
+}
+@media (hover: hover) {
+    .sc-row:hover .sc-row__stat,
+    .sc-row:focus-within .sc-row__stat,
+    .sc-row.is-playing .sc-row__stat {
+        display: none;
+    }
+}
+@media (hover: none) {
+    .sc-row__actions {
+        opacity: 1;
+        pointer-events: auto;
+    }
+    .sc-row__stat {
+        display: none;
+    }
+}
+
+.sc-icon-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--sisi-linea, #e7e1d8);
+    background: #fff;
+    color: var(--sisi-texto-suave, #6b635a);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+}
+.sc-icon-btn:hover {
+    border-color: #198754;
+    color: #198754;
+    background: rgba(25, 135, 84, 0.08);
+    transform: translateY(-1px);
+}
+/* En listas de detalle.blade.php, quitar padding extra de .sisi-file cuando es .sc-row */
+.sisi-file--sc {
+    padding: 0 !important;
+    border-bottom: 1px solid var(--sisi-linea, #e7e1d8);
+}
+.sisi-file--sc:last-child {
+    border-bottom: 0;
+}
+.sisi-file--sc .sc-row {
+    border-radius: 0.4rem;
+}

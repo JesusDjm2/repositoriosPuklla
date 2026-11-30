@@ -35,7 +35,10 @@
             </a>
         </header>
 
-        <div class="{{ $esGaleria ? 'sisi-ult__galeria' : 'sisi-ult__lista' }}">
+        <div class="{{ $esGaleria ? 'sisi-ult__galeria' : ($tipo === 'audio' ? 'sc-list-box' : 'sisi-ult__lista') }}">
+            @if ($tipo === 'audio')
+                <div class="sc-list sc-list--2col">
+            @endif
             @foreach ($items as $item)
                 @php
                     $cat = $item->category;
@@ -68,57 +71,48 @@
                         @endif
                     </article>
                 @elseif ($tipo === 'audio')
-                    <article class="sisi-ult__item sc-track"
+                    <article class="sisi-ult__item sc-row"
                         data-radio-src="{{ $item->stream_url }}"
                         data-radio-title="{{ $nombre }}"
                         data-radio-category="{{ $cat?->display_name ?? ($item->aportante ? 'Aporte de ' . $item->aportante : 'Radio Pukllasunchis') }}"
                         data-radio-category-url="{{ $registroUrl ?? '' }}"
                         data-radio-download="{{ $downloadUrl }}">
-                        <button type="button" class="sc-track__play" data-radio-play aria-label="Reproducir {{ $nombre }}">
-                            <i class="fa fa-play" aria-hidden="true" style="margin-left:2px;"></i>
+                        <button type="button" class="sc-row__thumb" data-radio-play aria-label="Reproducir {{ $nombre }}">
+                            <i class="fa fa-headphones sc-row__icon-rest" aria-hidden="true"></i>
+                            <i class="fa fa-play sc-row__icon-play" aria-hidden="true"></i>
                             <span class="sc-eq" aria-hidden="true"><span></span><span></span><span></span></span>
                         </button>
-                        <div class="sc-track__body">
-                            <div class="sc-track__top">
-                                <div class="min-w-0 flex-grow-1">
-                                    <h3 class="sc-track__title" title="{{ $nombre }}">{{ $nombre }}</h3>
-                                    <p class="sc-track__meta mb-0">
-                                        @if ($registroUrl)
-                                            <a href="{{ $registroUrl }}">{{ $cat->display_name }}</a>@if ($padre)<span class="sisi-ult__padre"> · {{ $padre }}</span>@endif
-                                        @elseif ($item->aportante)
-                                            Aporte de {{ $item->aportante }}
-                                        @else
-                                            Radio Pukllasunchis
-                                        @endif
-                                    </p>
-                                </div>
-                                @if ($nEsc > 0 || $nDes > 0)
-                                    <div class="sisi-cuenta flex-shrink-0">
-                                        @if ($nEsc > 0)<span><i class="fa fa-headphones" aria-hidden="true"></i> {{ number_format($nEsc) }}</span>@endif
-                                        @if ($nDes > 0)<span><i class="fa fa-download" aria-hidden="true"></i> {{ number_format($nDes) }}</span>@endif
-                                    </div>
+                        <span class="sc-row__num">{{ $loop->iteration }}</span>
+                        <div class="sc-row__main">
+                            <div class="sc-row__line" title="{{ $nombre }}">
+                                @if ($registroUrl)
+                                    <a href="{{ $registroUrl }}" class="sc-row__cat">{{ $cat->display_name }}</a><span class="sc-row__sep">·</span>
+                                @elseif ($item->aportante)
+                                    <span class="sc-row__cat">{{ $item->aportante }}</span><span class="sc-row__sep">·</span>
                                 @endif
+                                <span class="sc-row__title">{{ $nombre }}</span>
                             </div>
-
-                            <div class="sc-wave" data-src="{{ $item->stream_url }}" role="button" tabindex="0" aria-label="Onda de audio de {{ $nombre }}"></div>
-
-                            <div class="sc-track__foot">
-                                <span class="sc-track__time" data-radio-time data-default-time="Audio de Radio">Audio de Radio</span>
-                                <div class="sc-track__actions">
-                                    <button type="button" class="sc-pill-btn" data-radio-queue-add title="Agregar a la cola">
-                                        <i class="fa fa-plus" aria-hidden="true"></i> Cola
-                                    </button>
-                                    @if ($downloadUrl)
-                                        <a href="{{ $downloadUrl }}" class="sc-pill-btn" title="Descargar audio" aria-label="Descargar {{ $nombre }}">
-                                            <i class="fa fa-download" aria-hidden="true"></i>
-                                        </a>
-                                    @endif
-                                    @if ($driveUrl)
-                                        <a href="{{ $driveUrl }}" target="_blank" rel="noopener" class="sc-pill-btn" title="Abrir en Google Drive" aria-label="Abrir {{ $nombre }} en Google Drive">
-                                            <i class="fa fa-external-link-alt" aria-hidden="true"></i>
-                                        </a>
-                                    @endif
-                                </div>
+                        </div>
+                        <div class="sc-row__right">
+                            @if ($nEsc > 0)
+                                <span class="sc-row__stat" title="{{ number_format($nEsc) }} {{ $nEsc === 1 ? 'escucha' : 'escuchas' }}">
+                                    <i class="fa fa-play" style="font-size:.6rem;" aria-hidden="true"></i> {{ number_format($nEsc) }}
+                                </span>
+                            @endif
+                            <div class="sc-row__actions">
+                                <button type="button" class="sc-icon-btn" data-radio-queue-add title="Añadir a la cola" aria-label="Añadir {{ $nombre }} a la cola">
+                                    <i class="fa fa-plus" aria-hidden="true"></i>
+                                </button>
+                                @if ($downloadUrl)
+                                    <a href="{{ $downloadUrl }}" class="sc-icon-btn" title="Descargar audio" aria-label="Descargar {{ $nombre }}">
+                                        <i class="fa fa-download" aria-hidden="true"></i>
+                                    </a>
+                                @endif
+                                @if ($driveUrl)
+                                    <a href="{{ $driveUrl }}" target="_blank" rel="noopener" class="sc-icon-btn" title="Abrir en Google Drive" aria-label="Abrir {{ $nombre }} en Google Drive">
+                                        <i class="fa fa-external-link-alt" aria-hidden="true"></i>
+                                    </a>
+                                @endif
                             </div>
                         </div>
                     </article>
@@ -156,6 +150,9 @@
                     </article>
                 @endif
             @endforeach
+            @if ($tipo === 'audio')
+                </div>
+            @endif
         </div>
     </section>
 

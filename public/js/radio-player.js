@@ -665,6 +665,12 @@
             var wTrack = extractTrackFromEl(wCard);
             wTrack.seekPct = pct;
             playTrack(wTrack);
+            return;
+        }
+
+        var scRow = e.target.closest('.sc-row[data-radio-src]');
+        if (scRow && !e.target.closest('a, button')) {
+            playTrack(extractTrackFromEl(scRow));
         }
     });
 
