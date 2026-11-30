@@ -794,6 +794,34 @@
         });
     }
 
+    function closeMobileMenus() {
+        var sidebar = document.getElementById('menuSidebar');
+        if (sidebar && sidebar.classList.contains('active')) {
+            var closeBtn = document.getElementById('menuClose');
+            if (closeBtn) {
+                closeBtn.click();
+            } else {
+                sidebar.classList.remove('active');
+                var overlay = document.getElementById('menuOverlay');
+                var toggle = document.getElementById('menuToggle');
+                if (overlay) { overlay.classList.remove('active'); overlay.setAttribute('aria-hidden', 'true'); }
+                if (toggle) { toggle.classList.remove('active'); toggle.setAttribute('aria-expanded', 'false'); }
+                document.body.classList.remove('menu-drawer-open');
+                document.body.style.overflow = '';
+            }
+        }
+        var searchModal = document.getElementById('menuSearchModal');
+        if (searchModal && searchModal.classList.contains('is-open')) {
+            var searchClose = document.getElementById('menuSearchClose');
+            if (searchClose) searchClose.click();
+        }
+        var navCollapse = document.querySelector('.navbar-collapse.show');
+        if (navCollapse && window.bootstrap && window.bootstrap.Collapse) {
+            var inst = window.bootstrap.Collapse.getInstance(navCollapse);
+            if (inst) inst.hide();
+        }
+    }
+
     var navController = null;
     function navigateTo(url, pushState) {
         var main = document.querySelector('main.main-content');
@@ -801,6 +829,7 @@
             window.location.href = url;
             return;
         }
+        closeMobileMenus();
         if (navController) navController.abort();
         navController = new AbortController();
 
@@ -840,13 +869,6 @@
                 history.pushState({ radioSpa: true, url: urlObj.href }, '', urlObj.href);
             }
             updateActiveNav(urlObj);
-
-            // Cerrar menú móvil o colapsable si estaba abierto
-            var navCollapse = document.querySelector('.navbar-collapse.show');
-            if (navCollapse && window.bootstrap && window.bootstrap.Collapse) {
-                var inst = window.bootstrap.Collapse.getInstance(navCollapse);
-                if (inst) inst.hide();
-            }
 
             executeMainScripts(main);
             syncPage();
