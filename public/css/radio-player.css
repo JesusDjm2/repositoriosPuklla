@@ -13,7 +13,7 @@
 }
 
 body.has-radio-dock {
-    padding-bottom: calc(var(--radio-dock-h) + 8px);
+    padding-bottom: var(--radio-dock-h);
 }
 
 /* Barra superior de carga durante navegación SPA */
