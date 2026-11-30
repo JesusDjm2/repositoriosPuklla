@@ -45,12 +45,12 @@
 @php
     $acCounts = $archivoCounts ?? [];
 @endphp
-<div class="row mt-2 mt-md-4">
-    <div class="col-12 mb-2">
-        <div class="d-flex flex-wrap align-items-center justify-content-center gap-2 sisipedia-tipo-nav">
+<div class="row mt-1 mt-md-3">
+    <div class="col-12 mb-1 mb-md-2">
+        <div class="d-flex sisipedia-tipo-nav">
             <a href="{{ route('public.sisi') }}"
                class="sisipedia-tipo-pill {{ !isset($tipo) ? 'sisipedia-tipo-pill--active' : '' }}">
-                <i class="fa fa-sitemap me-1"></i>Todos los registros
+                <i class="fa fa-sitemap me-1"></i><span class="d-sm-none">Registros</span><span class="d-none d-sm-inline">Todos los registros</span>
             </a>
             <a href="{{ route('public.sisi', ['tipo' => 'imagen']) }}"
                class="sisipedia-tipo-pill sisipedia-tipo-pill--imagen {{ ($tipo ?? '') === 'imagen' ? 'sisipedia-tipo-pill--active' : '' }}">
@@ -276,41 +276,41 @@
     <div class="col-12">
 
         {{-- ── Buscador (mismo comportamiento que el árbol: filtra por nombre de archivo o por categoría) ── --}}
-        <div class="mb-3">
-            <div class="input-group">
+        <div class="mb-2 mb-md-3">
+            <div class="input-group input-group-sm-mobile">
                 <span class="input-group-text bg-white">
                     <i class="fa fa-search text-muted"></i>
                 </span>
                 <input type="text" id="sisipediaGallerySearch" class="form-control"
-                       placeholder="Buscar por nombre de archivo o por categoría..."
+                       placeholder="Buscar por nombre de archivo o categoría..."
                        value="{{ $q ?? '' }}">
-                <button class="btn btn-outline-secondary" type="button" id="sisipediaGallerySearchClear">
+                <button class="btn btn-outline-secondary" type="button" id="sisipediaGallerySearchClear" aria-label="Limpiar búsqueda">
                     <i class="fa fa-times"></i>
                 </button>
             </div>
-            <small class="text-muted mt-1 d-block">
+            <small class="text-muted mt-1 d-none d-md-block">
                 <i class="fa fa-info-circle"></i> Busca por nombre de archivo o por el registro/categoría al que pertenece.
             </small>
         </div>
 
         {{-- ── Encabezado de galería ─────────────────────── --}}
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 mb-md-3">
             <div class="d-flex align-items-center gap-2">
-                <span class="sisipedia-gallery-icon-wrap d-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
+                <span class="sisipedia-gallery-icon-wrap d-none d-md-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
                       style="width:42px;height:42px;background:rgba({{ $tc['rgb'] }},.12);">
                     <i class="fa {{ $tc['icon'] }} text-{{ $tc['color'] }}" style="font-size:1.1rem;"></i>
                 </span>
                 <div>
-                    <h2 class="h5 fw-bold mb-0">{{ $tc['label'] }}</h2>
-                    <small class="text-muted">
-                        {{ $archivos->total() }} {{ $archivos->total() === 1 ? 'archivo' : 'archivos' }} encontrados
+                    <h2 class="h5 fw-bold mb-0 d-none d-md-block">{{ $tc['label'] }}</h2>
+                    <small class="text-muted fw-medium">
+                        {{ number_format($archivos->total()) }} {{ $archivos->total() === 1 ? 'archivo' : 'archivos' }}
                         @if(!empty($q))
                             para «{{ $q }}»
                         @endif
                     </small>
                 </div>
             </div>
-            <a href="{{ route('public.sisi') }}" class="btn btn-sm btn-outline-secondary">
+            <a href="{{ route('public.sisi') }}" class="btn btn-sm btn-outline-secondary py-1 px-2">
                 <i class="fa fa-arrow-left me-1"></i>Ver árbol
             </a>
         </div>

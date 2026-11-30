@@ -899,6 +899,37 @@ body {
 .sisipedia-tipo-pill--video.sisipedia-tipo-pill--active .sisipedia-tipo-badge { background: rgba(0,0,0,.16); color: #212529; }
 .sisipedia-tipo-pill:not(.sisipedia-tipo-pill--active) .sisipedia-tipo-badge { background: #e9ecef; color: #495057; }
 
+/* Móvil y tablet: barra horizontal desplazable en 1 sola línea (ahorra ~100px arriba del pliegue) */
+.sisipedia-tipo-nav {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: .5rem;
+}
+@media (max-width: 991.98px) {
+    .sisipedia-tipo-nav {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: .4rem;
+        padding: .15rem .1rem .25rem;
+    }
+    .sisipedia-tipo-nav::-webkit-scrollbar {
+        display: none;
+    }
+    .sisipedia-tipo-pill {
+        padding: .34rem .72rem;
+        font-size: .78rem;
+        flex-shrink: 0;
+    }
+    .sisipedia-tipo-badge {
+        font-size: .68em;
+        padding: 0 .35em;
+        margin-left: .28rem;
+    }
+}
+
 /* ── Fix: evita que nombres largos rompan el layout de la tarjeta ──
    (Bootstrap .card es flex-column; sin min-width:0 los hijos no se
    encogen y el contenido fuerza el ancho de la columna). ────────── */
