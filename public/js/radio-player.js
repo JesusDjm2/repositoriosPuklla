@@ -785,11 +785,19 @@
     }
 
     function updateActiveNav(urlObj) {
-        document.querySelectorAll('.menuPuklla a[href]').forEach(function (link) {
+        var normPath = urlObj.pathname.replace(/\/+$/, '') || '/';
+        document.querySelectorAll('.menuPuklla .menu-nav--primary a.menu-link[href]').forEach(function (link) {
             try {
                 var lUrl = new URL(link.href, window.location.origin);
-                var same = lUrl.pathname === urlObj.pathname && lUrl.search === urlObj.search;
-                link.classList.toggle('active', same);
+                var lPath = lUrl.pathname.replace(/\/+$/, '') || '/';
+                var same = lPath === normPath && lUrl.search === urlObj.search;
+                link.classList.remove('active');
+                link.classList.toggle('is-active', same);
+                if (same) {
+                    link.setAttribute('aria-current', 'page');
+                } else {
+                    link.removeAttribute('aria-current');
+                }
             } catch (e) { /* ignore */ }
         });
     }
@@ -869,6 +877,9 @@
                 history.pushState({ radioSpa: true, url: urlObj.href }, '', urlObj.href);
             }
             updateActiveNav(urlObj);
+            if (document.activeElement && typeof document.activeElement.blur === 'function') {
+                document.activeElement.blur();
+            }
 
             executeMainScripts(main);
             syncPage();
