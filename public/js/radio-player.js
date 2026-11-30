@@ -223,6 +223,7 @@
             return;
         }
         renderQueue();
+        syncAllCards();
         saveState();
     }
 
@@ -281,6 +282,22 @@
             var match = activeSrc && src === activeSrc;
             card.classList.toggle('is-active-track', !!match);
             card.classList.toggle('is-playing', !!(match && isPlaying));
+
+            var inQueue = state.queue.some(function (t) { return t.src === src; });
+            var qBtn = card.querySelector('[data-radio-queue-add]');
+            if (qBtn) {
+                qBtn.classList.toggle('is-added', inQueue);
+                qBtn.setAttribute('title', inQueue ? 'Ya está en la cola' : 'Añadir a la cola');
+                if (qBtn.classList.contains('sc-icon-btn')) {
+                    qBtn.innerHTML = inQueue
+                        ? '<i class="fa fa-check" aria-hidden="true"></i>'
+                        : '<i class="fa fa-plus" aria-hidden="true"></i>';
+                } else {
+                    qBtn.innerHTML = inQueue
+                        ? '<i class="fa fa-check" aria-hidden="true"></i> En cola'
+                        : '<i class="fa fa-plus" aria-hidden="true"></i> Cola';
+                }
+            }
 
             if (!match) {
                 var wave = card.querySelector('.sc-wave');
@@ -413,19 +430,43 @@
         playAtIndex(prevIdx);
     }
 
-    function addToQueue(track) {
-        if (!track || !track.src) return;
-        var exists = state.queue.some(function (t) { return t.src === track.src; });
-        if (!exists) {
-            state.queue.push(track);
+    var toastEl = null;
+    var toastTimer = null;
+    function showToast(msg) {
+        if (!toastEl) {
+            toastEl = document.createElement('div');
+            toastEl.className = 'radio-toast';
+            toastEl.setAttribute('role', 'status');
+            toastEl.setAttribute('aria-live', 'polite');
+            document.body.appendChild(toastEl);
         }
+        toastEl.innerHTML = '<i class="fa fa-check-circle" aria-hidden="true"></i><span></span>';
+        toastEl.querySelector('span').textContent = msg;
+        toastEl.classList.add('is-visible');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toastEl.classList.remove('is-visible');
+        }, 2200);
+    }
+
+    function addToQueue(track) {
+        if (!track || !track.src) return false;
+        var exists = state.queue.some(function (t) { return t.src === track.src; });
+        if (exists) {
+            showToast('Ya se añadió a la lista de reproducción');
+            return false;
+        }
+        state.queue.push(track);
         if (state.index === -1) {
             playAtIndex(0);
         } else {
             showDock();
             renderQueue();
+            syncAllCards();
             saveState();
         }
+        showToast('Añadido a la cola de reproducción');
+        return true;
     }
 
     function collectPagePlaylist(fromEl) {
@@ -650,18 +691,6 @@
             var qCard = addBtn.closest('[data-radio-src]');
             if (!qCard) return;
             addToQueue(extractTrackFromEl(qCard));
-            var old = addBtn.innerHTML;
-            var oldTitle = addBtn.getAttribute('title') || '';
-            addBtn.classList.add('is-added');
-            addBtn.setAttribute('title', 'Añadido a la cola');
-            addBtn.innerHTML = addBtn.classList.contains('sc-icon-btn')
-                ? '<i class="fa fa-check" aria-hidden="true"></i>'
-                : '<i class="fa fa-check" aria-hidden="true"></i> En cola';
-            setTimeout(function () {
-                addBtn.innerHTML = old;
-                addBtn.classList.remove('is-added');
-                if (oldTitle) addBtn.setAttribute('title', oldTitle);
-            }, 1300);
             return;
         }
 

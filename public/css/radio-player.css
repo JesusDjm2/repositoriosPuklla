@@ -1025,6 +1025,37 @@ body.has-radio-dock .btn-top {
     background: #198754;
     color: #fff;
 }
+
+/* Toast discreto encima del dock */
+.radio-toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(var(--radio-dock-h) + 14px);
+    transform: translateX(-50%) translateY(10px);
+    z-index: 1060;
+    background: rgba(24, 21, 18, 0.94);
+    color: #fff;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    padding: 0.48rem 1rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    backdrop-filter: blur(8px);
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.18s ease;
+}
+.radio-toast i {
+    color: #20c997;
+}
+.radio-toast.is-visible {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
 /* En listas de detalle.blade.php, quitar padding extra de .sisi-file cuando es .sc-row */
 .sisi-file--sc {
     padding: 0 !important;
