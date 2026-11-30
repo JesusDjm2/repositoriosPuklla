@@ -1019,6 +1019,12 @@ body.has-radio-dock .btn-top {
     background: rgba(25, 135, 84, 0.08);
     transform: translateY(-1px);
 }
+.sc-icon-btn.is-added,
+.sc-pill-btn.is-added {
+    border-color: #198754;
+    background: #198754;
+    color: #fff;
+}
 /* En listas de detalle.blade.php, quitar padding extra de .sisi-file cuando es .sc-row */
 .sisi-file--sc {
     padding: 0 !important;

@@ -651,8 +651,17 @@
             if (!qCard) return;
             addToQueue(extractTrackFromEl(qCard));
             var old = addBtn.innerHTML;
-            addBtn.innerHTML = '<i class="fa fa-check" aria-hidden="true"></i> En cola';
-            setTimeout(function () { addBtn.innerHTML = old; }, 1300);
+            var oldTitle = addBtn.getAttribute('title') || '';
+            addBtn.classList.add('is-added');
+            addBtn.setAttribute('title', 'Añadido a la cola');
+            addBtn.innerHTML = addBtn.classList.contains('sc-icon-btn')
+                ? '<i class="fa fa-check" aria-hidden="true"></i>'
+                : '<i class="fa fa-check" aria-hidden="true"></i> En cola';
+            setTimeout(function () {
+                addBtn.innerHTML = old;
+                addBtn.classList.remove('is-added');
+                if (oldTitle) addBtn.setAttribute('title', oldTitle);
+            }, 1300);
             return;
         }
 
