@@ -596,9 +596,26 @@
         if (elDuration) elDuration.textContent = 'Error';
     });
 
-    // Atajo de teclado: Espacio para Play/Pause cuando el reproductor está activo
+    // Exclusión mutua de audio/video: si suena un <video> u otro <audio>, pausar el dock;
+    // y si suena el dock, pausar cualquier <video> o <audio> externo activo.
+    document.addEventListener('play', function (e) {
+        var target = e.target;
+        if (!target || (target.tagName !== 'AUDIO' && target.tagName !== 'VIDEO')) return;
+        if (target === audio) {
+            document.querySelectorAll('video, audio').forEach(function (el) {
+                if (el !== audio && !el.paused) {
+                    el.pause();
+                }
+            });
+        } else if (!audio.paused) {
+            audio.pause();
+        }
+    }, true);
+
+    // Atajo de teclado: Espacio para Play/Pause cuando el reproductor está activo y no hay modal de video abierto
     document.addEventListener('keydown', function (e) {
         if (e.code !== 'Space' || dock.hidden) return;
+        if (document.querySelector('#libroPreviewModal.is-open, .modal.show')) return;
         var tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || tag === 'A' || (e.target && e.target.isContentEditable)) {
             return;
@@ -865,6 +882,7 @@
     // API pública
     window.RadioPlayer = {
         play: playTrack,
+        pause: function () { audio.pause(); },
         toggle: togglePlay,
         next: function () { playNext(false); },
         prev: playPrev,

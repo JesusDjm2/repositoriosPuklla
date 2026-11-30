@@ -134,6 +134,7 @@
     function abrirVistaPreviaVideo(streamUrl, nombre, driveUrl) {
         var modal = document.getElementById('libroPreviewModal');
         if (!modal || !streamUrl) return;
+        if (window.RadioPlayer && window.RadioPlayer.pause) window.RadioPlayer.pause();
         document.getElementById('libroPreviewFrame').src = '';
         document.getElementById('libroPreviewFrame').classList.add('d-none');
         document.querySelector('#libroPreviewModal .lpm-box').classList.add('lpm-box--video');
@@ -152,6 +153,7 @@
     function abrirVistaPreviaYoutube(youtubeId, nombre) {
         var modal = document.getElementById('libroPreviewModal');
         if (!modal || !youtubeId) return;
+        if (window.RadioPlayer && window.RadioPlayer.pause) window.RadioPlayer.pause();
         pausarLibroPreviewVideo();
         document.getElementById('libroPreviewVideo').classList.add('d-none');
         var frame = document.getElementById('libroPreviewFrame');
