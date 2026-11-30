@@ -135,13 +135,13 @@
             if (typeof ScrollTrigger !== 'undefined') {
                 gsap.registerPlugin(ScrollTrigger);
                 gsap.to('.lib-hero__bg', {
-                    y: '20%',
+                    yPercent: -15,
                     ease: 'none',
                     scrollTrigger: {
                         trigger: '.lib-hero',
                         start: 'top top',
                         end: 'bottom top',
-                        scrub: 1.2
+                        scrub: true
                     }
                 });
             }
