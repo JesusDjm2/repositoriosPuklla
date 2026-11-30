@@ -275,44 +275,28 @@
 <div class="row mt-2 mt-md-3" id="sisipedia-gallery">
     <div class="col-12">
 
-        {{-- ── Buscador (mismo comportamiento que el árbol: filtra por nombre de archivo o por categoría) ── --}}
-        <div class="mb-2 mb-md-3">
-            <div class="input-group input-group-sm-mobile">
-                <span class="input-group-text bg-white">
-                    <i class="fa fa-search text-muted"></i>
-                </span>
-                <input type="text" id="sisipediaGallerySearch" class="form-control"
-                       placeholder="Buscar por nombre de archivo o categoría..."
-                       value="{{ $q ?? '' }}">
-                <button class="btn btn-outline-secondary" type="button" id="sisipediaGallerySearchClear" aria-label="Limpiar búsqueda">
-                    <i class="fa fa-times"></i>
+        {{-- ── Barra unificada: buscador pill + conteo + Ver árbol ── --}}
+        <div class="sisi-gallery-bar">
+            <div class="sisi-gallery-search" role="search">
+                <i class="fa fa-search sisi-gallery-search__icon" aria-hidden="true"></i>
+                <input type="text" id="sisipediaGallerySearch" class="sisi-gallery-search__input"
+                       placeholder="Buscar por nombre o categoría..."
+                       aria-label="Buscar {{ strtolower($tc['label']) }} por nombre o categoría"
+                       value="{{ $q ?? '' }}" autocomplete="off">
+                <button class="sisi-gallery-search__clear" type="button" id="sisipediaGallerySearchClear"
+                        aria-label="Limpiar búsqueda" @if(empty($q)) hidden @endif>
+                    <i class="fa fa-times" aria-hidden="true"></i>
                 </button>
             </div>
-            <small class="text-muted mt-1 d-none d-md-block">
-                <i class="fa fa-info-circle"></i> Busca por nombre de archivo o por el registro/categoría al que pertenece.
-            </small>
-        </div>
 
-        {{-- ── Encabezado de galería ─────────────────────── --}}
-        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-2 mb-md-3">
-            <div class="d-flex align-items-center gap-2">
-                <span class="sisipedia-gallery-icon-wrap d-none d-md-inline-flex align-items-center justify-content-center rounded-circle flex-shrink-0"
-                      style="width:42px;height:42px;background:rgba({{ $tc['rgb'] }},.12);">
-                    <i class="fa {{ $tc['icon'] }} text-{{ $tc['color'] }}" style="font-size:1.1rem;"></i>
+            <div class="sisi-gallery-bar__right">
+                <span class="sisi-gallery-count">
+                    {{ number_format($archivos->total()) }} {{ strtolower($tc['label']) }}@if(!empty($q)) para «{{ $q }}»@endif
                 </span>
-                <div>
-                    <h2 class="h5 fw-bold mb-0 d-none d-md-block">{{ $tc['label'] }}</h2>
-                    <small class="text-muted fw-medium">
-                        {{ number_format($archivos->total()) }} {{ $archivos->total() === 1 ? 'archivo' : 'archivos' }}
-                        @if(!empty($q))
-                            para «{{ $q }}»
-                        @endif
-                    </small>
-                </div>
+                <a href="{{ route('public.sisi') }}" class="sisi-tree-btn">
+                    <i class="fa fa-sitemap" aria-hidden="true"></i>Ver árbol
+                </a>
             </div>
-            <a href="{{ route('public.sisi') }}" class="btn btn-sm btn-outline-secondary py-1 px-2">
-                <i class="fa fa-arrow-left me-1"></i>Ver árbol
-            </a>
         </div>
 
         @if($archivos->isEmpty())
@@ -691,13 +675,18 @@ document.addEventListener('DOMContentLoaded', function () {
                 url.searchParams.delete('q');
             }
             url.searchParams.delete('page');
-            window.location.href = url.toString();
+            if (window.RadioPlayer && window.RadioPlayer.navigate) {
+                window.RadioPlayer.navigate(url.toString());
+            } else {
+                window.location.href = url.toString();
+            }
         }
 
         var debounceTimer;
         input.addEventListener('input', function () {
             clearTimeout(debounceTimer);
             var term = input.value;
+            if (clearBtn) clearBtn.hidden = !term.trim();
             debounceTimer = setTimeout(function () { search(term); }, 600);
         });
         input.addEventListener('keydown', function (e) {
