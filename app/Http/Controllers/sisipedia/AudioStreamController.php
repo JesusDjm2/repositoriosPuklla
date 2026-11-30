@@ -57,9 +57,23 @@ class AudioStreamController extends Controller
      */
     private function streamDriveFile(Request $request, string $driveId): StreamedResponse
     {
-        $driveResponse = $this->drive->getMediaStream($driveId, $request->header('Range'));
+        // Liberar el bloqueo de sesión PHP para que el streaming no bloquee
+        // la navegación SPA ni otras peticiones paralelas del mismo usuario.
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_write_close();
+        }
+        @set_time_limit(0);
+
+        try {
+            $driveResponse = $this->drive->getMediaStream($driveId, $request->header('Range'));
+        } catch (\Throwable $e) {
+            abort(504, 'No se pudo conectar con Google Drive.');
+        }
 
         $status = $driveResponse->getStatusCode();
+        if ($status >= 400) {
+            abort($status === 404 ? 404 : 502);
+        }
         $body = $driveResponse->getBody();
 
         $headers = [

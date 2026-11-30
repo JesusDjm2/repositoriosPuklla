@@ -1,0 +1,781 @@
+/* ==========================================================================
+   Radio Pukllasunchis / Sisipedia — Reproductor persistente & Cards SoundCloud
+   ========================================================================== */
+
+:root {
+    --radio-dock-bg: rgba(24, 21, 18, 0.96);
+    --radio-dock-border: rgba(255, 255, 255, 0.09);
+    --radio-dock-accent: #198754;
+    --radio-dock-accent-glow: rgba(25, 135, 84, 0.45);
+    --radio-dock-text: #f5f2ed;
+    --radio-dock-muted: #a89f94;
+    --radio-dock-h: 64px;
+}
+
+body.has-radio-dock {
+    padding-bottom: calc(var(--radio-dock-h) + 8px);
+}
+
+/* Barra superior de carga durante navegación SPA */
+.radio-spa-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    width: 0;
+    background: linear-gradient(90deg, #198754, #20c997);
+    z-index: 2000;
+    opacity: 0;
+    pointer-events: none;
+    transition: width 0.25s ease, opacity 0.2s ease;
+}
+.radio-spa-bar.is-loading {
+    opacity: 1;
+    width: 72%;
+}
+.radio-spa-bar.is-done {
+    opacity: 1;
+    width: 100%;
+}
+
+/* ─── Dock Persistente Inferior ─── */
+.radio-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1045;
+    background: var(--radio-dock-bg);
+    border-top: 1px solid var(--radio-dock-border);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    color: var(--radio-dock-text);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.28);
+    transform: translateY(0);
+    transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.radio-dock__inner {
+    max-width: 1320px;
+    margin: 0 auto;
+    height: var(--radio-dock-h);
+    padding: 0 1rem;
+    display: grid;
+    grid-template-columns: auto minmax(180px, 1fr) auto;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.radio-dock__controls {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.radio-dock__btn {
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--radio-dock-text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background-color 0.16s ease, color 0.16s ease, transform 0.14s ease;
+}
+.radio-dock__btn--sm {
+    width: 30px;
+    height: 30px;
+    font-size: 0.82rem;
+    color: var(--radio-dock-muted);
+}
+.radio-dock__btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+.radio-dock__btn.is-active {
+    color: #20c997;
+}
+
+.radio-dock__play {
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--radio-dock-accent);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.95rem;
+    box-shadow: 0 4px 14px var(--radio-dock-accent-glow);
+    transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.radio-dock__play:hover {
+    background: #157347;
+    transform: scale(1.05);
+}
+.radio-dock.is-loading .radio-dock__play {
+    opacity: 0.75;
+    animation: radioPulse 1s infinite ease-in-out;
+}
+@keyframes radioPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(0.94); }
+}
+
+/* Línea de tiempo */
+.radio-dock__timeline {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+}
+.radio-dock__time {
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
+    color: #20c997;
+    font-weight: 600;
+    min-width: 34px;
+    text-align: right;
+}
+.radio-dock__time--dur {
+    color: var(--radio-dock-muted);
+    text-align: left;
+    font-weight: 500;
+}
+.radio-dock__progress-wrap {
+    flex: 1;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    position: relative;
+}
+.radio-dock__progress-bg {
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 999px;
+    position: relative;
+    transition: height 0.15s ease;
+}
+.radio-dock__progress-wrap:hover .radio-dock__progress-bg {
+    height: 6px;
+}
+.radio-dock__progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #198754, #20c997);
+    border-radius: 999px;
+}
+.radio-dock__progress-thumb {
+    position: absolute;
+    top: 50%;
+    left: 0%;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.14s ease;
+}
+.radio-dock__progress-wrap:hover .radio-dock__progress-thumb,
+.radio-dock__progress-wrap:focus-visible .radio-dock__progress-thumb {
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* Info derecha */
+.radio-dock__right {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+}
+.radio-dock__vol {
+    position: relative;
+    align-items: center;
+}
+.radio-dock__vol-pop {
+    position: absolute;
+    bottom: calc(100% + 12px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: #231f1b;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.65rem;
+    padding: 0.7rem 0.55rem;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.16s ease;
+}
+.radio-dock__vol.is-open .radio-dock__vol-pop {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) translateY(0);
+}
+.radio-dock__vol-range {
+    writing-mode: bt-lr;
+    -webkit-appearance: slider-vertical;
+    width: 6px;
+    height: 82px;
+    accent-color: #20c997;
+    cursor: pointer;
+}
+
+.radio-dock__track {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    max-width: 240px;
+}
+.radio-dock__art {
+    width: 40px;
+    height: 40px;
+    border-radius: 0.5rem;
+    background: linear-gradient(135deg, #198754, #0f5132);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+    font-size: 0.95rem;
+}
+.radio-dock.is-playing .radio-dock__art > i {
+    opacity: 0;
+}
+.radio-dock__art .sc-eq--dock {
+    position: absolute;
+    opacity: 0;
+}
+.radio-dock.is-playing .radio-dock__art .sc-eq--dock {
+    opacity: 1;
+}
+
+.radio-dock__meta {
+    min-width: 0;
+}
+.radio-dock__title {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.radio-dock__artist {
+    display: block;
+    font-size: 0.72rem;
+    color: var(--radio-dock-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.radio-dock__artist:hover {
+    color: #20c997;
+    text-decoration: underline;
+}
+
+.radio-dock__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+.radio-dock__queue-btn {
+    position: relative;
+}
+.radio-dock__badge {
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: var(--radio-dock-accent);
+    color: #fff;
+    font-size: 0.62rem;
+    font-weight: 700;
+    line-height: 16px;
+    text-align: center;
+}
+
+/* Cola flotante */
+.radio-queue {
+    position: absolute;
+    bottom: calc(100% + 10px);
+    right: 1rem;
+    width: min(380px, calc(100vw - 2rem));
+    max-height: 390px;
+    background: #1f1b18;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 0.85rem;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.radio-queue__head {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+.radio-queue__title {
+    font-size: 0.88rem;
+    font-weight: 700;
+    color: #fff;
+}
+.radio-queue__sub {
+    font-size: 0.72rem;
+    color: var(--radio-dock-muted);
+}
+.radio-queue__clear {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    color: var(--radio-dock-muted);
+    font-size: 0.72rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 999px;
+    cursor: pointer;
+}
+.radio-queue__clear:hover {
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.35);
+}
+.radio-queue__close {
+    background: transparent;
+    border: 0;
+    color: var(--radio-dock-muted);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+.radio-queue__close:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+}
+.radio-queue__list {
+    list-style: none;
+    margin: 0;
+    padding: 0.35rem 0;
+    overflow-y: auto;
+}
+.radio-queue__item {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.14s ease;
+}
+.radio-queue__item:hover {
+    background: rgba(255, 255, 255, 0.06);
+}
+.radio-queue__item.is-current {
+    background: rgba(25, 135, 84, 0.2);
+}
+.radio-queue__num {
+    width: 20px;
+    font-size: 0.74rem;
+    color: var(--radio-dock-muted);
+    text-align: center;
+    flex-shrink: 0;
+}
+.radio-queue__item.is-current .radio-queue__num {
+    color: #20c997;
+    font-weight: 700;
+}
+.radio-queue__info {
+    min-width: 0;
+    flex: 1;
+}
+.radio-queue__name {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #f5f2ed;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.radio-queue__cat {
+    font-size: 0.7rem;
+    color: var(--radio-dock-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.radio-queue__remove {
+    background: transparent;
+    border: 0;
+    color: var(--radio-dock-muted);
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    opacity: 0.6;
+    cursor: pointer;
+}
+.radio-queue__remove:hover {
+    opacity: 1;
+    color: #ff6b6b;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+/* Móvil */
+@media (max-width: 767.98px) {
+    :root { --radio-dock-h: 62px; }
+    .radio-dock__inner {
+        grid-template-columns: auto 1fr auto;
+        gap: 0.6rem;
+        padding: 0 0.65rem;
+    }
+    .radio-dock__timeline {
+        display: none;
+    }
+    .radio-dock__track {
+        max-width: 100%;
+    }
+    .radio-dock__right {
+        flex: 1;
+        justify-content: space-between;
+    }
+}
+
+/* ==========================================================================
+   Equalizador animado (.sc-eq)
+   ========================================================================== */
+.sc-eq {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+}
+.sc-eq span {
+    width: 3px;
+    height: 4px;
+    background: #fff;
+    border-radius: 2px;
+    animation: scEq 0.75s infinite ease-in-out alternate;
+}
+.sc-eq span:nth-child(2) { animation-delay: 0.2s; }
+.sc-eq span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes scEq {
+    from { height: 4px; }
+    to { height: 14px; }
+}
+
+/* ==========================================================================
+   SoundCloud-style Waveform (.sc-wave)
+   ========================================================================== */
+.sc-wave {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 36px;
+    width: 100%;
+    cursor: pointer;
+    user-select: none;
+    padding: 2px 0;
+    position: relative;
+}
+.sc-wave--compact {
+    height: 28px;
+}
+.sc-wave__bar {
+    flex: 1;
+    min-width: 2px;
+    background: #d8d2c9;
+    border-radius: 2px;
+    transition: background-color 0.12s ease, transform 0.12s ease;
+}
+.sc-wave:hover .sc-wave__bar {
+    background: #c4bdb2;
+}
+.sc-wave__bar.is-played {
+    background: #198754 !important;
+}
+.sc-wave__bar.is-hover {
+    background: #52b788 !important;
+}
+
+/* ==========================================================================
+   Portada: Pistas de Audio estilo SoundCloud (.sc-track)
+   ========================================================================== */
+.sc-track {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 0.9rem;
+    padding: 0.95rem 1.05rem;
+    background: var(--sisi-superficie, #fff);
+    border: 1px solid var(--sisi-linea, #e7e1d8);
+    border-radius: var(--sisi-radio-sm, 0.75rem);
+    box-shadow: var(--sisi-sombra);
+    transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.sc-track:hover {
+    border-color: rgba(25, 135, 84, 0.35);
+    box-shadow: var(--sisi-sombra-alta);
+}
+.sc-track.is-playing {
+    border-color: #198754;
+    background: linear-gradient(135deg, rgba(25, 135, 84, 0.04), #fff 45%);
+}
+
+.sc-track__play {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 0;
+    background: linear-gradient(135deg, #198754, #0f5132);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    cursor: pointer;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(25, 135, 84, 0.28);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    position: relative;
+}
+.sc-track__play:hover {
+    transform: scale(1.06);
+    box-shadow: 0 6px 16px rgba(25, 135, 84, 0.38);
+}
+.sc-track__play .sc-eq {
+    display: none;
+}
+.sc-track.is-playing .sc-track__play i {
+    display: none;
+}
+.sc-track.is-playing .sc-track__play .sc-eq {
+    display: inline-flex;
+}
+
+.sc-track__body {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+.sc-track__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+.sc-track__title {
+    margin: 0;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--sisi-texto, #2a2520);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.sc-track__meta {
+    font-size: 0.78rem;
+    color: var(--sisi-texto-suave, #6b635a);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sc-track__meta a {
+    color: var(--sisi-acento, #6c3f17);
+    font-weight: 600;
+    text-decoration: none;
+}
+.sc-track__meta a:hover {
+    text-decoration: underline;
+}
+
+.sc-track__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-top: 0.15rem;
+}
+.sc-track__time {
+    font-size: 0.72rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--sisi-texto-suave, #6b635a);
+    font-weight: 600;
+}
+.sc-track.is-playing .sc-track__time {
+    color: #198754;
+}
+
+.sc-track__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+.sc-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.24rem 0.6rem;
+    border-radius: 999px;
+    border: 1px solid var(--sisi-linea, #e7e1d8);
+    background: #fff;
+    color: var(--sisi-texto-suave, #6b635a);
+    font-size: 0.73rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.sc-pill-btn:hover {
+    border-color: #198754;
+    color: #198754;
+    background: rgba(25, 135, 84, 0.06);
+}
+
+/* ==========================================================================
+   Catálogo de Audios: Cards cuadradas/cover estilo SoundCloud (.sc-card)
+   ========================================================================== */
+.sc-card {
+    background: #fff;
+    border: 1px solid var(--sisi-linea, #e7e1d8);
+    border-radius: 0.85rem;
+    overflow: hidden;
+    box-shadow: var(--sisi-sombra);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.sc-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.1);
+    border-color: rgba(25, 135, 84, 0.4);
+}
+.sc-card.is-playing {
+    border-color: #198754;
+    box-shadow: 0 10px 26px rgba(25, 135, 84, 0.18);
+}
+
+.sc-card__cover {
+    position: relative;
+    height: 126px;
+    background: linear-gradient(135deg, #1b4332 0%, #2d6a4f 52%, #52b788 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    cursor: pointer;
+}
+.sc-card__cover::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 20% 25%, rgba(255, 255, 255, 0.18), transparent 55%),
+                radial-gradient(circle at 85% 80%, rgba(0, 0, 0, 0.22), transparent 55%);
+    pointer-events: none;
+}
+.sc-card__cover-bg-icon {
+    font-size: 3.4rem;
+    color: rgba(255, 255, 255, 0.14);
+    transition: transform 0.3s ease;
+}
+.sc-card:hover .sc-card__cover-bg-icon {
+    transform: scale(1.1);
+}
+
+.sc-card__play {
+    position: absolute;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.94);
+    color: #198754;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.15rem;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    cursor: pointer;
+    transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+    z-index: 2;
+}
+.sc-card__play:hover {
+    transform: scale(1.08);
+    background: #198754;
+    color: #fff;
+}
+.sc-card.is-playing .sc-card__play {
+    background: #198754;
+    color: #fff;
+}
+.sc-card__play .sc-eq {
+    display: none;
+}
+.sc-card.is-playing .sc-card__play i {
+    display: none;
+}
+.sc-card.is-playing .sc-card__play .sc-eq {
+    display: inline-flex;
+}
+
+.sc-card__badge {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.65rem;
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(4px);
+    color: #fff;
+    font-size: 0.68rem;
+    font-weight: 600;
+    z-index: 2;
+}
+
+.sc-card__body {
+    padding: 0.9rem 1rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 0.5rem;
+}
+.sc-card__title {
+    margin: 0;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--sisi-texto, #2a2520);
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+.sc-card__reg {
+    background: rgba(0, 0, 0, 0.03);
+    border-radius: 0.45rem;
+    padding: 0.4rem 0.55rem;
+}
+.sc-card__foot {
+    margin-top: auto;
+    padding-top: 0.4rem;
+    border-top: 1px solid rgba(0, 0, 0, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem;
+}

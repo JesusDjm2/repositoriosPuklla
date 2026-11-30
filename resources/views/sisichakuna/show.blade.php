@@ -345,28 +345,41 @@
                 while ($cur) { array_unshift($pathParts, $cur->display_name); $cur = $cur->parent ?? null; }
                 $lastName       = !empty($pathParts) ? end($pathParts) : null;
                 $ancestorParts  = count($pathParts) > 1 ? array_slice($pathParts, 0, -1) : [];
+                $audioSrc       = route('sisipedia.audio.stream', $archivo);
+                $audioDownload  = route('sisipedia.descargar.material', $archivo);
+                $audioDrive     = \App\Services\GoogleDriveService::getUrl($archivo->drive_id);
+                $catUrl         = $cat ? route('sisipedia.categories.show', $cat) : '';
             @endphp
             <div class="col-12 col-sm-6 col-md-4 col-lg-3 media-item">
-                <div class="card border-0 shadow-sm rounded-3 h-100 sisipedia-audio-card">
-                    <div class="sisipedia-audio-stripe rounded-top-3"></div>
-                    <div class="card-body p-3 pt-2">
-                        {{-- Ícono + nombre archivo --}}
-                        <div class="d-flex align-items-start gap-2 mb-3">
-                            <div class="rounded-circle d-flex align-items-center justify-content-center flex-shrink-0 mt-1"
-                                 style="width:40px;height:40px;background:rgba(25,135,84,.1);">
-                                <i class="fa fa-music text-success"></i>
-                            </div>
-                            <div class="min-w-0 flex-grow-1">
-                                <h6 class="fw-semibold mb-0 text-truncate" style="font-size:.875rem;"
-                                    title="{{ $archivo->nombre_original ?? 'Audio' }}">
-                                    {{ $archivo->nombre_legible }}
-                                </h6>
-                                @include('sisichakuna.partials.contador-archivo')
-                            </div>
+                <div class="sc-card"
+                     data-radio-src="{{ $audioSrc }}"
+                     data-radio-title="{{ $archivo->nombre_legible }}"
+                     data-radio-category="{{ $lastName ?? 'Radio Pukllasunchis' }}"
+                     data-radio-category-url="{{ $catUrl }}"
+                     data-radio-download="{{ $audioDownload }}">
+                    {{-- Portada visual estilo SoundCloud con botón Play / Ecualizador --}}
+                    <div class="sc-card__cover" data-radio-play role="button" tabindex="0"
+                         aria-label="Reproducir {{ $archivo->nombre_legible }}">
+                        <span class="sc-card__badge"><i class="fa fa-headphones me-1"></i>Audio</span>
+                        <i class="fa fa-broadcast-tower sc-card__cover-bg-icon" aria-hidden="true"></i>
+                        <button type="button" class="sc-card__play" tabindex="-1" aria-hidden="true">
+                            <i class="fa fa-play" style="margin-left:2px;"></i>
+                            <span class="sc-eq"><span></span><span></span><span></span></span>
+                        </button>
+                    </div>
+
+                    <div class="sc-card__body">
+                        <div>
+                            <h6 class="sc-card__title" title="{{ $archivo->nombre_original ?? 'Audio' }}">
+                                {{ $archivo->nombre_legible }}
+                            </h6>
+                            @include('sisichakuna.partials.contador-archivo')
                         </div>
 
-                        {{-- Registro al que pertenece (jerarquía completa) --}}
-                        <div class="sisipedia-reg-section mb-3 p-2 rounded-2" style="background:rgba(0,0,0,.03);">
+                        <div class="sc-wave sc-wave--compact" data-src="{{ $audioSrc }}"
+                             role="button" tabindex="0" aria-label="Onda de audio de {{ $archivo->nombre_legible }}"></div>
+
+                        <div class="sc-card__reg">
                             @if($cat)
                                 @if(!empty($ancestorParts))
                                     <div class="sisipedia-breadcrumb mb-1" title="{{ implode(' › ', $ancestorParts) }}">
@@ -375,9 +388,9 @@
                                         @endforeach
                                     </div>
                                 @endif
-                                <a href="{{ route('sisipedia.categories.show', $cat) }}"
+                                <a href="{{ $catUrl }}"
                                    class="d-block text-truncate text-decoration-none fw-semibold text-dark sisipedia-reg-link"
-                                   style="font-size:.8rem;" title="{{ implode(' › ', $pathParts) }}">
+                                   style="font-size:.78rem;" title="{{ implode(' › ', $pathParts) }}">
                                     <i class="fa fa-folder me-1 text-muted"></i>{{ $lastName }}
                                 </a>
                             @else
@@ -385,13 +398,20 @@
                             @endif
                         </div>
 
-                        {{-- Reproductor de audio propio (streaming vía servidor, no iframe de Drive) --}}
-                        @include('partials.audio-player', [
-                            'src' => route('sisipedia.audio.stream', $archivo),
-                            'title' => $archivo->nombre_legible,
-                            'driveUrl' => \App\Services\GoogleDriveService::getUrl($archivo->drive_id),
-                            'downloadUrl' => route('sisipedia.descargar.material', $archivo),
-                        ])
+                        <div class="sc-card__foot">
+                            <span class="sc-track__time" data-radio-time data-default-time="Escuchar">Escuchar</span>
+                            <div class="sc-track__actions">
+                                <button type="button" class="sc-pill-btn" data-radio-queue-add title="Agregar a la cola">
+                                    <i class="fa fa-plus" aria-hidden="true"></i> Cola
+                                </button>
+                                <a href="{{ $audioDownload }}" class="sc-pill-btn" title="Descargar audio" aria-label="Descargar {{ $archivo->nombre_legible }}">
+                                    <i class="fa fa-download" aria-hidden="true"></i>
+                                </a>
+                                <a href="{{ $audioDrive }}" target="_blank" rel="noopener" class="sc-pill-btn" title="Abrir en Google Drive" aria-label="Abrir en Google Drive">
+                                    <i class="fa fa-external-link-alt" aria-hidden="true"></i>
+                                </a>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>

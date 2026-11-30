@@ -35,6 +35,7 @@
          para que no haya parpadeo de estilos. Lo común sigue en estilos.css. --}}
     @if (\App\Services\ProyectoDetector::actual() === 'sisipedia')
         <link rel="stylesheet" href="{{ asset('css/sisipedia.css') }}?v={{ @filemtime(public_path('css/sisipedia.css')) }}">
+        <link rel="stylesheet" href="{{ asset('css/radio-player.css') }}?v={{ @filemtime(public_path('css/radio-player.css')) }}">
     @endif
     <div id="fb-root"></div>
     <script async defer crossorigin="anonymous"
@@ -93,6 +94,10 @@
     @include('partials.libro-preview-modal')
     {{-- Estadísticas: cuenta el "play" de audios y videos de Radio (ReproduccionController) --}}
     <script src="{{ asset('js/estadisticas-reproduccion.js') }}?v={{ @filemtime(public_path('js/estadisticas-reproduccion.js')) }}" defer></script>
+    @if ($proyectoActual === 'sisipedia')
+        @include('partials.radio-dock')
+        <script src="{{ asset('js/radio-player.js') }}?v={{ @filemtime(public_path('js/radio-player.js')) }}" defer></script>
+    @endif
 </body>
 
 </html>

@@ -191,6 +191,8 @@ class GoogleDriveService
             ],
             'headers' => $headers,
             'stream' => true,
+            'connect_timeout' => 15,
+            'timeout' => 15,
             'http_errors' => false,
         ]);
     }

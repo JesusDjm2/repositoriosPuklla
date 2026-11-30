@@ -67,6 +67,61 @@
                             <span class="sisi-ult__tema"><i class="fa fa-user" aria-hidden="true"></i> Aporte de {{ $item->aportante }}</span>
                         @endif
                     </article>
+                @elseif ($tipo === 'audio')
+                    <article class="sisi-ult__item sc-track"
+                        data-radio-src="{{ $item->stream_url }}"
+                        data-radio-title="{{ $nombre }}"
+                        data-radio-category="{{ $cat?->display_name ?? ($item->aportante ? 'Aporte de ' . $item->aportante : 'Radio Pukllasunchis') }}"
+                        data-radio-category-url="{{ $registroUrl ?? '' }}"
+                        data-radio-download="{{ $downloadUrl }}">
+                        <button type="button" class="sc-track__play" data-radio-play aria-label="Reproducir {{ $nombre }}">
+                            <i class="fa fa-play" aria-hidden="true" style="margin-left:2px;"></i>
+                            <span class="sc-eq" aria-hidden="true"><span></span><span></span><span></span></span>
+                        </button>
+                        <div class="sc-track__body">
+                            <div class="sc-track__top">
+                                <div class="min-w-0 flex-grow-1">
+                                    <h3 class="sc-track__title" title="{{ $nombre }}">{{ $nombre }}</h3>
+                                    <p class="sc-track__meta mb-0">
+                                        @if ($registroUrl)
+                                            <a href="{{ $registroUrl }}">{{ $cat->display_name }}</a>@if ($padre)<span class="sisi-ult__padre"> · {{ $padre }}</span>@endif
+                                        @elseif ($item->aportante)
+                                            Aporte de {{ $item->aportante }}
+                                        @else
+                                            Radio Pukllasunchis
+                                        @endif
+                                    </p>
+                                </div>
+                                @if ($nEsc > 0 || $nDes > 0)
+                                    <div class="sisi-cuenta flex-shrink-0">
+                                        @if ($nEsc > 0)<span><i class="fa fa-headphones" aria-hidden="true"></i> {{ number_format($nEsc) }}</span>@endif
+                                        @if ($nDes > 0)<span><i class="fa fa-download" aria-hidden="true"></i> {{ number_format($nDes) }}</span>@endif
+                                    </div>
+                                @endif
+                            </div>
+
+                            <div class="sc-wave" data-src="{{ $item->stream_url }}" role="button" tabindex="0" aria-label="Onda de audio de {{ $nombre }}"></div>
+
+                            <div class="sc-track__foot">
+                                <span class="sc-track__time" data-radio-time data-default-time="Audio de Radio">Audio de Radio</span>
+                                <div class="sc-track__actions">
+                                    <button type="button" class="sc-pill-btn" data-radio-queue-add title="Agregar a la cola">
+                                        <i class="fa fa-plus" aria-hidden="true"></i> Cola
+                                    </button>
+                                    @if ($downloadUrl)
+                                        <a href="{{ $downloadUrl }}" class="sc-pill-btn" title="Descargar audio" aria-label="Descargar {{ $nombre }}">
+                                            <i class="fa fa-download" aria-hidden="true"></i>
+                                        </a>
+                                    @endif
+                                    @if ($driveUrl)
+                                        <a href="{{ $driveUrl }}" target="_blank" rel="noopener" class="sc-pill-btn" title="Abrir en Google Drive" aria-label="Abrir {{ $nombre }} en Google Drive">
+                                            <i class="fa fa-external-link-alt" aria-hidden="true"></i>
+                                        </a>
+                                    @endif
+                                </div>
+                            </div>
+                        </div>
+                    </article>
                 @else
                     <article class="sisi-ult__item sisi-ult__fila">
                         <span class="sisi-ult__icono" aria-hidden="true"><i class="fa {{ $tc['icon'] }}"></i></span>
@@ -87,28 +142,17 @@
                             @endif
                         </div>
 
-                        @if ($tipo === 'audio')
-                            <div class="sisi-ult__reproductor">
-                                @include('partials.audio-player', [
-                                    'src' => $item->stream_url,
-                                    'title' => $nombre,
-                                    'driveUrl' => $driveUrl,
-                                    'downloadUrl' => $downloadUrl,
-                                ])
-                            </div>
-                        @else
-                            <div class="sisi-ult__acciones">
-                                <button type="button" class="btn btn-sm btn-outline-primary sisi-ult__preview"
-                                    data-tipo="{{ $tipo }}" data-preview="{{ $previewUrl }}" data-nombre="{{ $nombre }}"
-                                    data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}">
-                                    <i class="fa {{ $tc['accionIcon'] }}" aria-hidden="true"></i> {{ $tc['accion'] }}
-                                </button>
-                                <a href="{{ $downloadUrl }}" class="btn btn-sm btn-primary sisi-ult__descargar"
-                                    aria-label="Descargar {{ $nombre }}" title="Descargar">
-                                    <i class="fa fa-download" aria-hidden="true"></i>
-                                </a>
-                            </div>
-                        @endif
+                        <div class="sisi-ult__acciones">
+                            <button type="button" class="btn btn-sm btn-outline-primary sisi-ult__preview"
+                                data-tipo="{{ $tipo }}" data-preview="{{ $previewUrl }}" data-nombre="{{ $nombre }}"
+                                data-drive="{{ $driveUrl }}" data-download="{{ $downloadUrl }}">
+                                <i class="fa {{ $tc['accionIcon'] }}" aria-hidden="true"></i> {{ $tc['accion'] }}
+                            </button>
+                            <a href="{{ $downloadUrl }}" class="btn btn-sm btn-primary sisi-ult__descargar"
+                                aria-label="Descargar {{ $nombre }}" title="Descargar">
+                                <i class="fa fa-download" aria-hidden="true"></i>
+                            </a>
+                        </div>
                     </article>
                 @endif
             @endforeach

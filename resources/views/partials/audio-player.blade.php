@@ -1,8 +1,16 @@
 @php
     $driveUrl = $driveUrl ?? null;
     $downloadUrl = $downloadUrl ?? null;
+    $categoryName = $categoryName ?? null;
+    $categoryUrl = $categoryUrl ?? null;
 @endphp
-<div class="audio-player" data-src="{{ $src }}">
+<div class="audio-player"
+    data-src="{{ $src }}"
+    data-radio-src="{{ $src }}"
+    data-radio-title="{{ $title }}"
+    data-radio-download="{{ $downloadUrl ?? '' }}"
+    data-radio-category="{{ $categoryName ?? '' }}"
+    data-radio-category-url="{{ $categoryUrl ?? '' }}">
     <button type="button" class="audio-player-toggle" aria-label="Reproducir {{ $title }}">
         <i class="fa fa-play"></i>
     </button>
@@ -129,6 +137,27 @@
                 }
 
                 toggle.addEventListener('click', function () {
+                    if (window.RadioPlayer) {
+                        var scope = wrap.closest('.sisi-files, .sisi-sr-list, #mediaGrid, .sisi-ult') || document;
+                        var list = [];
+                        scope.querySelectorAll('[data-radio-src]').forEach(function (el) {
+                            list.push({
+                                src: el.getAttribute('data-radio-src') || el.getAttribute('data-src'),
+                                title: el.getAttribute('data-radio-title') || 'Audio',
+                                category: el.getAttribute('data-radio-category') || '',
+                                categoryUrl: el.getAttribute('data-radio-category-url') || '',
+                                downloadUrl: el.getAttribute('data-radio-download') || ''
+                            });
+                        });
+                        window.RadioPlayer.play({
+                            src: src,
+                            title: wrap.getAttribute('data-radio-title') || 'Audio',
+                            category: wrap.getAttribute('data-radio-category') || '',
+                            categoryUrl: wrap.getAttribute('data-radio-category-url') || '',
+                            downloadUrl: wrap.getAttribute('data-radio-download') || ''
+                        }, list);
+                        return;
+                    }
                     ensureSrc();
                     if (audio.paused) {
                         pauseOthers(wrap);
@@ -189,13 +218,16 @@
                 });
             }
 
-            onReady(function () {
+            function initAllPlayers() {
                 document.querySelectorAll('.audio-player').forEach(function (wrap) {
                     if (wrap.dataset.audioReady) return;
                     wrap.dataset.audioReady = '1';
                     setupPlayer(wrap);
                 });
-            });
+            }
+
+            onReady(initAllPlayers);
+            document.addEventListener('radio:navigated', initAllPlayers);
         })();
     </script>
 @endonce
