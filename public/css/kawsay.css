@@ -2789,7 +2789,7 @@ body.is-kawsay .kfichas__titulo {
 
 .kfichas__item {
     display: grid;
-    grid-template-columns: 0.7rem auto minmax(0, 1fr) auto;
+    grid-template-columns: 3.6rem auto minmax(0, 1fr) auto;
     align-items: center;
     gap: 0.5rem 1rem;
     padding: 0.9rem clamp(0.85rem, 2vw, 1.4rem);
@@ -2799,12 +2799,14 @@ body.is-kawsay .kfichas__titulo {
 /* Teoría, Presentaciones y Bibliografía: sin columna de materias */
 .kfichas__lista--sin-materias .kfichas__item { grid-template-columns: auto minmax(0, 1fr) auto; }
 
-/* Columna de puntos: una materia por punto, apilados */
+/* Columna de puntos: una materia por punto, en fila horizontal */
 .kfichas__puntos {
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
+    justify-content: flex-start;
+    gap: 0.35rem;
 }
 
 .kfichas__item:last-child { border-bottom: 0; }
@@ -2909,7 +2911,7 @@ body.is-kawsay .kfichas__nombre {
 }
 
 /* Filas de nota ("Más fichas próximamente", sin resultados): sin columna de puntos */
-.kfichas__item--nota { grid-template-columns: 0.7rem auto minmax(0, 1fr); }
+.kfichas__item--nota { grid-template-columns: 3.6rem auto minmax(0, 1fr); }
 .kfichas__item--nota::before { content: ''; }
 
 /* En pantallas táctiles los botones vuelven a 44px de alto (más fáciles de tocar) */
@@ -2932,7 +2934,7 @@ body.is-kawsay .kfichas__nombre {
 
 /* Celular: acciones debajo, a todo el ancho y repartidas en dos botones grandes */
 @media (max-width: 767.98px) {
-    .kfichas__item { grid-template-columns: 0.7rem auto minmax(0, 1fr); align-items: start; gap: 0.5rem 0.75rem; }
+    .kfichas__item { grid-template-columns: 2.2rem auto minmax(0, 1fr); align-items: start; gap: 0.5rem 0.75rem; }
     .kfichas__puntos { margin-top: 0.4rem; }
     .kfichas__icono { width: 1.8rem; font-size: 1.45rem; margin-top: 0.1rem; }
     .kfichas__acciones { grid-column: 2 / -1; }

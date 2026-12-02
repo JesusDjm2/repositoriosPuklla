@@ -15,12 +15,6 @@
     @php
         $color = $area->color ?: '#6e7d1e';
         $totalMateriales = $temas->sum('archivos_count');
-        $formatoInfo = [
-            'video' => ['icono' => 'fa-play-circle', 'uno' => 'video', 'varios' => 'videos'],
-            'audio' => ['icono' => 'fa-headphones', 'uno' => 'audio', 'varios' => 'audios'],
-            'foto' => ['icono' => 'fa-camera', 'uno' => 'foto', 'varios' => 'fotos'],
-            'documento' => ['icono' => 'fa-file-pdf', 'uno' => 'documento', 'varios' => 'documentos'],
-        ];
     @endphp
 
     {{-- Toda la página del área sobre blanco (el sitio usa gris #f2f2f2). Estilos: .karea-pagina en kawsay.css --}}
@@ -103,17 +97,7 @@
                                     <p class="kawsay-card-back-desc">
                                         {{ \Illuminate\Support\Str::limit($tema->descripcion ?: 'Recursos, experiencias y materiales para trabajar este tema en el aula y con la comunidad.', 220) }}
                                     </p>
-                                    @if ($formatos->isNotEmpty())
-                                        <span class="kawsay-card-back-chips">
-                                            @foreach ($formatoInfo as $clave => $info)
-                                                @if (($formatos[$clave] ?? 0) > 0)
-                                                    @php $n = (int) $formatos[$clave]; @endphp
-                                                    <span class="kawsay-card-back-chip"><i class="fa {{ $info['icono'] }}"></i>
-                                                        {{ $n }} {{ $n === 1 ? $info['uno'] : $info['varios'] }}</span>
-                                                @endif
-                                            @endforeach
-                                        </span>
-                                    @else
+                                    @if ($formatos->isEmpty())
                                         <span class="kawsay-card-back-badge"><i class="fa fa-clock"></i> <span>Materiales próximamente</span></span>
                                     @endif
                                     <span class="kawsay-card-back-btn">
