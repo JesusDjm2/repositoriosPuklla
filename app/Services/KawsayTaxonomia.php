@@ -12,22 +12,52 @@ namespace App\Services;
  */
 class KawsayTaxonomia
 {
-    /** @return array<string, array{label:string, icono:string, mimes:array<int,string>, maxKb:int}> */
+    /** @return array<string, array{label:string, nombre_corto:string, icono:string, imagen:?string, color:string, mimes:array<int,string>, maxKb:int}> */
     public static function tiposContenido(): array
     {
-        return [
-            'ficha' => ['label' => 'Fichas', 'icono' => 'fa-clipboard-list', 'mimes' => ['pdf'], 'maxKb' => 102400],
-            'teoria' => ['label' => 'Teoría', 'icono' => 'fa-book-open', 'mimes' => ['pdf'], 'maxKb' => 102400],
-            'video' => ['label' => 'Videos', 'icono' => 'fa-play-circle', 'mimes' => ['mp4', 'webm', 'mov', 'm4v'], 'maxKb' => 307200],
-            'presentacion' => ['label' => 'Presentaciones (PPT)', 'icono' => 'fa-desktop', 'mimes' => ['ppt', 'pptx'], 'maxKb' => 102400],
-            'bibliografia' => ['label' => 'Bibliografía', 'icono' => 'fa-book', 'mimes' => ['pdf', 'doc', 'docx'], 'maxKb' => 102400],
-            'galeria' => ['label' => 'Galería fotográfica', 'icono' => 'fa-camera', 'mimes' => ['jpg', 'jpeg', 'png', 'webp'], 'maxKb' => 10240],
+        $base = [
+            'ficha' => ['label' => 'Fichas', 'nombre_corto' => 'Fichas', 'icono' => 'fa-clipboard-list', 'color' => '#c2410c', 'mimes' => ['pdf'], 'maxKb' => 102400],
+            'teoria' => ['label' => 'Teoría', 'nombre_corto' => 'Teoría', 'icono' => 'fa-book-open', 'color' => '#6d28d9', 'mimes' => ['pdf'], 'maxKb' => 102400],
+            'video' => ['label' => 'Videos', 'nombre_corto' => 'Videos', 'icono' => 'fa-play-circle', 'color' => '#dc2626', 'mimes' => ['mp4', 'webm', 'mov', 'm4v'], 'maxKb' => 307200],
+            'presentacion' => ['label' => 'Presentaciones (PPT)', 'nombre_corto' => 'Presentaciones', 'icono' => 'fa-desktop', 'color' => '#b45309', 'mimes' => ['ppt', 'pptx'], 'maxKb' => 102400],
+            'bibliografia' => ['label' => 'Bibliografía', 'nombre_corto' => 'Bibliografía', 'icono' => 'fa-book', 'color' => '#0f766e', 'mimes' => ['pdf', 'doc', 'docx'], 'maxKb' => 102400],
+            'galeria' => ['label' => 'Galería fotográfica', 'nombre_corto' => 'Galería', 'icono' => 'fa-camera', 'color' => '#db2777', 'mimes' => ['jpg', 'jpeg', 'png', 'webp'], 'maxKb' => 10240],
             // Cuentos, testimonios, cantos: pesa ~10 veces menos que un video y se escucha
             // mientras se hace otra cosa. Se reproduce con el mismo reproductor de Radio.
-            'audio' => ['label' => 'Audios y testimonios', 'icono' => 'fa-headphones', 'mimes' => ['mp3', 'm4a', 'ogg', 'wav'], 'maxKb' => 51200],
-            'experiencia' => ['label' => 'Experiencias', 'icono' => 'fa-comments', 'mimes' => ['pdf', 'jpg', 'jpeg', 'png', 'webp'], 'maxKb' => 51200],
-            'mapa' => ['label' => 'Mapas', 'icono' => 'fa-map-marker-alt', 'mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'], 'maxKb' => 20480],
+            'audio' => ['label' => 'Audios y testimonios', 'nombre_corto' => 'Audios', 'icono' => 'fa-headphones', 'color' => '#2563eb', 'mimes' => ['mp3', 'm4a', 'ogg', 'wav'], 'maxKb' => 51200],
+            'experiencia' => ['label' => 'Experiencias', 'nombre_corto' => 'Experiencias', 'icono' => 'fa-comments', 'color' => '#15803d', 'mimes' => ['pdf', 'jpg', 'jpeg', 'png', 'webp'], 'maxKb' => 51200],
+            'mapa' => ['label' => 'Mapas', 'nombre_corto' => 'Mapas', 'icono' => 'fa-map-marker-alt', 'color' => '#0e7490', 'mimes' => ['jpg', 'jpeg', 'png', 'webp', 'pdf'], 'maxKb' => 20480],
         ];
+
+        $formatosDb = \App\Models\KawsayFormato::lista();
+        if ($formatosDb->isEmpty()) {
+            foreach ($base as $slug => &$info) {
+                $ruta = "img/kawsay/formatos/{$slug}.png";
+                $info['imagen'] = is_file(public_path($ruta)) ? asset($ruta) : null;
+            }
+            unset($info);
+
+            return $base;
+        }
+
+        $resultado = [];
+        foreach ($formatosDb as $f) {
+            $def = $base[$f->slug] ?? [
+                'mimes' => ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'doc', 'docx'],
+                'maxKb' => 102400,
+            ];
+            $resultado[$f->slug] = [
+                'label' => $f->nombre,
+                'nombre_corto' => $f->nombre_corto ?: $f->nombre,
+                'icono' => $f->icono_fa ?: ($def['icono'] ?? 'fa-file'),
+                'imagen' => $f->imagenUrl(),
+                'color' => $f->color ?: ($def['color'] ?? '#6e7d1e'),
+                'mimes' => $def['mimes'],
+                'maxKb' => $def['maxKb'],
+            ];
+        }
+
+        return $resultado;
     }
 
     public static function tipoContenido(string $tipoSlug): ?array

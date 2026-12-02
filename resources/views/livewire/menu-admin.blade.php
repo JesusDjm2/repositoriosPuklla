@@ -329,6 +329,11 @@
                         <a href="{{ route('kawsaymaterias.index') }}"><i class="fa fa-graduation-cap"></i> Materias</a>
                     </li>
                 @endif
+                @if (\App\Models\KawsayFormato::disponible())
+                    <li class="{{ request()->routeIs('kawsayformatos.*') ? 'active' : '' }}">
+                        <a href="{{ route('kawsayformatos.index') }}"><i class="fa fa-th-large"></i> Iconos de materiales</a>
+                    </li>
+                @endif
                 <li class="{{ request()->routeIs('kawsaycomentarios.*') ? 'active' : '' }}">
                     <a href="{{ route('kawsaycomentarios.index') }}"><i class="fa fa-comments"></i> Comentarios</a>
                 </li>

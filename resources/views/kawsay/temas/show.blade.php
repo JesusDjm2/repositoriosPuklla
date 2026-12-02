@@ -17,18 +17,6 @@
 @section('contenido')
 @php
     $areaColor = $area->color ?: '#6e7d1e';
-    // Mapeo de nombres cortos para optimizar la fila única horizontal en PC
-    $nombresCortos = [
-        'ficha' => 'Fichas',
-        'teoria' => 'Teoría',
-        'video' => 'Videos',
-        'presentacion' => 'Presentaciones',
-        'bibliografia' => 'Bibliografía',
-        'galeria' => 'Galería',
-        'audio' => 'Audios',
-        'experiencia' => 'Experiencias',
-        'mapa' => 'Mapas',
-    ];
 @endphp
 
 @php
@@ -38,11 +26,11 @@
 @endphp
 
 {{-- ═══ Cabecera del tema: misma cabecera verde que la página de área (.karea-hero),
-     pero con la foto a la IZQUIERDA (.karea-hero--izq) fundida hacia el texto. Si el
-     tema no tiene foto se usa la del área. Estilos: public/css/kawsay.css ═══ --}}
+     con la foto a la derecha fundida hacia el texto. Si el tema no tiene foto
+     se usa la del área. Estilos: public/css/kawsay.css ═══ --}}
 {{-- Primera pantalla: cabecera + formatos juntos en 100vh (PC); ver .ktema-pantalla en kawsay.css --}}
 <div class="ktema-pantalla">
-<header class="karea-hero karea-hero--izq {{ $fotoHero ? '' : 'karea-hero--sin-foto' }}" style="--area-color: {{ $areaColor }}">
+<header class="karea-hero {{ $fotoHero ? '' : 'karea-hero--sin-foto' }}" style="--area-color: {{ $areaColor }}">
     <figure class="karea-hero__media" aria-hidden="true">
         @if ($fotoHero)
             <img src="{{ asset($fotoHero) }}" alt="" fetchpriority="high" decoding="async">
@@ -93,55 +81,73 @@
             </a>
         </div>
 
+        @if ($formatosConMaterial === 0)
+            <div class="kport-vacio py-4">
+                <i class="fa fa-folder-open" aria-hidden="true"></i>
+                <p class="mb-0">Pronto vamos a publicar los materiales de este tema.</p>
+            </div>
+        @else
         <div class="ktema-fmts" role="list">
             @foreach ($tiposContenido as $tipoSlug => $tipo)
                 @php
                     $total = (int) ($conteos[$tipoSlug] ?? 0);
-                    $nombreCorto = $nombresCortos[$tipoSlug] ?? $tipo['label'];
-                    $esGaleria = $total > 0 && $tipoSlug === 'galeria' && $fotos->isNotEmpty();
+                    $esGaleria = $tipoSlug === 'galeria' && $fotos->isNotEmpty();
                     if ($esGaleria) {
                         $total = $fotos->count();
                     }
-                    $esVideos = $total > 0 && $tipoSlug === 'video' && $videos->isNotEmpty();
+                    if ($total <= 0) {
+                        continue;
+                    }
+                    $nombreCorto = $tipo['nombre_corto'] ?? $tipo['label'];
+                    $esVideos = $tipoSlug === 'video' && $videos->isNotEmpty();
                     $unidad = match (true) {
                         $tipoSlug === 'galeria' => $total === 1 ? 'foto' : 'fotos',
                         $tipoSlug === 'video' => $total === 1 ? 'video' : 'videos',
                         default => $total === 1 ? 'archivo' : 'archivos',
                     };
-                    $detalle = $total === 0 ? 'Próximamente' : $total . ' ' . $unidad;
-                    // Ícono ilustrado del formato (public/img/kawsay/formatos/{tipo}.png); si no hay, el de Font Awesome.
-                    $iconoPng = is_file(public_path("img/kawsay/formatos/{$tipoSlug}.png")) ? asset("img/kawsay/formatos/{$tipoSlug}.png") : null;
+                    $detalle = $total . ' ' . $unidad;
+                    $iconoPng = $tipo['imagen'] ?? null;
+                    $fmtColor = $tipo['color'] ?? null;
+                    $fmtStyle = $fmtColor ? "--fmt: {$fmtColor}" : '';
                 @endphp
 
                 @if ($esGaleria)
-                    {{-- Galería: no lleva a otra página, abre el visor en popup --}}
-                    <button type="button" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" id="kawsayGaleriaBtn" role="listitem" aria-haspopup="dialog" title="{{ $tipo['label'] }}">
+                    {{-- Galería: despliega el acordeón de imágenes debajo --}}
+                    <button type="button" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" style="{{ $fmtStyle }}"
+                        data-ktema-acordeon-btn="galeria" aria-expanded="false" aria-controls="ktema-acordeon-galeria"
+                        role="listitem" title="{{ $tipo['label'] }}">
                         <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
                         <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
                         <span class="ktema-fmt__detalle">{{ $detalle }}</span>
                     </button>
                 @elseif ($esVideos)
-                    {{-- Videos: también en popup, con reproductor y lista para pasar de uno a otro --}}
-                    <button type="button" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" id="kawsayVideosBtn" role="listitem" aria-haspopup="dialog" title="{{ $tipo['label'] }}">
+                    {{-- Videos: despliega el acordeón con reproductor y lista debajo --}}
+                    <button type="button" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" style="{{ $fmtStyle }}"
+                        data-ktema-acordeon-btn="video" aria-expanded="false" aria-controls="ktema-acordeon-video"
+                        role="listitem" title="{{ $tipo['label'] }}">
                         <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
                         <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
                         <span class="ktema-fmt__detalle">{{ $detalle }}</span>
                     </button>
-                @elseif ($total > 0)
-                    <a href="{{ route('kawsay.contenido', [$areaSlug, $temaSlug, $tipoSlug]) }}" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" role="listitem" title="{{ $tipo['label'] }}">
+                @else
+                    <a href="{{ route('kawsay.contenido', [$areaSlug, $temaSlug, $tipoSlug]) }}" class="ktema-fmt" data-tipo="{{ $tipoSlug }}" style="{{ $fmtStyle }}" role="listitem" title="{{ $tipo['label'] }}">
                         <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
                         <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
                         <span class="ktema-fmt__detalle">{{ $detalle }}</span>
                     </a>
-                @else
-                    <span class="ktema-fmt ktema-fmt--vacio" data-tipo="{{ $tipoSlug }}" role="listitem" title="{{ $tipo['label'] }} (próximamente)">
-                        <span class="ktema-fmt__icono {{ $iconoPng ? 'ktema-fmt__icono--img' : '' }}" aria-hidden="true">@if ($iconoPng)<img src="{{ $iconoPng }}" alt="" loading="lazy" decoding="async">@else<i class="fa {{ $tipo['icono'] }}"></i>@endif</span>
-                        <span class="ktema-fmt__nombre">{{ $nombreCorto }}</span>
-                        <span class="ktema-fmt__detalle">{{ $detalle }}</span>
-                    </span>
                 @endif
             @endforeach
         </div>
+        @endif
+
+        @if ($videos->isNotEmpty() || $fotos->isNotEmpty())
+            @include('kawsay.temas.partials.acordeon-media', [
+                'videos' => $videos,
+                'fotos' => $fotos,
+                'tiposContenido' => $tiposContenido,
+                'verTodoVideos' => (int) ($conteos['video'] ?? 0) > $videos->count() ? route('kawsay.contenido', [$areaSlug, $temaSlug, 'video']) : null,
+            ])
+        @endif
     </div>
 </section>
 </div>
@@ -180,14 +186,6 @@
 
 @if ($fotos->isNotEmpty())
     @include('kawsay.temas.partials.visor-galeria', ['fotos' => $fotos])
-@endif
-
-@if ($videos->isNotEmpty())
-    @include('kawsay.temas.partials.visor-videos', [
-        'videos' => $videos,
-        // Si el formato Videos tiene otros archivos que no se reproducen, el visor enlaza a la página completa.
-        'verTodo' => (int) ($conteos['video'] ?? 0) > $videos->count() ? route('kawsay.contenido', [$areaSlug, $temaSlug, 'video']) : null,
-    ])
 @endif
 
 @include('kawsay.partials.estilos')

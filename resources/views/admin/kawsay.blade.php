@@ -84,23 +84,41 @@
         </div>
     </div>
 
-    @if (\App\Models\KawsayMateria::disponible())
-        {{-- Materias de las fichas (áreas curriculares con color) --}}
+    @if (\App\Models\KawsayMateria::disponible() || \App\Models\KawsayFormato::disponible())
+        {{-- Materias de las fichas e Iconos de materiales --}}
         <div class="row mt-4">
-            <div class="col-md-6 col-lg-4 mb-2">
-                <x-dash-card
-                    href="{{ route('kawsaymaterias.index') }}"
-                    icono="fa-graduation-cap"
-                    variante="temas"
-                    titulo="Materias de las fichas"
-                    descripcion="Áreas curriculares (Matemática, CTA, Sociales, Comunicación…) con su color.">
-                    <x-slot:badges>
-                        <span class="stat-badge badge-taqe">
-                            <i class="fa fa-graduation-cap"></i> {{ \App\Models\KawsayMateria::count() }} materias
-                        </span>
-                    </x-slot:badges>
-                </x-dash-card>
-            </div>
+            @if (\App\Models\KawsayMateria::disponible())
+                <div class="col-md-6 col-lg-4 mb-2">
+                    <x-dash-card
+                        href="{{ route('kawsaymaterias.index') }}"
+                        icono="fa-graduation-cap"
+                        variante="temas"
+                        titulo="Materias de las fichas"
+                        descripcion="Áreas curriculares (Matemática, Ciencias Naturales, Sociales, Comunicación…) con su color.">
+                        <x-slot:badges>
+                            <span class="stat-badge badge-taqe">
+                                <i class="fa fa-graduation-cap"></i> {{ \App\Models\KawsayMateria::count() }} materias
+                            </span>
+                        </x-slot:badges>
+                    </x-dash-card>
+                </div>
+            @endif
+            @if (\App\Models\KawsayFormato::disponible())
+                <div class="col-md-6 col-lg-4 mb-2">
+                    <x-dash-card
+                        href="{{ route('kawsayformatos.index') }}"
+                        icono="fa-th-large"
+                        variante="temas"
+                        titulo="Iconos de materiales"
+                        descripcion="Personaliza íconos, nombres cortos, colores y orden de cada formato.">
+                        <x-slot:badges>
+                            <span class="stat-badge badge-taqe">
+                                <i class="fa fa-th-large"></i> {{ \App\Models\KawsayFormato::count() }} formatos
+                            </span>
+                        </x-slot:badges>
+                    </x-dash-card>
+                </div>
+            @endif
         </div>
     @endif
 

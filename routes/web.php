@@ -145,6 +145,8 @@ Route::middleware(['auth', 'role:admin|kawsay'])->prefix('Kawsay-Aportes')->name
 });
 // Materias (áreas curriculares) de las fichas, con su color.
 Route::resource('Kawsay-Materias', \App\Http\Controllers\KawsayMateriaController::class)->names('kawsaymaterias')->parameters(['Kawsay-Materias' => 'materia'])->except('show')->middleware(['auth', 'role:admin|kawsay']);
+// Iconos y formatos de materiales de los temas.
+Route::resource('Kawsay-Formatos', \App\Http\Controllers\KawsayFormatoController::class)->names('kawsayformatos')->parameters(['Kawsay-Formatos' => 'formato'])->except('show')->middleware(['auth', 'role:admin|kawsay']);
 Route::delete('Kawsay-Temas/{tema}/comentarios/{comentario}', [KawsayTemaController::class, 'destroyComentario'])->name('kawsaytemas.comentarios.destroy')->middleware(['auth', 'role:admin|kawsay']);
 
 Route::get('Kawsay-Comentarios', [KawsayComentarioController::class, 'index'])->name('kawsaycomentarios.index')->middleware(['auth', 'role:admin|kawsay']);
