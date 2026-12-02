@@ -41,7 +41,6 @@
                 @endif
                 <p class="karea-hero__datos">
                     <span><i class="fa fa-th-large" aria-hidden="true"></i> <strong>{{ $temas->count() }}</strong> {{ $temas->count() === 1 ? 'tema' : 'temas' }}</span>
-                    <span><i class="fa fa-folder-open" aria-hidden="true"></i> <strong>{{ \App\Services\Contador::formato($totalMateriales) }}</strong> {{ $totalMateriales === 1 ? 'material' : 'materiales' }}</span>
                 </p>
             </div>
         </div>

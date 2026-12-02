@@ -7,14 +7,33 @@
     {{-- Para peticiones desde JS (p. ej. contador de vistas de Kawsay, public/js/kawsay.js) --}}
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="reproduccion-url" content="{{ route('estadisticas.reproduccion') }}">
-    <title>Sisipedia @yield('titulo')</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     @php
         $estilosPath = public_path('css/estilos.css');
         $estilosVersion = file_exists($estilosPath) ? filemtime($estilosPath) : null;
+        $proyectoActual = \App\Services\ProyectoDetector::actual();
         $bodyClassProyecto = \App\Services\ProyectoDetector::bodyClass();
+        $proyectoTituloBase = match ($proyectoActual) {
+            'eesp' => 'Biblioteca EESP Pukllasunchis',
+            'kawsay' => 'Kawsay',
+            'sisipedia' => 'Sisipedia',
+            default => 'Asociación Pukllasunchis',
+        };
+        $tituloPagina = html_entity_decode(trim((string) View::yieldContent('titulo')), ENT_QUOTES, 'UTF-8');
+        $tituloPagina = preg_replace('/^\s*[-—·|]+\s*/u', '', $tituloPagina);
+        if ($tituloPagina === '') {
+            $tituloFinal = $proyectoTituloBase;
+        } elseif (
+            strcasecmp($tituloPagina, $proyectoTituloBase) === 0
+            || stripos($tituloPagina, $proyectoTituloBase) === 0
+        ) {
+            $tituloFinal = $tituloPagina;
+        } else {
+            $tituloFinal = $tituloPagina . ' · ' . $proyectoTituloBase;
+        }
     @endphp
+    <title>{{ $tituloFinal }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <link rel="stylesheet" href="{{ asset('css/owl.carousel.min.css') }}">
     @if ($estilosVersion)
         <link rel="stylesheet" href="{{ asset('css/estilos.css') }}?v={{ $estilosVersion }}">

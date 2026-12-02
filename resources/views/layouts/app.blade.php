@@ -42,7 +42,27 @@
             document.documentElement.setAttribute('data-theme', t === 'dark' ? 'dark' : 'light');
         })();
     </script>
-    <title>@yield('titulo') Biblioteca Asociación Pukllasunchis</title>
+    @php
+        $adminTituloBase = match ($proyectoActual) {
+            'kawsay' => 'Kawsay · Pukllasunchis',
+            'sisicha' => 'Sisichakunay · Pukllasunchis',
+            'biblioteca' => 'Biblioteca EESP · Pukllasunchis',
+            'videos' => 'Videos · Pukllasunchis',
+            'canciones' => 'Canciones · Pukllasunchis',
+            default => 'Asociación Pukllasunchis',
+        };
+        $adminTituloSeccion = html_entity_decode(trim((string) View::yieldContent('titulo')), ENT_QUOTES, 'UTF-8');
+        $adminTituloSeccion = preg_replace('/^\s*[-—·|]+\s*/u', '', $adminTituloSeccion);
+        $adminProyectoCorto = $modulosInfo[$proyectoActual]['label'] ?? null;
+        if ($adminTituloSeccion === '') {
+            $adminTituloFinal = $proyectoActual ? $adminTituloBase : 'Panel Asociación Pukllasunchis';
+        } elseif ($adminProyectoCorto && stripos($adminTituloSeccion, $adminProyectoCorto) !== false) {
+            $adminTituloFinal = $adminTituloSeccion . ' · Pukllasunchis';
+        } else {
+            $adminTituloFinal = $adminTituloSeccion . ' · ' . $adminTituloBase;
+        }
+    @endphp
+    <title>{{ $adminTituloFinal }}</title>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
     <link href="https://fonts.googleapis.com/css?family=Poppins:300,400,500,600,700,800,900" rel="stylesheet">

@@ -58,6 +58,18 @@ class KawsayAporteController extends Controller
             return redirect($volver)->withErrors($validador, 'aporte')->withInput();
         }
 
+        if (app(\App\Services\FiltroMalasPalabras::class)->algunoContiene([
+            $request->input('nombre'),
+            $request->input('titulo'),
+            $request->input('institucion'),
+            $request->input('ubicacion'),
+            $request->input('detalle'),
+        ])) {
+            return redirect($volver)
+                ->withErrors(['detalle' => 'Tu aporte contiene palabras no permitidas. Por favor, usa un lenguaje respetuoso.'], 'aporte')
+                ->withInput();
+        }
+
         $aporte = KawsayAporte::create($request->only(['rol_nombre', 'nombre', 'titulo', 'institucion', 'ubicacion', 'detalle']) + [
             'kawsay_tema_id' => $tema->id,
             'tipo_contenido' => $tipo,

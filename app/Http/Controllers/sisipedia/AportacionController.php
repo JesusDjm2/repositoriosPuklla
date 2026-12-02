@@ -351,6 +351,20 @@ class AportacionController extends Controller
             return $this->responderErrores($validator->errors()->toArray(), $volver, $json);
         }
 
+        if (app(\App\Services\FiltroMalasPalabras::class)->algunoContiene([
+            $request->input('nombre_ol'),
+            $request->input('titulo'),
+            $request->input('institucion'),
+            $request->input('ubicacion'),
+            $request->input('detalle'),
+        ])) {
+            return $this->responderErrores(
+                ['detalle' => ['Tu aporte contiene palabras no permitidas. Por favor, usa un lenguaje respetuoso.']],
+                $volver,
+                $json
+            );
+        }
+
         if ($erroresPeso = $this->erroresPesoPorTipo($request)) {
             return $this->responderErrores(['archivos' => $erroresPeso], $volver, $json);
         }

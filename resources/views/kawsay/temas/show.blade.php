@@ -47,7 +47,6 @@
                 <p class="karea-hero__desc">{!! nl2br(e($tema->descripcion)) !!}</p>
             @endif
             <p class="karea-hero__datos">
-                <span><i class="fa fa-folder-open" aria-hidden="true"></i> <strong>{{ $totalMateriales }}</strong> {{ $totalMateriales === 1 ? 'material' : 'materiales' }}</span>
                 <span><i class="fa fa-layer-group" aria-hidden="true"></i> <strong>{{ $formatosConMaterial }}</strong> {{ $formatosConMaterial === 1 ? 'formato' : 'formatos' }}</span>
             </p>
             <div class="karea-hero__compartir">

@@ -71,6 +71,10 @@ class AntiSpamComentarios
         }
 
         // 4) Contenido
+        if (app(FiltroMalasPalabras::class)->algunoContiene([$nombre, $comentario])) {
+            return ['ok' => false, 'error' => 'Por respeto a la comunidad, evita usar palabras ofensivas en tu comentario.'];
+        }
+
         if ($this->contieneEnlaces($nombre) || $this->contieneEnlaces($comentario)) {
             return ['ok' => false, 'error' => 'Por seguridad no se permiten enlaces ni correos en los comentarios.'];
         }
