@@ -1567,3 +1567,140 @@ a.sisi-sr-item:active { background: color-mix(in srgb, var(--area) 12%, #fff); }
 }
 a.sisi-ult__tema:hover { color: var(--sisi-acento); }
 .sisi-ult__tema i { flex-shrink: 0; font-size: .72rem; }
+
+/* ═══ Portada: franja "Comparte tu experiencia" + popup del formulario ════════
+   partials/home-aporte-form. Mobile first: base = celular; desde 640/768 se
+   acomoda en una fila y el popup pasa de "bottom sheet" a ventana centrada. */
+.sisi-ap-cta {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
+    gap: .75rem .9rem; margin: 0 0 1.75rem; padding: 1rem;
+    border: 1px solid var(--sisi-acento-borde); border-radius: var(--sisi-radio);
+    background: linear-gradient(135deg, var(--sisi-acento-suave), var(--sisi-superficie) 70%);
+    box-shadow: var(--sisi-sombra);
+}
+.sisi-ap-cta__icono {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 2.75rem; height: 2.75rem; border-radius: .8rem;
+    background: var(--sisi-acento); color: #fff; font-size: 1.1rem;
+}
+.sisi-ap-cta__titulo { margin: 0; color: var(--sisi-texto); font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
+.sisi-ap-cta__sub { margin: .2rem 0 0; color: var(--sisi-texto-suave); font-size: .88rem; line-height: 1.4; }
+.sisi-ap-cta__btn {
+    grid-column: 1 / -1;
+    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    min-height: var(--sisi-tactil); padding: .6rem 1.2rem;
+    border: 0; border-radius: 999px; background: var(--sisi-acento); color: #fff;
+    font-size: .95rem; font-weight: 700; cursor: pointer;
+    transition: background-color .18s var(--sisi-ease), transform .18s var(--sisi-ease);
+}
+.sisi-ap-cta__btn:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 3px; }
+.sisi-ap-cta__btn:active { transform: translateY(1px); }
+@media (hover: hover) { .sisi-ap-cta__btn:hover { background: var(--sisi-acento-hover); } }
+@media (min-width: 640px) {
+    .sisi-ap-cta { grid-template-columns: auto minmax(0, 1fr) auto; padding: 1rem 1.25rem; }
+    .sisi-ap-cta__btn { grid-column: auto; }
+}
+
+/* Popup (dialog nativo). Celular: hoja que sube desde abajo, casi a pantalla completa. */
+html.sisi-dlg-abierto { overflow: hidden; }
+.sisi-dlg {
+    width: 100%; max-width: 100%; max-height: 94dvh;
+    margin: auto 0 0; padding: 0; border: 0; background: transparent; color: var(--sisi-texto);
+    overflow: visible;
+}
+.sisi-dlg::backdrop { background: rgba(28, 22, 16, .55); backdrop-filter: blur(3px); }
+.sisi-dlg__panel {
+    display: flex; flex-direction: column; max-height: 94dvh;
+    border-radius: 1.25rem 1.25rem 0 0; background: var(--sisi-superficie);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, .25);
+}
+.sisi-dlg__head {
+    position: relative; display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem;
+    padding: 1.4rem 1.1rem .9rem; border-bottom: 1px solid var(--sisi-linea);
+}
+.sisi-dlg__head::before { /* asa de la hoja, señal de que se puede cerrar */
+    content: ''; position: absolute; top: .5rem; left: 50%; width: 2.5rem; height: .25rem;
+    border-radius: 999px; background: var(--sisi-linea); transform: translateX(-50%);
+}
+.sisi-dlg__titulo { margin: .35rem 0 0; font-size: 1.3rem; line-height: 1.2; }
+.sisi-dlg__sub { margin: .25rem 0 0; color: var(--sisi-texto-suave); font-size: .85rem; }
+.sisi-dlg__cerrar {
+    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    width: var(--sisi-tactil); height: var(--sisi-tactil); border: 0; border-radius: 50%;
+    background: var(--sisi-fondo-suave); color: var(--sisi-texto); font-size: 1rem; cursor: pointer;
+}
+.sisi-dlg__cerrar:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 2px; }
+@media (hover: hover) { .sisi-dlg__cerrar:hover { background: var(--sisi-linea); } }
+.sisi-dlg__cuerpo {
+    overflow-y: auto; overscroll-behavior: contain;
+    padding: 1rem 1.1rem max(1.25rem, env(safe-area-inset-bottom));
+}
+/* El formulario dentro del popup va sin su tarjeta (el panel ya es la tarjeta). */
+.sisi-dlg .apf--modal { border: 0; box-shadow: none; background: none; padding: 0; margin: 0; }
+.sisi-dlg .apf--modal .apf__form { padding: 0; border: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+    .sisi-dlg[open] .sisi-dlg__panel { animation: sisi-dlg-sube .26s var(--sisi-ease); }
+    .sisi-dlg[open]::backdrop { animation: sisi-dlg-fondo .2s ease; }
+}
+@keyframes sisi-dlg-sube { from { transform: translateY(24px); opacity: .6; } to { transform: none; opacity: 1; } }
+@keyframes sisi-dlg-fondo { from { opacity: 0; } to { opacity: 1; } }
+
+/* Desde tablet: ventana centrada. */
+@media (min-width: 768px) {
+    .sisi-dlg { width: min(680px, calc(100% - 2rem)); max-height: 88dvh; margin: auto; }
+    .sisi-dlg__panel { max-height: 88dvh; border-radius: var(--sisi-radio); box-shadow: 0 24px 60px rgba(0, 0, 0, .3); }
+    .sisi-dlg__head { padding: 1.25rem 1.5rem 1rem; }
+    .sisi-dlg__head::before { display: none; }
+    .sisi-dlg__cuerpo { padding: 1.25rem 1.5rem 1.5rem; }
+}
+
+/* ═══ Carrusel de "Últimas aportaciones" (partials/home-ultimos-aportes) ══════
+   scroll-snap nativo. Base celular: una tarjeta y un poco de la siguiente (invita a
+   deslizar); se agregan columnas con el ancho. Flechas solo con mouse. */
+.sisi-carrusel { position: relative; }
+.sisi-carrusel__pista {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 82%;
+    gap: 1rem; margin: 0; padding: .25rem .1rem 1rem; list-style: none;
+    overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory; scroll-padding-inline: .1rem;
+    scrollbar-width: thin; scrollbar-color: var(--sisi-acento-borde) transparent;
+}
+.sisi-carrusel__item { min-width: 0; scroll-snap-align: start; display: flex; }
+.sisi-carrusel__item > * { width: 100%; }
+@media (min-width: 576px) { .sisi-carrusel__pista { grid-auto-columns: calc((100% - 1rem) / 2); } }
+@media (min-width: 992px) { .sisi-carrusel__pista { grid-auto-columns: calc((100% - 2rem) / 3); } }
+@media (min-width: 1200px) { .sisi-carrusel__pista { grid-auto-columns: calc((100% - 3rem) / 4); } }
+
+.sisi-carrusel__flechas { display: none; gap: .4rem; }
+@media (hover: hover) and (min-width: 576px) { .sisi-carrusel__flechas { display: inline-flex; } }
+.sisi-carrusel__flecha {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: var(--sisi-tactil); height: var(--sisi-tactil); border-radius: 50%;
+    border: 1px solid var(--sisi-linea); background: var(--sisi-superficie); color: var(--sisi-texto);
+    box-shadow: var(--sisi-sombra); cursor: pointer;
+    transition: background-color .18s var(--sisi-ease), color .18s var(--sisi-ease), opacity .18s;
+}
+.sisi-carrusel__flecha:hover:not(:disabled) { background: var(--sisi-acento); border-color: var(--sisi-acento); color: #fff; }
+.sisi-carrusel__flecha:disabled { opacity: .35; cursor: default; }
+
+/* Tarjeta final "Ver todas las aportaciones" */
+.sisi-carrusel__todas {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .55rem;
+    min-height: 100%; padding: 1.5rem 1.25rem; text-align: center; text-decoration: none;
+    border: 2px dashed var(--sisi-acento-borde); border-radius: var(--sisi-radio);
+    background: var(--sisi-acento-suave); color: var(--sisi-acento);
+    transition: background-color .18s var(--sisi-ease), border-color .18s var(--sisi-ease);
+}
+.sisi-carrusel__todas-icono {
+    display: inline-flex; align-items: center; justify-content: center; width: 3.25rem; height: 3.25rem;
+    border-radius: 50%; background: var(--sisi-acento); color: #fff; font-size: 1.2rem;
+}
+.sisi-carrusel__todas-texto { font-size: 1.05rem; font-weight: 700; }
+.sisi-carrusel__todas-sub { color: var(--sisi-texto-suave); font-size: .82rem; line-height: 1.4; }
+.sisi-carrusel__todas-flecha { transition: transform .18s var(--sisi-ease); }
+.sisi-carrusel__todas:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 3px; }
+@media (hover: hover) {
+    .sisi-carrusel__todas:hover { background: color-mix(in srgb, var(--sisi-acento) 14%, #fff); border-color: var(--sisi-acento); }
+    .sisi-carrusel__todas:hover .sisi-carrusel__todas-flecha { transform: translateX(4px); }
+}

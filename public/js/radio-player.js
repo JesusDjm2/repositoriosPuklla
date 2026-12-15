@@ -185,8 +185,11 @@
         state.queue.forEach(function (item, idx) {
             var li = document.createElement('li');
             li.className = 'radio-queue__item' + (idx === state.index ? ' is-current' : '');
+            // Número del audio; al pasar el mouse se cambia por ▶ (radio-player.css).
             li.innerHTML =
-                '<span class="radio-queue__num">' + (idx === state.index ? '<i class="fa fa-volume-up"></i>' : (idx + 1)) + '</span>' +
+                '<span class="radio-queue__num">' + (idx === state.index
+                    ? '<i class="fa fa-volume-up"></i>'
+                    : '<span class="radio-queue__idx">' + (idx + 1) + '</span><i class="fa fa-play radio-queue__play" aria-hidden="true"></i>') + '</span>' +
                 '<div class="radio-queue__info">' +
                     '<div class="radio-queue__name"></div>' +
                     '<div class="radio-queue__cat"></div>' +
@@ -198,6 +201,16 @@
             li.addEventListener('click', function (e) {
                 if (e.target.closest('.radio-queue__remove')) return;
                 playAtIndex(idx);
+            });
+            // Con teclado: Tab llega a cada audio de la cola y Enter/Espacio lo reproduce.
+            li.tabIndex = 0;
+            li.setAttribute('title', idx === state.index ? 'Sonando ahora' : 'Reproducir');
+            li.addEventListener('keydown', function (e) {
+                if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('.radio-queue__remove')) {
+                    e.preventDefault();
+                    e.stopPropagation(); // que Espacio no pause/reanude el reproductor
+                    playAtIndex(idx);
+                }
             });
             li.querySelector('.radio-queue__remove').addEventListener('click', function (e) {
                 e.stopPropagation();

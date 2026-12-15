@@ -123,7 +123,7 @@
 
 
         {{-- Audios primero: es lo que más se busca y lo que más tiene Radio. --}}
-        @include('partials.home-latest-archivos', ['tipo' => 'audio', 'items' => $ultimosAudios, 'total' => $totalesPorTipo['audio'] ?? 0])
+        @include('partials.home-latest-archivos', ['tipo' => 'audio', 'items' => $ultimosAudios, 'total' => $totalesPorTipo['audio'] ?? 0, 'titulo' => $tituloAudios])
 
         @include('partials.home-aporte-form')
 

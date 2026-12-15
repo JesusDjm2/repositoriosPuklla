@@ -5,7 +5,8 @@
     - Imágenes y videos: galería; tocar abre la vista previa.
     Recibe: $tipo, $items (objetos de EnlacesController::latestArchivosPorTipo:
             id, tipo, drive_id, nombre, category, aportante, download_url, stream_url,
-            descargas, escuchas), $total (int, cuántos hay de ese formato).
+            descargas, escuchas), $total (int, cuántos hay de ese formato),
+            $titulo (opcional, reemplaza "Audios recientes", etc.).
     Estilos: public/css/sisipedia.css (.sisi-ult*)
 --}}
 @php
@@ -16,6 +17,10 @@
         'video' => ['icon' => 'fa-video', 'titulo' => 'Videos recientes', 'plural' => 'videos', 'accion' => 'Reproducir', 'accionIcon' => 'fa-play'],
     ];
     $tc = $tipoConfig[$tipo] ?? ['icon' => 'fa-file', 'titulo' => ucfirst($tipo), 'plural' => $tipo, 'accion' => 'Ver', 'accionIcon' => 'fa-eye'];
+    // Título propio (p. ej. "Recomendados por el Proyecto" para los audios elegidos por el equipo).
+    if (! empty($titulo)) {
+        $tc['titulo'] = $titulo;
+    }
     $esGaleria = in_array($tipo, ['imagen', 'video'], true);
     $total = (int) ($total ?? 0);
     $verTodos = route('public.sisi', ['tipo' => $tipo]);

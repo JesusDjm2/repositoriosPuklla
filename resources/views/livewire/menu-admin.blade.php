@@ -292,6 +292,9 @@
                 <li class="{{ request()->routeIs('sisipedia.busquedas.*') ? 'active' : '' }}">
                     <a href="{{ route('sisipedia.busquedas.sin-resultados') }}"><i class="fa fa-search"></i> Búsquedas vacías</a>
                 </li>
+                <li class="{{ request()->routeIs('sisipedia.recomendados.*') ? 'active' : '' }}">
+                    <a href="{{ route('sisipedia.recomendados.index') }}"><i class="fa fa-star"></i> Audios recomendados</a>
+                </li>
                 <li class="{{ request()->routeIs('sisipedia.estadisticas*') ? 'active' : '' }}">
                     <a href="{{ route('sisipedia.estadisticas') }}"><i class="fa fa-line-chart"></i> Estadísticas</a>
                 </li>

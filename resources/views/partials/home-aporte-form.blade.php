@@ -1,22 +1,63 @@
 {{--
     Bloque "Comparte tu experiencia" de la portada de Sisipedia (welcome).
-    Formulario: sisichakuna.partials.aporte-form (el mismo de la página de cada tema).
-    Estilos: public/css/sisipedia.css (.sisi-home-ap*)
+    - En la página: una franja compacta con el botón "Compartir un aporte" y debajo
+      las últimas aportaciones (antes el formulario ocupaba media pantalla).
+    - El formulario (sisichakuna.partials.aporte-form, modo enModal) vive en un <dialog>
+      nativo: en celular sale desde abajo (bottom sheet), en escritorio centrado.
+    - Se abre solo si la URL trae #home-aporte-standalone o #aportar (enlaces desde
+      Aportes y desde cada aporte) o si el servidor devolvió errores del formulario.
+    Estilos: public/css/sisipedia.css (.sisi-home-ap*, .sisi-dlg*)
 --}}
 <section id="home-aporte-standalone" class="sisi-home-ap" aria-labelledby="sisi-home-ap-titulo">
-    <header class="sisi-home-ap__head">
-        <span class="sisi-eyebrow"><i class="fa fa-hands-helping" aria-hidden="true"></i>Comunidad Sisichakunaq</span>
-        <h2 class="titulosDos sisi-home-ap__titulo" id="sisi-home-ap-titulo">Comparte tu experiencia</h2>
-        <p class="sisi-home-ap__intro">
-            ¿Tienes fotos, audios, videos o documentos de tu comunidad, tu escuela o tu trabajo con Pukllasunchis?
-            Compártelos y ayúdanos a hacer crecer este archivo entre todos.
-        </p>
-    </header>
-
-    @include('sisichakuna.partials.aporte-form', [
-        'action' => route('sisipedia.aportaciones.general.store'),
-        'prefijo' => 'home_ap',
-    ])
+    <div class="sisi-ap-cta">
+        <span class="sisi-ap-cta__icono" aria-hidden="true"><i class="fa fa-hands-helping"></i></span>
+        <div class="sisi-ap-cta__texto">
+            <h2 class="sisi-ap-cta__titulo" id="sisi-home-ap-titulo">Comparte tu experiencia</h2>
+            <p class="sisi-ap-cta__sub">¿Tienes fotos, audios, videos o documentos de tu comunidad o tu escuela? Súmalos al archivo.</p>
+        </div>
+        <button type="button" class="sisi-ap-cta__btn" data-sisi-dlg-abrir="sisi-aportar" aria-haspopup="dialog">
+            <i class="fa fa-plus" aria-hidden="true"></i> Compartir un aporte
+        </button>
+    </div>
 
     @include('partials.home-ultimos-aportes')
 </section>
+
+<dialog class="sisi-dlg" id="sisi-aportar" aria-labelledby="sisi-aportar-titulo"
+    @if ($errors->any()) data-sisi-dlg-auto @endif>
+    <div class="sisi-dlg__panel">
+        <header class="sisi-dlg__head">
+            <div class="sisi-dlg__head-texto">
+                <span class="sisi-eyebrow"><i class="fa fa-hands-helping" aria-hidden="true"></i>Comunidad Sisichakunaq</span>
+                <h2 class="sisi-dlg__titulo" id="sisi-aportar-titulo">Comparte tu experiencia</h2>
+                <p class="sisi-dlg__sub">Fotos, audios, videos o documentos. Toma un par de minutos.</p>
+            </div>
+            <button type="button" class="sisi-dlg__cerrar" data-sisi-dlg-cerrar aria-label="Cerrar">
+                <i class="fa fa-times" aria-hidden="true"></i>
+            </button>
+        </header>
+        <div class="sisi-dlg__cuerpo">
+            @include('sisichakuna.partials.aporte-form', [
+                'action' => route('sisipedia.aportaciones.general.store'),
+                'prefijo' => 'home_ap',
+                'enModal' => true,
+            ])
+        </div>
+    </div>
+</dialog>
+
+<script>
+    /* Popup del formulario de aportes (dialog nativo: Esc cierra, el foco queda dentro). */
+    (function () {
+        var dlg = document.getElementById('sisi-aportar');
+        if (!dlg || typeof dlg.showModal !== 'function') return; // navegador muy viejo: el botón no hace nada grave
+        var abrir = function () { if (!dlg.open) { dlg.showModal(); document.documentElement.classList.add('sisi-dlg-abierto'); } };
+        var cerrar = function () { dlg.close(); };
+        dlg.addEventListener('close', function () { document.documentElement.classList.remove('sisi-dlg-abierto'); });
+        document.querySelectorAll('[data-sisi-dlg-abrir="sisi-aportar"]').forEach(function (b) { b.addEventListener('click', abrir); });
+        dlg.querySelectorAll('[data-sisi-dlg-cerrar]').forEach(function (b) { b.addEventListener('click', cerrar); });
+        // Tocar fuera del panel (en el fondo oscuro) cierra.
+        dlg.addEventListener('click', function (e) { if (e.target === dlg) cerrar(); });
+        if (dlg.hasAttribute('data-sisi-dlg-auto') || /^#(home-aporte-standalone|aportar)$/.test(location.hash)) abrir();
+    })();
+</script>

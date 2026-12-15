@@ -940,3 +940,37 @@
     .est-grafico { padding: 0 0.75rem 1rem; }
     .est-filtros__exportar { margin-left: 0; width: 100%; }
 }
+
+// ═══════════════════════════════════════════════════════════════════════════
+// AUDIOS RECOMENDADOS (sisichakuna/recomendados/index)
+// ═══════════════════════════════════════════════════════════════════════════
+.rec-grid { display: grid; grid-template-columns: 1fr; gap: 0 1.25rem; align-items: start; }
+@media (min-width: 992px) { .rec-grid { grid-template-columns: 1fr 1fr; } }
+
+.rec-lista { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--adm-border); }
+.rec-item {
+    display: flex; align-items: center; gap: .75rem;
+    padding: .7rem 1.25rem; border-bottom: 1px solid var(--adm-border);
+    &:last-child { border-bottom: 0; }
+}
+.rec-item__pos {
+    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    width: 1.9rem; height: 1.9rem; border-radius: 50%;
+    background: var(--adm-primary-soft); color: var(--adm-primary); font-weight: 800; font-size: .82rem;
+}
+.rec-item__texto {
+    display: grid; flex: 1; min-width: 0; gap: .1rem;
+    small { color: var(--adm-text-muted); overflow-wrap: anywhere; }
+}
+.rec-item__nombre { color: var(--adm-text); font-weight: 600; overflow-wrap: anywhere; }
+a.rec-item__nombre:hover { color: var(--adm-link); }
+.rec-item__acciones { display: flex; flex-shrink: 0; gap: .3rem; margin: 0; form { margin: 0; } }
+.rec-subtitulo {
+    margin: 0; padding: .75rem 1.25rem .5rem; color: var(--adm-text-muted);
+    font-size: .78rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase;
+}
+.rec-vacio { margin: .5rem 1.25rem 1.25rem; }
+@media (max-width: 575.98px) {
+    .rec-item { flex-wrap: wrap; padding: .7rem 1rem; }
+    .rec-item__acciones { width: 100%; justify-content: flex-end; }
+}

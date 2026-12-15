@@ -168,7 +168,10 @@ class EnlacesController extends Controller
 
     public function index()
     {
-        $ultimosAudios = $this->latestArchivosPorTipo('audio', 6);
+        // Audios: los que eligió el equipo; si todavía no hay, los más recientes.
+        $audiosRecomendados = $this->audiosRecomendados();
+        $ultimosAudios = $audiosRecomendados->isNotEmpty() ? $audiosRecomendados : $this->latestArchivosPorTipo('audio', 6);
+        $tituloAudios = $audiosRecomendados->isNotEmpty() ? 'Recomendados por el Proyecto' : null;
         $ultimosPdf = $this->latestArchivosPorTipo('pdf', 6);
         $ultimosImagenes = $this->latestArchivosPorTipo('imagen');
         $ultimosVideos = $this->latestArchivosPorTipo('video');
@@ -181,7 +184,7 @@ class EnlacesController extends Controller
             // Archivos: para la miniatura y el resumen "2 fotos · 1 audio" de cada tarjeta.
             ->with(['category.parent.parent', 'archivos:id,aportacion_id,tipo,drive_id'])
             ->latest()
-            ->take(8)
+            ->take(15) // carrusel de la portada (las 15 últimas + "Ver todas")
             ->get();
 
         // Cuántos materiales hay por formato (los audios son la mayoría y van destacados).
@@ -190,12 +193,62 @@ class EnlacesController extends Controller
 
         return view('welcome', compact(
             'totalesPorTipo',
+            'tituloAudios',
             'ultimosAudios',
             'ultimosPdf',
             'ultimosImagenes',
             'ultimosVideos',
             'ultimosAportes'
         ));
+    }
+
+    /**
+     * Audios que el equipo eligió como "Recomendados por el Proyecto" (en su orden).
+     * Vacío si no hay ninguno o si falta la columna en esta base (la portada muestra
+     * entonces los recientes).
+     */
+    private function audiosRecomendados(int $limit = 10): Collection
+    {
+        if (! \App\Services\Contador::columnaExiste('category_files', 'recomendado_orden')) {
+            return collect();
+        }
+
+        $items = CategoryFile::query()
+            ->where('tipo', 'audio')
+            ->whereNotNull('recomendado_orden')
+            ->whereHas('category', fn ($q) => $q->where('is_active', true))
+            ->with(['category.parent.parent'])
+            ->orderBy('recomendado_orden')
+            ->take($limit)
+            ->get()
+            ->map(fn (CategoryFile $f) => $this->itemDeMaterial($f));
+
+        $totales = \App\Services\EstadisticasUso::totales('category_files', $items->pluck('id')->all(), 'reproduccion');
+        $items->each(fn ($i) => $i->escuchas = $totales[$i->id] ?? 0);
+
+        return $items;
+    }
+
+    /** Un material del árbol con lo que necesita la portada (tarjeta, reproductor, contador). */
+    private function itemDeMaterial(CategoryFile $f): object
+    {
+        return (object) [
+            'tabla' => 'category_files',
+            'id' => $f->id,
+            'descargas' => (int) ($f->descargas ?? 0),
+            'tipo' => $f->tipo,
+            'drive_id' => $f->drive_id,
+            'nombre' => $f->nombre_legible, // sin código de archivo de la Radio
+            'fecha' => $f->updated_at,
+            'category' => $f->category,
+            'aportante' => null,
+            'download_url' => route('sisipedia.descargar.material', $f),
+            'stream_url' => match ($f->tipo) {
+                'audio' => route('sisipedia.audio.stream', $f),
+                'video' => route('sisipedia.video.stream', $f),
+                default => null,
+            },
+        ];
     }
 
     /**
@@ -211,23 +264,7 @@ class EnlacesController extends Controller
             ->latest('updated_at')
             ->take($limit)
             ->get()
-            ->map(fn (CategoryFile $f) => (object) [
-                'tabla' => 'category_files',
-                'id' => $f->id,
-                'descargas' => (int) ($f->descargas ?? 0),
-                'tipo' => $f->tipo,
-                'drive_id' => $f->drive_id,
-                'nombre' => $f->nombre_legible, // sin código de archivo de la Radio
-                'fecha' => $f->updated_at,
-                'category' => $f->category,
-                'aportante' => null,
-                'download_url' => route('sisipedia.descargar.material', $f),
-                'stream_url' => match ($f->tipo) {
-                    'audio' => route('sisipedia.audio.stream', $f),
-                    'video' => route('sisipedia.video.stream', $f),
-                    default => null,
-                },
-            ]);
+            ->map(fn (CategoryFile $f) => $this->itemDeMaterial($f));
 
         $deAportaciones = AportacionArchivo::query()
             ->where('tipo', $tipo)

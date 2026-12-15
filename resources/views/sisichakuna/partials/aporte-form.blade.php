@@ -8,6 +8,8 @@
       $prefijo  prefijo único para los id de los campos (dos formularios no chocan)
       $titulo   (opcional) texto del encabezado
       $ayuda    (opcional) texto pequeño bajo el título
+      $enModal  (opcional) true = dentro del popup de la portada: el formulario se ve completo,
+                sin el desplegable (el popup ya es el "abrir").
 
     - <details> nativo: se abre y cierra sin JavaScript; abierto si hay errores.
     - Sin JS el formulario se envía normal. Con public/js/aportes.js se envía con
@@ -18,8 +20,12 @@
 @php
     $p = $prefijo;
     $abierto = $errors->any();
+    $enModal = $enModal ?? false;
     $Aportacion = \App\Models\sisipedia\Aportacion::class;
 @endphp
+@if ($enModal)
+<div class="apf apf--modal" data-apf>
+@else
 <details class="apf" data-apf @if ($abierto) open @endif>
     <summary class="apf__summary">
         <span class="apf__summary-icon" aria-hidden="true"><i class="fa fa-plus"></i></span>
@@ -33,6 +39,7 @@
             <i class="fa fa-chevron-down" aria-hidden="true"></i>
         </span>
     </summary>
+@endif
 
     <form class="apf__form" action="{{ $action }}" method="POST" enctype="multipart/form-data" data-apf-form>
         @csrf
@@ -124,5 +131,9 @@
             <p class="apf__nota"><i class="fa fa-globe-americas" aria-hidden="true"></i>Se publica al instante para que todos lo vean.</p>
         </div>
     </form>
+@if ($enModal)
+</div>
+@else
 </details>
+@endif
 @include('sisichakuna.partials.aportes-js')

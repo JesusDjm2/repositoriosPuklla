@@ -1067,3 +1067,28 @@ body.has-radio-dock .btn-top {
 .sisi-file--sc .sc-row {
     border-radius: 0.4rem;
 }
+
+/* ── Volumen: se muestra al pasar el mouse (y con el teclado, al enfocar).
+   En pantallas táctiles sigue abriéndose al tocar el botón (radio-player.js). ── */
+.radio-dock__vol-pop::after {
+    /* puente invisible sobre el hueco de 12px: el mouse puede subir al control sin que se cierre */
+    content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 14px;
+}
+@media (hover: hover) {
+    .radio-dock__vol:hover .radio-dock__vol-pop {
+        opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0);
+    }
+}
+.radio-dock__vol:focus-within .radio-dock__vol-pop {
+    opacity: 1; pointer-events: auto; transform: translateX(-50%) translateY(0);
+}
+
+/* ── Cola: al pasar el mouse por un audio, el número cambia por ▶ ── */
+.radio-queue__num { position: relative; }
+.radio-queue__play { display: none; color: #fff; font-size: .7rem; }
+@media (hover: hover) {
+    .radio-queue__item:not(.is-current):hover .radio-queue__idx { display: none; }
+    .radio-queue__item:not(.is-current):hover .radio-queue__play { display: inline-block; }
+    .radio-queue__item:hover .radio-queue__name { color: #fff; }
+}
+.radio-queue__item:focus-visible { outline: 2px solid #20c997; outline-offset: -2px; }

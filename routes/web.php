@@ -198,6 +198,18 @@ Route::prefix('sisipedia')->name('sisipedia.')->group(function () {
             ->name('aportaciones.index');
     });
 
+    // Audios recomendados por el Proyecto (portada de Radio): el equipo elige cuáles y en qué orden.
+    Route::middleware(['auth', 'role:admin|sisicha'])->group(function () {
+        Route::get('recomendados', [\App\Http\Controllers\sisipedia\RecomendadosController::class, 'index'])
+            ->name('recomendados.index');
+        Route::post('recomendados', [\App\Http\Controllers\sisipedia\RecomendadosController::class, 'store'])
+            ->name('recomendados.store');
+        Route::delete('recomendados/{categoryFile}', [\App\Http\Controllers\sisipedia\RecomendadosController::class, 'destroy'])
+            ->name('recomendados.destroy');
+        Route::post('recomendados/{categoryFile}/mover', [\App\Http\Controllers\sisipedia\RecomendadosController::class, 'mover'])
+            ->name('recomendados.mover');
+    });
+
     // Estadísticas de uso público de Radio (visitas, descargas, reproducciones por día)
     Route::middleware(['auth', 'role:admin|sisicha'])->group(function () {
         Route::get('estadisticas', [\App\Http\Controllers\sisipedia\EstadisticasController::class, 'index'])

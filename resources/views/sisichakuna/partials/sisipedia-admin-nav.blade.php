@@ -1,6 +1,6 @@
 {{--
     Barra de navegación Sisipedia (panel administrativo).
-    $active: 'panel' | 'categories' | 'aportaciones' | 'busquedas' | 'estadisticas'
+    $active: 'panel' | 'categories' | 'aportaciones' | 'busquedas' | 'recomendados' | 'estadisticas'
     Estilos: resources/sass/admin/modules/_sisipedia.scss (.sisi-admin-nav)
 --}}
 @php
@@ -35,6 +35,11 @@
                     class="btn btn-sm {{ $active === 'busquedas' ? 'btn-primary shadow-sm' : 'btn-outline-secondary' }}"
                     @if ($active === 'busquedas') aria-current="page" @endif>
                     <i class="fa fa-search mr-1"></i>Búsquedas sin resultados
+                </a>
+                <a href="{{ route('sisipedia.recomendados.index') }}"
+                    class="btn btn-sm {{ $active === 'recomendados' ? 'btn-primary shadow-sm' : 'btn-outline-secondary' }}"
+                    @if ($active === 'recomendados') aria-current="page" @endif>
+                    <i class="fa fa-star mr-1"></i>Recomendados
                 </a>
                 <a href="{{ route('sisipedia.estadisticas') }}"
                     class="btn btn-sm {{ $active === 'estadisticas' ? 'btn-primary shadow-sm' : 'btn-outline-secondary' }}"
