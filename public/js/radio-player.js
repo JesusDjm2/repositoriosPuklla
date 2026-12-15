@@ -585,6 +585,9 @@
             });
         }
         document.addEventListener('click', function (e) {
+            // Al tocar un audio de la cola, la lista se vuelve a dibujar y el elemento tocado
+            // ya no está en la página: no es un clic "afuera", la cola debe quedar abierta.
+            if (!e.target.isConnected) return;
             if (!elQueueDrawer.hidden && !elQueueDrawer.contains(e.target) && !elQueueBtn.contains(e.target)) {
                 elQueueDrawer.hidden = true;
                 elQueueBtn.setAttribute('aria-expanded', 'false');
