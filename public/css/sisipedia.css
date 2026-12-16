@@ -1776,3 +1776,15 @@ html.sisi-dlg-abierto { overflow: hidden; }
     .sisi-red:hover { background: var(--red); border-color: var(--red); color: #fff; }
     .sisi-red:hover i { color: #fff; }
 }
+
+/* ═══ Menú de Radio en tablet (768–991px) ═════════════════════════════════════
+   Los 4 enlaces + 5 círculos de redes no caben en una fila: los enlaces se subían
+   sobre el logo y "Nosotros" quedaba cortado. En este rango las redes salen del
+   menú (siguen en el pie y en Contacto) y los enlaces no pasan a otra línea.
+   estilos.css fuerza los círculos con display:inline-flex !important. */
+@media (min-width: 768px) and (max-width: 991.98px) {
+    .menuPuklla .menu-actions .menu-link--social { display: none !important; }
+    .menuPuklla .menu-sidebar,
+    .menuPuklla .menu-nav--primary { flex-wrap: nowrap; }
+    .menuPuklla .menu-nav--primary .menu-link { padding: .55rem .6rem; white-space: nowrap; }
+}

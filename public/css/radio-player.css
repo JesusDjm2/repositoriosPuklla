@@ -1092,3 +1092,16 @@ body.has-radio-dock .btn-top {
     .radio-queue__item:hover .radio-queue__name { color: #fff; }
 }
 .radio-queue__item:focus-visible { outline: 2px solid #20c997; outline-offset: -2px; }
+
+/* ── Listas de audios en celular (≤575px; excepción max-width: el componente nació
+   para escritorio). El nombre es lo importante: hasta 2 líneas en vez de cortarse en
+   una; se ocultan el número y "abrir en Drive" (queda Cola y Descargar). ── */
+@media (max-width: 575.98px) {
+    .sc-row__num { display: none; }
+    .sc-row__line {
+        white-space: normal; overflow: hidden;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+        overflow-wrap: anywhere;
+    }
+    .sc-row__actions a[target="_blank"] { display: none; }
+}

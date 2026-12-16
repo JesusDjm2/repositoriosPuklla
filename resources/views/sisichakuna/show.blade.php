@@ -102,9 +102,10 @@
                         minlength="2" maxlength="120" autocomplete="off" required>
                     <button class="btn btn-primary" type="submit">Buscar</button>
                 </form>
-                <button class="btn btn-sm btn-outline-secondary flex-shrink-0" id="collapseAll" type="button" title="Cerrar todas las carpetas">
+                {{-- En celular: compacto y a la derecha, con su texto (antes era una barra ancha solo con el ícono). --}}
+                <button class="btn btn-sm btn-outline-secondary flex-shrink-0 align-self-end align-self-sm-auto" id="collapseAll" type="button" title="Cerrar todas las carpetas">
                     <i class="fa fa-compress me-1"></i>
-                    <span class="d-none d-sm-inline">Cerrar todo</span>
+                    <span>Cerrar todo</span>
                 </button>
             </div>
             <div class="d-flex flex-wrap gap-2 mt-2">
