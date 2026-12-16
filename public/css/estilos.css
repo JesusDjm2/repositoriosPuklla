@@ -3436,3 +3436,90 @@ button.lib-book-card__btn { border: 0; cursor: pointer; font-family: inherit; }
 
 /* Buscador general: contador de la sección Kawsay (temas y materiales), verde oliva del proyecto */
 .buscador-badge--kawsay { background: #6e7d1e; color: #fff; }
+
+/* ═══ Buscador general: un carrusel por proyecto (resources/views/buscador.blade.php) ═══
+   Mobile first: una tarjeta y un poco de la siguiente (invita a deslizar); se agregan
+   columnas con el ancho. Cada proyecto con su color (--p para íconos, --p-texto para
+   texto con contraste AA). Al final del carrusel, "Ver los N resultados en…". */
+.bgen-proyecto { --p: #6a0310; --p-texto: #6a0310; margin-bottom: 2.25rem; }
+.bgen-proyecto--radio { --p: #6c3f17; --p-texto: #6c3f17; }
+.bgen-proyecto--eesp { --p: #cb9042; --p-texto: #7a5212; }
+.bgen-proyecto--kawsay { --p: #6e7d1e; --p-texto: #556114; }
+
+.bgen-proyecto__head { display: flex; align-items: center; gap: .75rem; margin-bottom: .9rem; }
+.bgen-proyecto__icono {
+    flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+    width: 2.6rem; height: 2.6rem; border-radius: .8rem;
+    background: color-mix(in srgb, var(--p) 14%, #fff); color: var(--p); font-size: 1.1rem;
+}
+.bgen-proyecto__texto { flex: 1; min-width: 0; }
+.bgen-proyecto__titulo { margin: 0; font-size: clamp(1.2rem, 1rem + .8vw, 1.5rem); line-height: 1.2; color: var(--puklla-text); }
+.bgen-proyecto__total { color: var(--p-texto); font-size: .82rem; font-weight: 700; }
+
+.bgen-flechas { display: none; gap: .4rem; }
+@media (hover: hover) and (min-width: 576px) { .bgen-flechas { display: inline-flex; } }
+.bgen-flecha {
+    display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem;
+    border: 1px solid var(--puklla-line); border-radius: 50%; background: #fff; color: var(--puklla-text);
+    box-shadow: var(--puklla-shadow); cursor: pointer; transition: background-color .18s, color .18s, opacity .18s;
+}
+.bgen-flecha:hover:not(:disabled) { background: var(--p); border-color: var(--p); color: #fff; }
+.bgen-flecha:disabled { opacity: .35; cursor: default; }
+
+.bgen-pista {
+    display: grid; grid-auto-flow: column; grid-auto-columns: 80%; gap: .9rem;
+    margin: 0; padding: .2rem .1rem 1rem; list-style: none;
+    overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--p) 35%, transparent) transparent;
+}
+.bgen-pista__item { display: flex; min-width: 0; scroll-snap-align: start; }
+@media (min-width: 576px) { .bgen-pista { grid-auto-columns: calc((100% - .9rem) / 2); } }
+@media (min-width: 992px) { .bgen-pista { grid-auto-columns: calc((100% - 1.8rem) / 3); } }
+@media (min-width: 1200px) { .bgen-pista { grid-auto-columns: calc((100% - 2.7rem) / 4); } }
+
+.bgen-card {
+    display: flex; flex-direction: column; gap: .45rem; width: 100%; min-height: 10.5rem;
+    padding: 1rem 1.05rem; border: 1px solid var(--puklla-line); border-top: 3px solid var(--p);
+    border-radius: var(--puklla-radius); background: #fff; box-shadow: var(--puklla-shadow);
+    color: var(--puklla-text); text-decoration: none;
+    transition: transform .18s var(--puklla-ease), box-shadow .18s var(--puklla-ease);
+}
+.bgen-card__tipo {
+    display: inline-flex; align-items: center; gap: .4rem; align-self: flex-start;
+    padding: .2rem .6rem; border-radius: 999px; background: color-mix(in srgb, var(--p) 12%, #fff);
+    color: var(--p-texto); font-size: .72rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase;
+}
+.bgen-card__titulo {
+    font-size: .98rem; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+}
+.bgen-card__meta {
+    color: var(--puklla-text-soft); font-size: .84rem; line-height: 1.4; overflow-wrap: anywhere;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.bgen-card__abrir { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; padding-top: .3rem; color: var(--p-texto); font-size: .85rem; font-weight: 700; }
+.bgen-card__abrir i { font-size: .75rem; transition: transform .18s var(--puklla-ease); }
+.bgen-card .buscador-hl { padding: 0 .1em; border-radius: .2em; }
+.bgen-card:focus-visible { outline: 2px solid var(--p); outline-offset: 3px; }
+@media (hover: hover) {
+    .bgen-card:hover { transform: translateY(-2px); box-shadow: var(--puklla-shadow-lg); color: var(--puklla-text); }
+    .bgen-card:hover .bgen-card__abrir i { transform: translateX(3px); }
+}
+
+/* Tarjeta final: "Ver los N resultados en <proyecto>" */
+.bgen-card--vermas {
+    align-items: center; justify-content: center; text-align: center; gap: .4rem;
+    border: 2px dashed color-mix(in srgb, var(--p) 45%, transparent); border-top-width: 2px;
+    background: color-mix(in srgb, var(--p) 7%, #fff); box-shadow: none;
+}
+.bgen-card__vermas-icono {
+    display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem;
+    border-radius: 50%; background: var(--p); color: #fff; font-size: 1.05rem;
+}
+.bgen-card__vermas-texto { color: var(--p-texto); font-size: 1rem; font-weight: 800; }
+.bgen-card__vermas-sub { color: var(--puklla-text-soft); font-size: .84rem; }
+.bgen-card__vermas-flecha { color: var(--p-texto); transition: transform .18s var(--puklla-ease); }
+@media (hover: hover) {
+    .bgen-card--vermas:hover { background: color-mix(in srgb, var(--p) 13%, #fff); border-color: var(--p); }
+    .bgen-card--vermas:hover .bgen-card__vermas-flecha { transform: translateX(4px); }
+}

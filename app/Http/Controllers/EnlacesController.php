@@ -412,7 +412,13 @@ class EnlacesController extends Controller
             'canciones' => route('cancionesPuklla'),
         ];
 
+        $resultadosPorProyecto = $this->resultadosPorProyecto(
+            $query, $proyectosPorSlug, $sisipediaHits, $aportaciones, $canciones,
+            $libros, $videosScored, $kawsayContenido, $kawsayLibros, $kawsayVideosScored
+        );
+
         return view('buscador', [
+            'resultadosPorProyecto' => $resultadosPorProyecto,
             'canciones' => $canciones,
             'videos' => $videos,
             'videosScored' => $videosScored,
@@ -437,6 +443,75 @@ class EnlacesController extends Controller
             'enlacesGrupos' => $enlacesGrupos,
             'fuzzyThreshold' => self::FUZZY_SIMILARITY_THRESHOLD,
         ]);
+    }
+
+    /** Máximo de resultados por proyecto en el carrusel del buscador general. */
+    private const RESULTADOS_POR_PROYECTO = 15;
+
+    /**
+     * Resultados del buscador general agrupados por proyecto, con un formato común por
+     * resultado (tipo, ícono, título, detalle, enlace) para pintarlos en un carrusel.
+     * Cada proyecto lleva su total y a dónde ir para ver todos: la búsqueda propia del
+     * proyecto con el mismo texto (como si se hubiera buscado desde allí).
+     *
+     * @return array<int, array{clave: string, nombre: string, icono: string, total: int, items: Collection, verMas: string}>
+     */
+    private function resultadosPorProyecto(
+        string $query, Collection $nombres, Collection $sisipediaHits, Collection $aportaciones, Collection $canciones,
+        Collection $libros, Collection $videosScored, Collection $kawsayContenido, Collection $kawsayLibros, Collection $kawsayVideosScored
+    ): array {
+        $enlaceVideo = fn ($v) => $v->youtube
+            ? 'https://www.youtube.com/watch?v='.$v->youtube
+            : ($v->drive ? 'https://drive.google.com/file/d/'.$v->drive.'/view' : null);
+        $item = fn (string $tipo, string $icono, ?string $titulo, ?string $meta, ?string $href, bool $externo = false) => [
+            'tipo' => $tipo, 'icono' => $icono, 'titulo' => (string) $titulo,
+            'meta' => $meta ? \Illuminate\Support\Str::limit(strip_tags($meta), 110) : null, 'href' => $href, 'externo' => $externo,
+        ];
+
+        // ── Radio Pukllasunchis: registros de Sisipedia, aportes y canciones ──
+        $radio = collect()
+            ->concat($sisipediaHits->map(function ($hit) use ($item) {
+                $c = $hit['category'];
+                $desc = $c->description ? \App\Models\sisipedia\Category::stripLegacyOntologyPrefix($c->description) : null;
+
+                return $item('Registro', 'fa-sitemap', $c->display_name, $desc ?: $c->parent?->display_name, route('sisipedia.categories.show', $c));
+            }))
+            ->concat($aportaciones->map(fn ($a) => $item('Aporte', 'fa-comments', $a->titulo_mostrar,
+                trim(($a->nombre_publico ?? '').($a->category ? ' · '.$a->category->display_name : ''), ' ·'),
+                route('sisipedia.aportaciones.show', $a))))
+            ->concat($canciones->map(fn ($c) => $item('Canción', 'fa-music', $c->nombre, $c->autor, route('cancionesPuklla'))));
+
+        // ── EESP: biblioteca y videos ──
+        $eesp = collect()
+            ->concat($libros->map(fn ($l) => $item('Libro', 'fa-book', $l->nombre, $l->autor,
+                'https://drive.google.com/file/d/'.$l->identificador.'/preview', true)))
+            ->concat($videosScored->map(fn ($r) => $item('Video', 'fa-video', $r['model']->nombre, $r['model']->descripcion,
+                $enlaceVideo($r['model']), true)));
+
+        // ── Kawsay: áreas, temas, materiales, libros y videos ──
+        $kawsay = collect()
+            ->concat($kawsayContenido->map(fn ($i) => $item($i['tipo'], $i['icono'], $i['titulo'], $i['meta'], $i['href'])))
+            ->concat($kawsayLibros->map(fn ($l) => $item('Libro', 'fa-book', $l->nombre, $l->autor,
+                'https://drive.google.com/file/d/'.$l->identificador.'/preview', true)))
+            ->concat($kawsayVideosScored->map(fn ($r) => $item('Video', 'fa-video', $r['model']->nombre, $r['model']->descripcion,
+                $enlaceVideo($r['model']), true)));
+
+        $proyectos = [
+            ['clave' => 'radio', 'nombre' => $nombres['radio-pukllasunchis'] ?? 'Radio Pukllasunchis', 'icono' => 'fa-broadcast-tower',
+                'items' => $radio, 'verMas' => route('sisipedia.buscar', ['q' => $query])],
+            ['clave' => 'eesp', 'nombre' => $nombres['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis', 'icono' => 'fa-graduation-cap',
+                'items' => $eesp, 'verMas' => $libros->isNotEmpty() || $videosScored->isEmpty()
+                    ? route('libros', ['q' => $query]) : route('videos', ['q' => $query])],
+            ['clave' => 'kawsay', 'nombre' => $nombres['kawsay'] ?? 'Kawsay', 'icono' => 'fa-seedling',
+                'items' => $kawsay, 'verMas' => route('kawsay.buscar', ['query' => $query])],
+        ];
+
+        return collect($proyectos)
+            ->map(fn ($p) => $p + ['total' => $p['items']->count()])
+            ->filter(fn ($p) => $p['total'] > 0)
+            ->map(fn ($p) => array_merge($p, ['items' => $p['items']->take(self::RESULTADOS_POR_PROYECTO)->values()]))
+            ->values()
+            ->all();
     }
 
     /**

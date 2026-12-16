@@ -13,14 +13,25 @@ class VideoCategoriaController extends Controller
         $videoCategorias = VideoCategoria::all();
         return view('videos.categorias.index', compact('videoCategorias'));
     }
-    public function lista()
+    public function lista(Request $request)
     {
         $categorias = VideoCategoria::withCount('videos') // Aquí se añade el conteo
             ->orderBy('nombre', 'asc')
             ->get();
 
-        $videos = Video::orderBy('created_at', 'desc')->get();
-        return view('videos.lista', compact('videos', 'categorias'));
+        // ?q= viene del buscador general: mismos resultados y criterio (EnlacesController::fieldMatches).
+        $q = trim((string) $request->query('q', ''));
+        if (mb_strlen($q) >= 2) {
+            $needle = EnlacesController::needleNorm($q);
+            $videos = Video::orderBy('created_at', 'desc')->cursor()
+                ->filter(fn ($v) => EnlacesController::fieldMatches($needle, $v->nombre) || EnlacesController::fieldMatches($needle, $v->descripcion ?? ''))
+                ->collect();
+        } else {
+            $q = '';
+            $videos = Video::orderBy('created_at', 'desc')->get();
+        }
+
+        return view('videos.lista', compact('videos', 'categorias', 'q'));
     }
     public function create()
     {

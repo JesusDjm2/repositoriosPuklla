@@ -14,8 +14,11 @@ class LibroController extends Controller
         $libros = Libro::with('categorias')->get();
         return view('libros.index', compact('libros'));
     }
-    public function libros()
+    public function libros(Request $request)
     {
+        // ?q= viene del buscador general ("Ver los N resultados en EESP"): mismos resultados,
+        // mismo criterio (sin tildes, tolera errores de tipeo: EnlacesController::fieldMatches).
+        $q = trim((string) $request->query('q', ''));
         $secciones = Seccion::withCount('categorias')
             ->with(['categorias' => function ($q) {
                 $q->withCount('libros')->orderBy('nombre');
@@ -23,9 +26,17 @@ class LibroController extends Controller
             ->orderBy('nombre')
             ->get();
 
-        $libros = Libro::orderBy('created_at', 'desc')->take(24)->get();
+        if (mb_strlen($q) >= 2) {
+            $needle = EnlacesController::needleNorm($q);
+            $libros = Libro::orderBy('nombre')->cursor()
+                ->filter(fn ($l) => EnlacesController::fieldMatches($needle, $l->nombre) || EnlacesController::fieldMatches($needle, $l->autor))
+                ->collect();
+        } else {
+            $q = '';
+            $libros = Libro::orderBy('created_at', 'desc')->take(24)->get();
+        }
 
-        return view('libros.lista', compact('libros', 'secciones'));
+        return view('libros.lista', compact('libros', 'secciones', 'q'));
     }
 
     public function create($categoriaId = null)

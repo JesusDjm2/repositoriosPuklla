@@ -34,74 +34,18 @@
             </h1>
 
             @if ($hasResults)
-                @php
-                    $resultados = [];
-                    if ($sisipediaCount > 0) {
-                        $resultados[] = $sisipediaCount . ' ' . ($sisipediaCount === 1 ? 'registro Sisipedia' : 'registros Sisipedia');
-                    }
-                    if ($videosCount > 0) {
-                        $resultados[] = $videosCount . ' ' . ($videosCount === 1 ? 'video' : 'videos');
-                    }
-                    if ($librosCount > 0) {
-                        $resultados[] = $librosCount . ' ' . ($librosCount === 1 ? 'texto' : 'textos');
-                    }
-                    if ($kawsayContenidoCount > 0) {
-                        $resultados[] = $kawsayContenidoCount . ' ' . ($kawsayContenidoCount === 1 ? 'contenido Kawsay' : 'contenidos Kawsay');
-                    }
-                    if ($kawsayLibrosCount > 0) {
-                        $resultados[] = $kawsayLibrosCount . ' ' . ($kawsayLibrosCount === 1 ? 'texto Kawsay' : 'textos Kawsay');
-                    }
-                    if ($kawsayVideosCount > 0) {
-                        $resultados[] = $kawsayVideosCount . ' ' . ($kawsayVideosCount === 1 ? 'video Kawsay' : 'videos Kawsay');
-                    }
-                    if ($aportacionesCount > 0) {
-                        $resultados[] = $aportacionesCount . ' ' . ($aportacionesCount === 1 ? 'aportación' : 'aportaciones');
-                    }
-                    if ($cancionesCount > 0) {
-                        $resultados[] = $cancionesCount . ' ' . ($cancionesCount === 1 ? 'canción' : 'canciones');
-                    }
-
-                    $proyectosActivos = [];
-                    if ($sisipediaCount > 0) {
-                        $proyectosActivos['resultados-sisipedia'] = $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis';
-                    }
-                    if ($videosCount > 0) {
-                        $proyectosActivos['resultados-videos'] = $proyectosPorSlug['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis';
-                    }
-                    if ($librosCount > 0) {
-                        $proyectosActivos['resultados-biblioteca'] = $proyectosPorSlug['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis';
-                    }
-                    if ($kawsayContenidoCount > 0) {
-                        $proyectosActivos['resultados-kawsay'] = $proyectosPorSlug['kawsay'] ?? 'Kawsay';
-                    }
-                    if ($kawsayLibrosCount > 0) {
-                        $proyectosActivos['resultados-kawsay-libros'] = $proyectosPorSlug['kawsay'] ?? 'Kawsay';
-                    }
-                    if ($kawsayVideosCount > 0) {
-                        $proyectosActivos['resultados-kawsay-videos'] = $proyectosPorSlug['kawsay'] ?? 'Kawsay';
-                    }
-                    if ($aportacionesCount > 0) {
-                        $proyectosActivos['resultados-aportaciones'] = $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis';
-                    }
-                    if ($cancionesCount > 0) {
-                        $proyectosActivos['resultados-canciones'] = $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis';
-                    }
-                    // Un proyecto puede tener varias secciones; nos quedamos con la
-                    // primera (array_unique conserva la primera clave por valor).
-                    $proyectosUnicos = array_unique($proyectosActivos);
-                @endphp
+                @php $totalGeneral = collect($resultadosPorProyecto)->sum('total'); @endphp
                 <p class="buscador-topbar-summary buscador-reveal">
-                    Se encontraron: {{ implode(' · ', $resultados) }}
+                    {{ number_format($totalGeneral) }} {{ $totalGeneral === 1 ? 'resultado' : 'resultados' }} en
+                    {{ count($resultadosPorProyecto) }} {{ count($resultadosPorProyecto) === 1 ? 'proyecto' : 'proyectos' }}
                 </p>
-                @if (count($proyectosUnicos) > 1)
-                    <p class="buscador-topbar-proyectos buscador-reveal">
-                        En
-                        @foreach ($proyectosUnicos as $targetId => $nombreProyecto)
-                            <a href="#{{ $targetId }}" class="buscador-proyecto-link"
-                                data-target="{{ $targetId }}">{{ $nombreProyecto }}</a>{{ ! $loop->last ? ' · ' : '' }}
-                        @endforeach
-                    </p>
-                @endif
+                {{-- Saltos rápidos a cada proyecto (con su cantidad) --}}
+                <p class="buscador-topbar-proyectos buscador-reveal">
+                    @foreach ($resultadosPorProyecto as $p)
+                        <a href="#resultados-{{ $p['clave'] }}" class="buscador-proyecto-link"
+                            data-target="resultados-{{ $p['clave'] }}">{{ $p['nombre'] }} ({{ number_format($p['total']) }})</a>{{ ! $loop->last ? ' · ' : '' }}
+                    @endforeach
+                </p>
             @endif
 
             <form action="{{ route('busqueda') }}" method="GET" role="search"
@@ -121,352 +65,59 @@
         </div>
     </div>
 
+    {{-- ═══ Resultados: un carrusel por proyecto (hasta 15) y al final "Ver los N resultados en…",
+         que abre la búsqueda propia del proyecto con el mismo texto.
+         Datos: EnlacesController::resultadosPorProyecto. Estilos: public/css/estilos.css (.bgen-*) ═══ --}}
     <div class="container mt-4 {{ $hasResults ? 'mb-5' : 'mb-0' }}" id="buscadorResultados">
+        @foreach ($resultadosPorProyecto as $p)
+            <section class="buscador-section bgen-proyecto bgen-proyecto--{{ $p['clave'] }}" id="resultados-{{ $p['clave'] }}"
+                aria-labelledby="bgen-titulo-{{ $p['clave'] }}" data-bgen-carrusel>
+                <header class="bgen-proyecto__head">
+                    <span class="bgen-proyecto__icono" aria-hidden="true"><i class="fa {{ $p['icono'] }}"></i></span>
+                    <div class="bgen-proyecto__texto">
+                        <h2 class="bgen-proyecto__titulo" id="bgen-titulo-{{ $p['clave'] }}">{{ $p['nombre'] }}</h2>
+                        <span class="bgen-proyecto__total">{{ number_format($p['total']) }} {{ $p['total'] === 1 ? 'resultado' : 'resultados' }}</span>
+                    </div>
+                    <div class="bgen-flechas" aria-hidden="true">
+                        <button type="button" class="bgen-flecha" data-bgen-ant tabindex="-1" title="Anteriores"><i class="fa fa-chevron-left"></i></button>
+                        <button type="button" class="bgen-flecha" data-bgen-sig tabindex="-1" title="Siguientes"><i class="fa fa-chevron-right"></i></button>
+                    </div>
+                </header>
 
-        {{-- ── Sisipedia ─────────────────────────────────────────────── --}}
-        @if ($sisipediaHits->isNotEmpty())
-            @php
-                $sisipediaVisibles = $sisipediaHits->take($CAP);
-                $sisipediaRestantes = $sisipediaCount - $sisipediaVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-sisipedia">
-                <div class="buscador-section-header">
-                    <span class="badge rounded-pill" style="background:#6a0310;color:#fff;">{{ $sisipediaCount }}</span>
-                    <h2 class="buscador-section-title">Registros Sisipedia</h2>
-                    <a href="{{ $enlacesGrupos['sisipedia'] }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($sisipediaVisibles as $hit)
-                        @php
-                            $reg = $hit['category'];
-                            $path = [];
-                            $cur = $reg;
-                            while ($cur) {
-                                array_unshift($path, $cur->display_name);
-                                $cur = $cur->parent ?? null;
-                            }
-                            $metaTexto = null;
-                            if ($reg->description) {
-                                $cleanDescription = \App\Models\sisipedia\Category::stripLegacyOntologyPrefix($reg->description);
-                                $metaTexto = $hl(Str::limit($cleanDescription, 90), $query);
-                            } elseif (count($path) > 1) {
-                                $metaTexto = e(implode(' › ', array_slice($path, 0, -1)));
-                            }
-                        @endphp
-                        @include('partials.buscador-row', [
-                            'icon' => 'fa-sitemap',
-                            'iconColor' => '#6a0310',
-                            'href' => route('sisipedia.categories.show', $reg),
-                            'title' => $hl($reg->display_name, $query),
-                            'meta' => $metaTexto,
-                        ])
+                <ul class="bgen-pista" data-bgen-pista aria-labelledby="bgen-titulo-{{ $p['clave'] }}">
+                    @foreach ($p['items'] as $r)
+                        <li class="bgen-pista__item">
+                            <a href="{{ $r['href'] ?: '#' }}" class="bgen-card"
+                                @if ($r['externo'] && $r['href']) target="_blank" rel="noopener" @endif>
+                                <span class="bgen-card__tipo"><i class="fa {{ $r['icono'] }}" aria-hidden="true"></i>{{ $r['tipo'] }}</span>
+                                <span class="bgen-card__titulo">{!! $hl($r['titulo'], $query) !!}</span>
+                                @if ($r['meta'])
+                                    <span class="bgen-card__meta">{!! $hl($r['meta'], $query) !!}</span>
+                                @endif
+                                <span class="bgen-card__abrir">
+                                    {{ $r['externo'] ? 'Abrir' : 'Ver' }}
+                                    <i class="fa {{ $r['externo'] ? 'fa-external-link-alt' : 'fa-arrow-right' }}" aria-hidden="true"></i>
+                                </span>
+                            </a>
+                        </li>
                     @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $sisipediaRestantes,
-                    'href' => $enlacesGrupos['sisipedia'],
-                    'label' => $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis',
-                ])
+                    <li class="bgen-pista__item">
+                        <a href="{{ $p['verMas'] }}" class="bgen-card bgen-card--vermas">
+                            <span class="bgen-card__vermas-icono" aria-hidden="true"><i class="fa fa-search"></i></span>
+                            <span class="bgen-card__vermas-texto">
+                                @if ($p['total'] > $p['items']->count())
+                                    Ver los {{ number_format($p['total']) }} resultados
+                                @else
+                                    Buscar «{{ $query }}»
+                                @endif
+                            </span>
+                            <span class="bgen-card__vermas-sub">en {{ $p['nombre'] }}</span>
+                            <i class="fa fa-arrow-right bgen-card__vermas-flecha" aria-hidden="true"></i>
+                        </a>
+                    </li>
+                </ul>
             </section>
-        @endif
-
-        {{-- ── Videos institucionales (Escuela) ─────────────────────────── --}}
-        @if ($videosScored->isNotEmpty())
-            @php
-                $videosVisibles = $videosScored->take($CAP);
-                $videosRestantes = $videosCount - $videosVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-videos">
-                <div class="buscador-section-header">
-                    <span class="badge bg-danger text-white rounded-pill">{{ $videosCount }}</span>
-                    <h2 class="buscador-section-title">Videos</h2>
-                    <a href="{{ $enlacesGrupos['videos'] }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($videosVisibles as $row)
-                        @php
-                            $video = $row['model'];
-                            $vhref = $video->youtube
-                                ? 'https://www.youtube.com/watch?v=' . $video->youtube
-                                : ($video->drive ? 'https://drive.google.com/file/d/' . $video->drive . '/view' : null);
-                        @endphp
-                        @include('partials.buscador-row', [
-                            'icon' => 'fa-video',
-                            'iconColor' => '#dc3545',
-                            'href' => $vhref,
-                            'external' => true,
-                            'title' => $hl($video->nombre, $query),
-                            'meta' => $video->descripcion ? $hl(Str::limit($video->descripcion, 90), $query) : null,
-                        ])
-                    @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $videosRestantes,
-                    'href' => $enlacesGrupos['videos'],
-                    'label' => $proyectosPorSlug['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis',
-                ])
-            </section>
-        @endif
-
-        {{-- ── Biblioteca (libros, Escuela) ─────────────────────────────── --}}
-        @if ($libros->isNotEmpty())
-            @php
-                $librosVisibles = $libros->take($CAP);
-                $librosRestantes = $librosCount - $librosVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-biblioteca">
-                <div class="buscador-section-header">
-                    <span class="badge bg-success text-white rounded-pill">{{ $librosCount }}</span>
-                    <h2 class="buscador-section-title">Biblioteca</h2>
-                    <a href="{{ $enlacesGrupos['libros'] }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($librosVisibles as $libro)
-                        @include('partials.buscador-row', [
-                            'icon' => 'fa-book',
-                            'iconColor' => '#198754',
-                            'href' => 'https://drive.google.com/file/d/' . $libro->identificador . '/preview',
-                            'external' => true,
-                            'title' => $hl($libro->nombre, $query),
-                            'meta' => $libro->autor ? $hl($libro->autor, $query) : null,
-                        ])
-                    @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $librosRestantes,
-                    'href' => $enlacesGrupos['libros'],
-                    'label' => $proyectosPorSlug['eesp-pukllasunchis'] ?? 'EESP Pukllasunchis',
-                ])
-            </section>
-        @endif
-
-        {{-- ── Kawsay — Áreas, temas y materiales ───────────────────────────
-             Misma búsqueda que el buscador propio de Kawsay
-             (KawsayBusquedaController::contenido); "ver más" lleva allí. --}}
-        @if ($kawsayContenidoCount > 0)
-            @php
-                $kawsayVisibles = $kawsayContenido->take($CAP);
-                $kawsayRestantes = $kawsayContenidoCount - $kawsayVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-kawsay">
-                <div class="buscador-section-header">
-                    <span class="badge rounded-pill buscador-badge--kawsay">{{ $kawsayContenidoCount }}</span>
-                    <h2 class="buscador-section-title">Kawsay — Temas y materiales</h2>
-                    <a href="{{ route('kawsay') }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['kawsay'] ?? 'Kawsay' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($kawsayVisibles as $item)
-                        @php
-                            $metaKawsay = $item['tipo'] === 'Material'
-                                ? $item['meta']
-                                : $item['tipo'] . ($item['meta'] ? ' · ' . $item['meta'] : '');
-                        @endphp
-                        @include('partials.buscador-row', [
-                            'icon' => $item['icono'],
-                            'iconColor' => '#6e7d1e',
-                            'href' => $item['href'],
-                            'title' => $hl($item['titulo'], $query),
-                            'meta' => $metaKawsay ? $hl($metaKawsay, $query) : null,
-                        ])
-                    @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $kawsayRestantes,
-                    'href' => $enlacesGrupos['kawsayContenido'],
-                    'label' => $proyectosPorSlug['kawsay'] ?? 'Kawsay',
-                ])
-            </section>
-        @endif
-
-        {{-- ── Kawsay — Libros ───────────────────────────────────────────── --}}
-        @if ($kawsayLibros->isNotEmpty())
-            @php
-                $kawsayLibrosVisibles = $kawsayLibros->take($CAP);
-                $kawsayLibrosRestantes = $kawsayLibrosCount - $kawsayLibrosVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-kawsay-libros">
-                <div class="buscador-section-header">
-                    <span class="badge bg-success text-white rounded-pill">{{ $kawsayLibrosCount }}</span>
-                    <h2 class="buscador-section-title">Kawsay — Libros</h2>
-                    <a href="{{ $enlacesGrupos['kawsayLibros'] }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['kawsay'] ?? 'Kawsay' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($kawsayLibrosVisibles as $libro)
-                        @include('partials.buscador-row', [
-                            'icon' => 'fa-book',
-                            'iconColor' => '#198754',
-                            'href' => 'https://drive.google.com/file/d/' . $libro->identificador . '/preview',
-                            'external' => true,
-                            'title' => $hl($libro->nombre, $query),
-                            'meta' => $libro->autor ? $hl($libro->autor, $query) : null,
-                        ])
-                    @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $kawsayLibrosRestantes,
-                    'href' => $enlacesGrupos['kawsayLibros'],
-                    'label' => $proyectosPorSlug['kawsay'] ?? 'Kawsay',
-                ])
-            </section>
-        @endif
-        
-        {{-- ── Kawsay — Videos ───────────────────────────────────────────── --}}
-        @if ($kawsayVideosScored->isNotEmpty())
-            @php
-                $kawsayVideosVisibles = $kawsayVideosScored->take($CAP);
-                $kawsayVideosRestantes = $kawsayVideosCount - $kawsayVideosVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-kawsay-videos">
-                <div class="buscador-section-header">
-                    <span class="badge bg-danger text-white rounded-pill">{{ $kawsayVideosCount }}</span>
-                    <h2 class="buscador-section-title">Kawsay — Videos</h2>
-                    <a href="{{ $enlacesGrupos['kawsayVideos'] }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['kawsay'] ?? 'Kawsay' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($kawsayVideosVisibles as $row)
-                        @php
-                            $video = $row['model'];
-                            $vhref = $video->youtube
-                                ? 'https://www.youtube.com/watch?v=' . $video->youtube
-                                : ($video->drive ? 'https://drive.google.com/file/d/' . $video->drive . '/view' : null);
-                        @endphp
-                        @include('partials.buscador-row', [
-                            'icon' => 'fa-video',
-                            'iconColor' => '#dc3545',
-                            'href' => $vhref,
-                            'external' => true,
-                            'title' => $hl($video->nombre, $query),
-                            'meta' => $video->descripcion ? $hl(Str::limit($video->descripcion, 90), $query) : null,
-                        ])
-                    @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $kawsayVideosRestantes,
-                    'href' => $enlacesGrupos['kawsayVideos'],
-                    'label' => $proyectosPorSlug['kawsay'] ?? 'Kawsay',
-                ])
-            </section>
-        @endif
-
-        {{-- ── Aportaciones ──────────────────────────────────────────────── --}}
-        @if ($aportaciones->isNotEmpty())
-            @php
-                $rolColors = [
-                    'Equipo Puklla' => '#6f42c1',
-                    'Docente' => '#0d6efd',
-                    'Líder' => '#198754',
-                    'Niño/Estudiante' => '#fd7e14',
-                ];
-                $rolIcons = [
-                    'Equipo Puklla' => 'fa-users',
-                    'Docente' => 'fa-graduation-cap',
-                    'Líder' => 'fa-star',
-                    'Niño/Estudiante' => 'fa-child',
-                ];
-                $aportacionesVisibles = $aportaciones->take($CAP);
-                $aportacionesRestantes = $aportacionesCount - $aportacionesVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-aportaciones">
-                <div class="buscador-section-header">
-                    <span class="badge bg-warning text-dark rounded-pill">{{ $aportacionesCount }}</span>
-                    <h2 class="buscador-section-title">Aportaciones</h2>
-                    <a href="{{ $enlacesGrupos['aportaciones'] }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($aportacionesVisibles as $ap)
-                        @php
-                            $catPath = [];
-                            $cur = $ap->category;
-                            while ($cur) {
-                                array_unshift($catPath, $cur->display_name);
-                                $cur = $cur->parent ?? null;
-                            }
-                            $metaTexto = $ap->detalle
-                                ? $hl(Str::limit($ap->detalle, 90), $query)
-                                : (count($catPath) ? e(implode(' › ', $catPath)) : null);
-                        @endphp
-                        @include('partials.buscador-row', [
-                            'icon' => $rolIcons[$ap->rol_nombre] ?? 'fa-user',
-                            'iconColor' => $rolColors[$ap->rol_nombre] ?? '#6c757d',
-                            'href' => route('sisipedia.aportaciones.show', $ap),
-                            'title' => $hl($ap->titulo_mostrar, $query),
-                            'meta' => $metaTexto,
-                        ])
-                    @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $aportacionesRestantes,
-                    'href' => $enlacesGrupos['aportaciones'],
-                    'label' => $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis',
-                ])
-            </section>
-        @endif
-
-        {{-- ── Canciones ──────────────────────────────────────────────────── --}}
-        @if ($canciones->isNotEmpty())
-            @php
-                $cancionesVisibles = $canciones->take($CAP);
-                $cancionesRestantes = $cancionesCount - $cancionesVisibles->count();
-            @endphp
-            <section class="buscador-section buscador-reveal" id="resultados-canciones">
-                <div class="buscador-section-header">
-                    <span class="badge rounded-pill bg-dark text-white">{{ $cancionesCount }}</span>
-                    <h2 class="buscador-section-title">Canciones</h2>
-                    <a href="{{ $enlacesGrupos['canciones'] }}" class="badge buscador-badge-proyecto">
-                        {{ $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis' }}
-                        <i class="fa fa-arrow-right"></i>
-                    </a>
-                </div>
-                <div class="buscador-row-list">
-                    @foreach ($cancionesVisibles as $cancion)
-                        @php
-                            $chref = null;
-                            if ($cancion->youtube) {
-                                $chref = 'https://www.youtube.com/watch?v=' . $cancion->youtube;
-                            } elseif ($cancion->drive) {
-                                $chref = 'https://drive.google.com/file/d/' . $cancion->drive . '/view';
-                            } elseif ($cancion->spotify) {
-                                $chref = 'https://open.spotify.com/track/' . $cancion->spotify;
-                            }
-                        @endphp
-                        @include('partials.buscador-row', [
-                            'icon' => 'fa-music',
-                            'iconColor' => '#212529',
-                            'href' => $chref,
-                            'external' => true,
-                            'title' => $hl($cancion->nombre, $query),
-                            'meta' => $cancion->autor ? $hl($cancion->autor, $query) : null,
-                        ])
-                    @endforeach
-                </div>
-                @include('partials.buscador-vermas', [
-                    'restantes' => $cancionesRestantes,
-                    'href' => $enlacesGrupos['canciones'],
-                    'label' => $proyectosPorSlug['radio-pukllasunchis'] ?? 'Radio Pukllasunchis',
-                ])
-            </section>
-        @endif
+        @endforeach
     </div>
     <style>
         /* ── Encabezado plano (sin foto de fondo) ── */
@@ -804,4 +455,29 @@
             });
         })();
     </script>
+
+<script>
+    /* Carruseles del buscador general (uno por proyecto): flechas con mouse, deslizar en celular. */
+    (function () {
+        document.querySelectorAll('[data-bgen-carrusel]').forEach(function (raiz) {
+            var pista = raiz.querySelector('[data-bgen-pista]');
+            var ant = raiz.querySelector('[data-bgen-ant]');
+            var sig = raiz.querySelector('[data-bgen-sig]');
+            if (!pista || !ant || !sig) return;
+            var mover = function (dir) {
+                var reducido = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                pista.scrollBy({ left: dir * pista.clientWidth * 0.9, behavior: reducido ? 'auto' : 'smooth' });
+            };
+            var actualizar = function () {
+                ant.disabled = pista.scrollLeft <= 2;
+                sig.disabled = pista.scrollLeft >= pista.scrollWidth - pista.clientWidth - 2;
+            };
+            ant.addEventListener('click', function () { mover(-1); });
+            sig.addEventListener('click', function () { mover(1); });
+            pista.addEventListener('scroll', function () { window.requestAnimationFrame(actualizar); }, { passive: true });
+            window.addEventListener('resize', actualizar);
+            actualizar();
+        });
+    })();
+</script>
 @endsection

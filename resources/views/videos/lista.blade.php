@@ -42,7 +42,16 @@
             </div>
             <div class="col-lg-8">
                 <div class="row">
-                    <h2 class="titulo2Puklla mb-5">Últimas publicaciones</h2>
+                    @if (! empty($q))
+                        {{-- Llegó desde el buscador general ("Ver los N resultados en EESP") --}}
+                        <h2 class="titulo2Puklla mb-2">Resultados para «{{ $q }}»</h2>
+                        <p class="mb-4 text-muted">
+                            {{ $videos->count() }} {{ $videos->count() === 1 ? 'video encontrado' : 'videos encontrados' }} ·
+                            <a href="{{ route('videos') }}">Ver todos los videos</a>
+                        </p>
+                    @else
+                        <h2 class="titulo2Puklla mb-5">Últimas publicaciones</h2>
+                    @endif
                     <div class="input-group mb-3">
                         <div class="input-group-prepend">
                             <span class="input-group-text btn btn-sm btn-primary" id="basic-addon1">Buscar</span>

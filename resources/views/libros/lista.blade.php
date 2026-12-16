@@ -71,8 +71,17 @@
 
                 {{-- Heading --}}
                 <div class="lib-content-head">
-                    <h2 class="lib-content-head__title">Últimas publicaciones</h2>
-                    <p class="lib-content-head__sub">Mostrando los {{ $libros->count() }} textos más recientes</p>
+                    @if (! empty($q))
+                        {{-- Llegó desde el buscador general ("Ver los N resultados en EESP") --}}
+                        <h2 class="lib-content-head__title">Resultados para «{{ $q }}»</h2>
+                        <p class="lib-content-head__sub">
+                            {{ $libros->count() }} {{ $libros->count() === 1 ? 'texto encontrado' : 'textos encontrados' }} ·
+                            <a href="{{ route('libros') }}">Ver todos los textos</a>
+                        </p>
+                    @else
+                        <h2 class="lib-content-head__title">Últimas publicaciones</h2>
+                        <p class="lib-content-head__sub">Mostrando los {{ $libros->count() }} textos más recientes</p>
+                    @endif
                 </div>
 
                 {{-- Controls --}}
