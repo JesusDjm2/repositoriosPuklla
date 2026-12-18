@@ -1568,37 +1568,165 @@ a.sisi-sr-item:active { background: color-mix(in srgb, var(--area) 12%, #fff); }
 a.sisi-ult__tema:hover { color: var(--sisi-acento); }
 .sisi-ult__tema i { flex-shrink: 0; font-size: .72rem; }
 
-/* ═══ Portada: franja "Comparte tu experiencia" + popup del formulario ════════
-   partials/home-aporte-form. Mobile first: base = celular; desde 640/768 se
-   acomoda en una fila y el popup pasa de "bottom sheet" a ventana centrada. */
-.sisi-ap-cta {
-    display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center;
-    gap: .75rem .9rem; margin: 0 0 1.75rem; padding: 1rem;
-    border: 1px solid var(--sisi-acento-borde); border-radius: var(--sisi-radio);
-    background: linear-gradient(135deg, var(--sisi-acento-suave), var(--sisi-superficie) 70%);
-    box-shadow: var(--sisi-sombra);
+/* ═══ Portada: franja "Comparte tu experiencia" con Parallax Full-Width ════════
+   partials/home-aporte-form. Ocupa el 100% del ancho de la pantalla con foto
+   comunitaria en parallax, overlay cálido y botón protagonista a ancho completo. */
+.sisi-home-ap--full {
+    margin-top: 3rem;
+    padding-top: 0;
+    border-top: 0;
 }
-.sisi-ap-cta__icono {
-    display: inline-flex; align-items: center; justify-content: center;
-    width: 2.75rem; height: 2.75rem; border-radius: .8rem;
-    background: var(--sisi-acento); color: #fff; font-size: 1.1rem;
+
+.sisi-ap-parallax {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: clamp(2.75rem, 5vw, 4.5rem) 0 0;
+    background-color: #2a1b10;
+    background-image: url('../img/hormigas/Sisipedia-01.webp');
+    background-position: center 28%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-attachment: scroll;
+    color: #fff;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 14px 36px rgba(42, 27, 16, .16);
 }
-.sisi-ap-cta__titulo { margin: 0; color: var(--sisi-texto); font-size: 1.1rem; font-weight: 700; line-height: 1.2; }
-.sisi-ap-cta__sub { margin: .2rem 0 0; color: var(--sisi-texto-suave); font-size: .88rem; line-height: 1.4; }
+
+@media (min-width: 992px) {
+    .sisi-ap-parallax {
+        background-attachment: fixed;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sisi-ap-parallax {
+        background-attachment: scroll;
+    }
+}
+
+.sisi-ap-parallax__overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        135deg,
+        rgba(30, 18, 10, .82) 0%,
+        rgba(78, 41, 16, .68) 50%,
+        rgba(24, 15, 9, .86) 100%
+    );
+    pointer-events: none;
+}
+
+.sisi-ap-parallax__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+.sisi-ap-parallax__content {
+    max-width: 48rem;
+    margin: 0 auto;
+    text-align: center;
+}
+
+.sisi-ap-parallax__badge {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .4rem 1rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .14);
+    border: 1px solid rgba(255, 255, 255, .28);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    color: #fde68a;
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    margin-bottom: .9rem;
+}
+
+.sisi-ap-parallax__titulo {
+    margin: 0;
+    color: #fff;
+    font-size: clamp(1.65rem, 3vw, 2.45rem);
+    font-weight: 800;
+    line-height: 1.15;
+    text-shadow: 0 2px 14px rgba(0, 0, 0, .45);
+}
+
+.sisi-ap-parallax__sub {
+    margin: .75rem auto 0;
+    max-width: 40rem;
+    color: rgba(255, 250, 244, .92);
+    font-size: clamp(.95rem, 1.3vw, 1.12rem);
+    line-height: 1.55;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, .4);
+}
+
+.sisi-ap-parallax__action-wrap {
+    width: 100%;
+    padding: 0;
+}
+
 .sisi-ap-cta__btn {
-    grid-column: 1 / -1;
-    display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+    display: inline-flex; align-items: center; justify-content: center; gap: .65rem;
     min-height: var(--sisi-tactil); padding: .6rem 1.2rem;
     border: 0; border-radius: 999px; background: var(--sisi-acento); color: #fff;
     font-size: .95rem; font-weight: 700; cursor: pointer;
-    transition: background-color .18s var(--sisi-ease), transform .18s var(--sisi-ease);
+    transition: background-color .22s var(--sisi-ease), transform .22s var(--sisi-ease), box-shadow .22s var(--sisi-ease);
 }
-.sisi-ap-cta__btn:focus-visible { outline: 2px solid var(--sisi-acento); outline-offset: 3px; }
+
+.sisi-ap-cta__btn--hero {
+    width: 100%;
+    min-height: 4.25rem;
+    padding: 1.1rem 1.5rem;
+    border-radius: 0;
+    border-top: 1px solid rgba(255, 255, 255, .28);
+    background: linear-gradient(90deg, #b85627 0%, #d97706 50%, #b85627 100%);
+    background-size: 200% 100%;
+    color: #fff;
+    font-size: clamp(1.05rem, 1.5vw, 1.28rem);
+    font-weight: 800;
+    letter-spacing: .02em;
+    box-shadow: 0 -6px 24px rgba(0, 0, 0, .24);
+    transition: background-position .4s ease, filter .22s ease, transform .22s ease;
+}
+
+.sisi-ap-cta__btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.15rem;
+    height: 2.15rem;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .22);
+    font-size: .95rem;
+}
+
+.sisi-ap-cta__btn-arrow {
+    display: inline-flex;
+    transition: transform .22s var(--sisi-ease);
+}
+
+.sisi-ap-cta__btn:focus-visible { outline: 3px solid #fde68a; outline-offset: -3px; }
 .sisi-ap-cta__btn:active { transform: translateY(1px); }
-@media (hover: hover) { .sisi-ap-cta__btn:hover { background: var(--sisi-acento-hover); } }
-@media (min-width: 640px) {
-    .sisi-ap-cta { grid-template-columns: auto minmax(0, 1fr) auto; padding: 1rem 1.25rem; }
-    .sisi-ap-cta__btn { grid-column: auto; }
+
+@media (hover: hover) {
+    .sisi-ap-cta__btn:hover { background: var(--sisi-acento-hover); }
+    .sisi-ap-cta__btn--hero:hover {
+        background-position: 100% 0;
+        filter: brightness(1.08);
+    }
+    .sisi-ap-cta__btn--hero:hover .sisi-ap-cta__btn-arrow {
+        transform: translateX(5px);
+    }
+}
+
+.sisi-home-ap--full .sisi-home-ap__ultimos {
+    margin-top: 2.25rem;
 }
 
 /* Popup (dialog nativo). Celular: hoja que sube desde abajo, casi a pantalla completa. */

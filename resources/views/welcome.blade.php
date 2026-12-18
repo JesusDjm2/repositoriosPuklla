@@ -124,9 +124,11 @@
 
         {{-- Audios primero: es lo que más se busca y lo que más tiene Radio. --}}
         @include('partials.home-latest-archivos', ['tipo' => 'audio', 'items' => $ultimosAudios, 'total' => $totalesPorTipo['audio'] ?? 0, 'titulo' => $tituloAudios])
+    </div>
 
-        @include('partials.home-aporte-form')
+    @include('partials.home-aporte-form')
 
+    <div class="container mt-4 contenedorContenido">
         @include('partials.home-latest-archivos', ['tipo' => 'pdf', 'items' => $ultimosPdf, 'total' => $totalesPorTipo['pdf'] ?? 0])
         @include('partials.home-latest-archivos', ['tipo' => 'imagen', 'items' => $ultimosImagenes, 'total' => $totalesPorTipo['imagen'] ?? 0])
         @include('partials.home-latest-archivos', ['tipo' => 'video', 'items' => $ultimosVideos, 'total' => $totalesPorTipo['video'] ?? 0])

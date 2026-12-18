@@ -8,19 +8,35 @@
       Aportes y desde cada aporte) o si el servidor devolvió errores del formulario.
     Estilos: public/css/sisipedia.css (.sisi-home-ap*, .sisi-dlg*)
 --}}
-<section id="home-aporte-standalone" class="sisi-home-ap" aria-labelledby="sisi-home-ap-titulo">
-    <div class="sisi-ap-cta">
-        <span class="sisi-ap-cta__icono" aria-hidden="true"><i class="fa fa-hands-helping"></i></span>
-        <div class="sisi-ap-cta__texto">
-            <h2 class="sisi-ap-cta__titulo" id="sisi-home-ap-titulo">Comparte tu experiencia</h2>
-            <p class="sisi-ap-cta__sub">¿Tienes fotos, audios, videos o documentos de tu comunidad o tu escuela? Súmalos al archivo.</p>
+<section id="home-aporte-standalone" class="sisi-home-ap sisi-home-ap--full" aria-labelledby="sisi-home-ap-titulo">
+    <div class="sisi-ap-parallax">
+        <div class="sisi-ap-parallax__overlay" aria-hidden="true"></div>
+        <div class="sisi-ap-parallax__inner">
+            <div class="container">
+                <div class="sisi-ap-parallax__content">
+                    <span class="sisi-ap-parallax__badge">
+                        <i class="fa fa-hands-helping" aria-hidden="true"></i> Comunidad Radio Pukllasunchis
+                    </span>
+                    <h2 class="sisi-ap-parallax__titulo" id="sisi-home-ap-titulo">Comparte tu experiencia</h2>
+                    <p class="sisi-ap-parallax__sub">
+                        ¿Tienes fotos, audios, videos o documentos de tu comunidad o tu escuela? Súmalos al archivo vivo.
+                    </p>
+                </div>
+            </div>
+
+            <div class="sisi-ap-parallax__action-wrap">
+                <button type="button" class="sisi-ap-cta__btn sisi-ap-cta__btn--hero" data-sisi-dlg-abrir="sisi-aportar" aria-haspopup="dialog">
+                    <span class="sisi-ap-cta__btn-icon" aria-hidden="true"><i class="fa fa-plus"></i></span>
+                    <span class="sisi-ap-cta__btn-text">Compartir un aporte</span>
+                    <span class="sisi-ap-cta__btn-arrow" aria-hidden="true"><i class="fa fa-arrow-right"></i></span>
+                </button>
+            </div>
         </div>
-        <button type="button" class="sisi-ap-cta__btn" data-sisi-dlg-abrir="sisi-aportar" aria-haspopup="dialog">
-            <i class="fa fa-plus" aria-hidden="true"></i> Compartir un aporte
-        </button>
     </div>
 
-    @include('partials.home-ultimos-aportes')
+    <div class="container">
+        @include('partials.home-ultimos-aportes')
+    </div>
 </section>
 
 <dialog class="sisi-dlg" id="sisi-aportar" aria-labelledby="sisi-aportar-titulo"
