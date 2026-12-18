@@ -23,7 +23,7 @@
                     alt="" aria-hidden="true">
             </div>
             <div class="kawsay-hero-logo-box">
-                <img src="{{ asset('img/kawsay.png') }}" alt="Kawsay" class="kawsay-hero-logo-img">
+                <img src="{{ asset('img/kawsay-2.png') }}" alt="Kawsay" class="kawsay-hero-logo-img">
             </div>
             <h1 class="visually-hidden" id="kawsay-hero-title">Kawsay - Repositorio Educativo</h1>
             <p class="kawsay-hero-lema">Aprender haciendo para regenerar el territorio</p>

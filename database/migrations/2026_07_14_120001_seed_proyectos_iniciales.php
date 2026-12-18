@@ -43,7 +43,7 @@ return new class extends Migration
             ['slug' => 'kawsay'],
             [
                 'nombre' => 'Kawsay',
-                'logo' => 'kawsay.png',
+                'logo' => 'kawsay-2.png',
                 'orden' => 3,
                 'activo' => true,
             ]

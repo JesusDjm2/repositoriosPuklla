@@ -125,7 +125,7 @@
                         <img src="{{ asset('img/logo-iesp-pukllasunchis.png') }}" alt="Logo EESP Pukllasunchis"
                             class="logo" width="168" decoding="async">
                     @elseif ($isKawsay)
-                        <img src="{{ asset('img/kawsay.png') }}" alt="Logo Kawsay"
+                        <img src="{{ asset('img/kawsay-2.png') }}" alt="Logo Kawsay"
                             class="logo" width="168" decoding="async">
                     @elseif ($isRadio || $isSisipedia)
                         {{-- Arriba del todo el menú va transparente sobre la foto del hero (ver
